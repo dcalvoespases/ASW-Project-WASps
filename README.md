@@ -23,7 +23,39 @@ Este archivo contiene los **comandos principales** y explicaciones para trabajar
 
 ---
 
-## 2. Gestionar la base de datos
+## 2. Crear el archivo .env para desarrollo local
+
+Para trabajar de forma segura y cómoda en local, **crea tu propio archivo `.env` en la carpeta `backend`**.  
+Este archivo contendrá las variables sensibles (clave secreta, base de datos, modo debug) para que puedas arrancar Django correctamente.
+
+### Pasos:
+
+1. **Crea el archivo `.env`** en la carpeta `backend` (mismo nivel que `manage.py`).
+
+2. **Añade el siguiente contenido:**
+
+   ```
+   DJANGO_SECRET_KEY=pon_aqui_una_clave_secreta_unica_para_tu_entorno_local
+   DATABASE_URL=sqlite:///db.sqlite3
+   DEBUG=True
+   ```
+
+3. **Genera tu clave secreta única** ejecutando:
+   ```
+   python -c 'from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())'
+   ```
+
+Copia el resultado y reemplaza `pon_aqui_una_clave_secreta_unica_para_tu_entorno_local` por ese valor.
+
+> **⚠️ Importante:**
+>
+> - El archivo `.env` ya está incluido en `.gitignore`, así que nunca se subirá al repositorio.
+> - Cada desarrollador debe crear su propio `.env` con su propia clave secreta.
+> - Nunca compartas tu archivo `.env` ni lo subas a ningún repositorio.
+
+---
+
+## 3. Gestionar la base de datos
 
 1. Realizar migraciones iniciales (prepara las tablas en la BD):
    ```
@@ -46,7 +78,7 @@ Este archivo contiene los **comandos principales** y explicaciones para trabajar
 
 ---
 
-## 3. Crear un superusuario (admin)
+## 4. Crear un superusuario (admin)
 
 1. Crear un superusuario para acceder al panel de administración:
    ```
@@ -55,7 +87,7 @@ Este archivo contiene los **comandos principales** y explicaciones para trabajar
 
 ---
 
-## 4. Ejecutar la aplicación localmente
+## 5. Ejecutar la aplicación localmente
 
 1. Arrancar el servidor de desarrollo:
    ```
@@ -66,7 +98,7 @@ Accede luego a [http://localhost:8000](http://localhost:8000)
 
 ---
 
-## 5. Gestionar dependencias
+## 6. Gestionar dependencias
 
 1. Añadir un nuevo paquete:
    ```
@@ -80,14 +112,14 @@ Accede luego a [http://localhost:8000](http://localhost:8000)
 
 ---
 
-## 6. Panel de administración de Django
+## 7. Panel de administración de Django
 
 - Accede a: [http://localhost:8000/admin](http://localhost:8000/admin)
 - Desde allí puedes gestionar usuarios, grupos, posts, y las apps registradas.
 
 ---
 
-## 7. Migraciones y modelos
+## 8. Migraciones y modelos
 
 - ¿Modificas el modelo (`models.py`)?
   - Haz migraciones (`makemigrations`)
