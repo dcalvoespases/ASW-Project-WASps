@@ -16,6 +16,8 @@ import dj_database_url
 from dotenv import load_dotenv
 load_dotenv()
 
+RAILWAY_URL = os.environ.get('RAILWAY_PUBLIC_DOMAIN', 'localhost')
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -29,8 +31,11 @@ SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get('DEBUG', 'False') == 'True'
 
-ALLOWED_HOSTS = [".railway.app", "wasps.up.railway.app"]
+ALLOWED_HOSTS = [RAILWAY_URL, 'localhost']
 
+CSRF_TRUSTED_ORIGINS = [
+    f'https://{RAILWAY_URL}'
+]
 
 # Application definition
 
