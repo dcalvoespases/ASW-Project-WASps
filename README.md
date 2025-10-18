@@ -38,6 +38,7 @@ Este archivo contendrá las variables sensibles (clave secreta, base de datos, m
    DJANGO_SECRET_KEY=pon_aqui_una_clave_secreta_unica_para_tu_entorno_local
    DATABASE_URL=sqlite:///db.sqlite3
    DEBUG=True
+   RAILWAY_PUBLIC_DOMAIN=wasps.up.railway.app
    ```
 
 3. **Genera tu clave secreta única** ejecutando:
