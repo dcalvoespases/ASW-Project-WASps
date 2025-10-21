@@ -4,10 +4,64 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Hello World</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>reddit_project - Home</title>
     <link rel="stylesheet" href="{% static 'posts/styles.css' %}">
 </head>
 <body>
-    <h1>Hello World</h1>
+    <!-- Barra superior -->
+    <header class = "header">
+        <a href="/" class="header-logo">reddit_project</a>
+    </header>
+
+    <div class ="container">
+        <h2>HOME</h2>
+
+        {% if posts %}
+            {% for post in posts %}
+                <div class = "post-card">
+                    <div class = "post-content">
+                        <!--Vote section-->
+                        <div class = "vote-section">
+                            <button class="vote-button upvote">
+                                <img src="{%static 'posts/images/wasp_up.png'%}" alt ="Upvote WASp" width="24" height="24">
+                            </button>
+                            <span class="vote-count">0</span>
+                            <button class="vote-button downvote">
+                                <img src="{%static 'posts/images/wasp_down.png'%}" alt ="Downvote WASp" width="24" height="24">
+                            </button>
+                        </div>
+
+                        <!--Post details-->
+                        <div class = "post-main">
+                            <div class = "post-header">
+                                <h3 class="post-title">
+                                    <a href="#">{{ post.title }}</a>
+                                </h3>
+                            </div>
+                            <div class = "post-meta">
+                                <span class="post-author">Posted by {{ post.user }}</span>
+                                <span class="post-timestamp">{{ post.created_at }}</span>
+                            </div>
+
+                            {% if post.url %}
+                                <a href="{{ post.url }}" class="post-link" target="_blank">
+                                    {{ post.url }}
+                                </a>
+                            {% endif %}
+
+                            <div class="post-body">
+                                <p>{{ post.body }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class = "no-posts">
+                <p>No hay posts disponibles.</p>
+            </div>
+        {% endif %}
+    </div>
 </body>
 </html>
