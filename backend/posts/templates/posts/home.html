@@ -17,51 +17,115 @@
     <div class ="container">
         <h2>HOME</h2>
 
-        {% if posts %}
-            {% for post in posts %}
-                <div class = "post-card">
-                    <div class = "post-content">
-                        <!--Vote section-->
-                        <div class = "vote-section">
-                            <button class="vote-button upvote">
-                                <img src="{%static 'posts/images/wasp_up.png'%}" alt ="Upvote WASp" width="24" height="24">
-                            </button>
-                            <span class="vote-count">0</span>
-                            <button class="vote-button downvote">
-                                <img src="{%static 'posts/images/wasp_down.png'%}" alt ="Downvote WASp" width="24" height="24">
-                            </button>
-                        </div>
+        <div id="posts-container">
+            <div class="loading">Cargando posts...</div>
+        </div>
 
-                        <!--Post details-->
-                        <div class = "post-main">
-                            <div class = "post-header">
-                                <h3 class="post-title">
-                                    <a href="#">{{ post.title }}</a>
-                                </h3>
-                            </div>
-                            <div class = "post-meta">
-                                <span class="post-author">Posted by {{ post.user }}</span>
-                                <span class="post-timestamp">{{ post.created_at }}</span>
-                            </div>
-
-                            {% if post.url %}
-                                <a href="{{ post.url }}" class="post-link" target="_blank">
-                                    {{ post.url }}
-                                </a>
-                            {% endif %}
-
-                            <div class="post-body">
-                                <p>{{ post.body }}</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            {% endfor %}
-        {% else %}
-            <div class = "no-posts">
-                <p>No hay posts disponibles.</p>
-            </div>
-        {% endif %}
+        <div class="pagination-controls">
+            <button id="prev-btn" class="pagination-btn" disabled>← Anterior</button>
+            <span id="page-info" class="page-info">Página 1</span>
+            <button id="next-btn" class="pagination-btn">Siguiente →</button>
+        </div>
     </div>
+
+    <script>
+        let currentPage = 1;
+        let totalPages = 1;
+
+        async function loadPosts(page = 1) {
+            try {
+                const response = await fetch(`/api/posts/?page=${page}`);
+                const data = await response.json();
+                
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+
+                const container = document.getElementById('posts-container');
+                const pagination = data.pagination;
+                
+                currentPage = pagination.current_page;
+                totalPages = pagination.total_pages;
+
+                if (data.posts.length === 0) {
+                    container.innerHTML = '<div class="no-posts"><p>No hay posts disponibles.</p></div>';
+                } else {
+                    container.innerHTML = data.posts.map(post => `
+                        <div class="post-card">
+                            <div class="post-content">
+                                <!--Vote section-->
+                                <div class="vote-section">
+                                    <button class="vote-button upvote">
+                                        <img src="/static/posts/images/wasp_up.png" alt="Upvote WASp" width="24" height="24">
+                                    </button>
+                                    <span class="vote-count">0</span>
+                                    <button class="vote-button downvote">
+                                        <img src="/static/posts/images/wasp_down.png" alt="Downvote WASp" width="24" height="24">
+                                    </button>
+                                </div>
+
+                                <!--Post details-->
+                                <div class="post-main">
+                                    <div class="post-header">
+                                        <h3 class="post-title">
+                                            <a href="#">${post.title}</a>
+                                        </h3>
+                                    </div>
+                                    <div class="post-meta">
+                                        <span class="post-author">Posted by ${post.user}</span>
+                                        <span class="post-timestamp">${new Date(post.created_at).toLocaleString()}</span>
+                                    </div>
+
+                                    ${post.url ? `
+                                        <a href="${post.url}" class="post-link" target="_blank">
+                                            ${post.url}
+                                        </a>
+                                    ` : ''}
+
+                                    <div class="post-body">
+                                        <p>${post.body}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+
+                updatePaginationControls(pagination);
+
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            } catch (error) {
+                console.error('Error cargando posts:', error);
+                document.getElementById('posts-container').innerHTML = 
+                    '<div class="no-posts"><p>Error cargando posts. Por favor, intentalo de nuevo.</p></div>';
+            }
+        }
+
+        function updatePaginationControls(pagination) {
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const pageInfo = document.getElementById('page-info');
+
+            prevBtn.disabled = !pagination.has_previous;
+            nextBtn.disabled = !pagination.has_next;
+
+            pageInfo.textContent = `Página ${pagination.current_page} de ${pagination.total_pages}`;
+        }
+
+        document.getElementById('prev-btn').addEventListener('click', () => {
+            if (currentPage > 1) {
+                loadPosts(currentPage - 1);
+            }
+        });
+
+        document.getElementById('next-btn').addEventListener('click', () => {
+            if (currentPage < totalPages) {
+                loadPosts(currentPage + 1);
+            }
+        });
+
+        loadPosts(1);
+    </script>
 </body>
 </html>

@@ -252,6 +252,56 @@ body {
     border-radius: 4px;
 }
 
+.loading {
+    text-align: center;
+    color: var(--wasp-text-secondary);
+    font-size: 16px;
+    padding: 40px 20px;
+}
+
+.pagination-controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    margin: 30px 0;
+    padding: 20px;
+}
+
+.pagination-btn {
+    background-color: var(--wasp-card-bg);
+    color: var(--wasp-yellow);
+    border: 2px solid var(--wasp-yellow-dark);
+    padding: 10px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    transition: all 0.2s;
+}
+
+.pagination-btn:hover:not(:disabled) {
+    background-color: var(--wasp-yellow-dark);
+    color: var(--wasp-black);
+    border-color: var(--wasp-yellow);
+    transform: translateY(-2px);
+}
+
+.pagination-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    border-color: var(--wasp-border);
+    color: var(--wasp-text-secondary);
+}
+
+.page-info {
+    color: var(--wasp-text-primary);
+    font-weight: 600;
+    font-size: 14px;
+    min-width: 120px;
+    text-align: center;
+}
+
 /* Responsive */
 @media (max-width: 768px) {
     .container {
