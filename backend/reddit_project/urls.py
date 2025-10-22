@@ -17,8 +17,10 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path
 from posts.views import home
+from posts.views import get_all_posts
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', home, name='home'),
+    path('api/posts/', get_all_posts, name='get_all_posts'), #localhost:8000/api/posts/
 ]
