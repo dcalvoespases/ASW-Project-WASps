@@ -46,7 +46,7 @@ def create_post(request):
 
         if form.is_valid():
             post = form.save(commit=False)
-            post.author = hardcoded_user
+            post.user = hardcoded_user #mod a post.user, porque en el modelo hemos definido user.
             post.save()
 
             return redirect('get_all_posts')
