@@ -5,7 +5,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>reddit_project - Home</title>
+    <title>wasps_project - Home</title>
     <link rel="stylesheet" href="{% static 'posts/styles.css' %}">
 </head>
 <body>
@@ -15,38 +15,27 @@
         <img src="{% static 'posts/images/wasps_logo.png' %}" alt="WASps Logo" class="header-logo-img">
         <span class="header-title">WASps</span>
     </div>
+    <button class="create-post-btn">+ Create Post</button>
 </header>
 
     <div class ="container">
-        <h2>HOME</h2>
-
         {% if posts %}
             {% for post in posts %}
                 <div class = "post-card">
                     <div class = "post-content">
-                        <!--Vote section-->
-                        <div class = "vote-section">
-                            <button class="vote-button upvote">
-                                <img src="{%static 'posts/images/wasp_up.png'%}" alt ="Upvote WASp" width="24" height="24">
-                            </button>
-                            <span class="vote-count">0</span>
-                            <button class="vote-button downvote">
-                                <img src="{%static 'posts/images/wasp_down.png'%}" alt ="Downvote WASp" width="24" height="24">
-                            </button>
-                        </div>
-
                         <!--Post details-->
                         <div class = "post-main">
-                            <div class = "post-header">
-                                <h3 class="post-title">
-                                    <a href="#">{{ post.title }}</a>
-                                </h3>
-                            </div>
                             <div class = "post-meta">
-                                Publicado por <span class="post-author"> {{ post.user }}</span>
+                                <span class="post-author"> {{ post.user }} </span> ·
                                 <span class="post-timestamp" data-tooltip="Creado: {{ post.created_at|date:'l, d \d\e F \d\e Y \a \l\a\s H:i:s' }} GMT+02:00">
                                     hace {{ post.created_at|timesince }}
                                 </span>
+                            </div>
+
+                            <div class = "post-header">
+                                <h3 class="post-title">
+                                    {{ post.title }}
+                                </h3>
                             </div>
 
                             {% if post.url %}
@@ -59,6 +48,22 @@
                                 <p>{{ post.body }}</p>
                             </div>
                         </div>
+                    </div>
+                    <div class="post-footer">
+                        <button class="vote-button upvote">
+                            <img src="{%static 'posts/images/wasp_up.png'%}" alt ="Upvote WASp" width="24" height="24">
+                        </button>
+                        <span class="vote-count">0</span>
+                        <button class="vote-button downvote">
+                            <img src="{%static 'posts/images/wasp_down.png'%}" alt ="Downvote WASp" width="24" height="24">
+                        </button>
+                        <button class="comments-button">
+                            <img src="{% static 'posts/images/comment_icon.png' %}" alt="Comentarios" width="24" height="20">
+                            <span class="comments-count">0</span>
+                        </button>
+                        <button class="share-button">
+                            <img src="{% static 'posts/images/share_icon.png' %}" alt="Compartir" width="24" height="24">
+                        </button>
                     </div>
                 </div>
             {% endfor %}
