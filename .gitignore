@@ -1,2 +1,23 @@
 .idea/
 .env
+
+# Django static files
+backend/staticfiles/
+backend/db.sqlite3
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+
+# Virtual environments
+backend/env/
+venv/
+ENV/
