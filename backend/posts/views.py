@@ -1,4 +1,4 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from .models import Post
 from django.contrib.auth.models import User
 from django.http import JsonResponse
@@ -15,7 +15,7 @@ def home(request):
 
 def get_all_posts(request):
     if request.method == 'GET':
-        posts = Post.objects.all()
+        posts = Post.objects.all().order_by('-created_at')
         posts_data = []
 
         for post in posts:
@@ -25,7 +25,7 @@ def get_all_posts(request):
                 'url': post.url,
                 'title': post.title,
                 'body': post.body,
-                'created_at': post.created_at,
+                'created_at': post.created_at.isoformat(),
             })
         
         return JsonResponse({'posts': posts_data})
@@ -38,18 +38,18 @@ def get_all_posts(request):
 def create_post(request):
     hardcoded_user = User.objects.first()
     if not hardcoded_user:
-            print("ERROR: No se ha encontrado ningún usuario en la base de datos.")
-            return redirect('get_all_posts')
+        print("ERROR: No se ha encontrado ningún usuario en la base de datos.")
+        return redirect('home')
 
     if request.method == 'POST':
         form = PostForm(request.POST)
 
         if form.is_valid():
             post = form.save(commit=False)
-            post.user = hardcoded_user #mod a post.user, porque en el modelo hemos definido user.
+            post.user = hardcoded_user  # mod a post.user, porque en el modelo hemos definido user
             post.save()
 
-            return redirect('get_all_posts')
+            return redirect('home')  # Redirige a home después de crear el post
         else:
             return render(request, 'posts/create_post.html', {'form': form})
 
