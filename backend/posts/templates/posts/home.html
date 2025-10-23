@@ -11,12 +11,12 @@
 <body>
     <!-- Barra superior -->
     <header class="header">
-    <div class="header-content">
-        <img src="{% static 'posts/images/wasps_logo.png' %}" alt="WASps Logo" class="header-logo-img">
-        <span class="header-title">WASps</span>
-    </div>
-    <button class="create-post-btn">+ Create Post</button>
-</header>
+        <div class="header-content">
+            <img src="{% static 'posts/images/wasps_logo.png' %}" alt="WASps Logo" class="header-logo-img">
+            <span class="header-title">WASps</span>
+        </div>
+        <a href="{% url 'create_post' %}" class="create-post-btn">+ Create Post</a>
+    </header>
 
     <div class ="container">
         {% if posts %}

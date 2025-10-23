@@ -31,7 +31,7 @@ SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get('DEBUG', 'False') == 'True'
 
-ALLOWED_HOSTS = [RAILWAY_URL, 'localhost']
+ALLOWED_HOSTS = [RAILWAY_URL, 'localhost', '127.0.0.1']
 
 CSRF_TRUSTED_ORIGINS = [
     f'https://{RAILWAY_URL}'
@@ -84,7 +84,9 @@ WSGI_APPLICATION = 'reddit_project.wsgi.application'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
 DATABASES = {
-    'default': dj_database_url.config(conn_max_age=600)
+'default': dj_database_url.config(
+        conn_max_age=600
+    )
 }
 
 
