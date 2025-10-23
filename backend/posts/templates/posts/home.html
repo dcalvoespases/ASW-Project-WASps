@@ -10,9 +10,12 @@
 </head>
 <body>
     <!-- Barra superior -->
-    <header class = "header">
-        <a href="/" class="header-logo">reddit_project</a>
-    </header>
+    <header class="header">
+    <div class="header-content">
+        <img src="{% static 'posts/images/wasps_logo.png' %}" alt="WASps Logo" class="header-logo-img">
+        <span class="header-title">WASps</span>
+    </div>
+</header>
 
     <div class ="container">
         <h2>HOME</h2>
@@ -40,8 +43,10 @@
                                 </h3>
                             </div>
                             <div class = "post-meta">
-                                <span class="post-author">Posted by {{ post.user }}</span>
-                                <span class="post-timestamp">{{ post.created_at }}</span>
+                                Publicado por <span class="post-author"> {{ post.user }}</span>
+                                <span class="post-timestamp" data-tooltip="Creado: {{ post.created_at|date:'l, d \d\e F \d\e Y \a \l\a\s H:i:s' }} GMT+02:00">
+                                    hace {{ post.created_at|timesince }}
+                                </span>
                             </div>
 
                             {% if post.url %}
