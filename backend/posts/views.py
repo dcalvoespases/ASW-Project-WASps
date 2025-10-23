@@ -1,6 +1,8 @@
 from django.shortcuts import render
 from .models import Post
+from django.contrib.auth.models import User
 from django.http import JsonResponse
+from .forms import PostForm
 
 # Create your views here.
 def home(request):
@@ -30,3 +32,27 @@ def get_all_posts(request):
     
     else:
         return JsonResponse({'error': 'Metodo no permitido'}, status=405)
+
+
+
+def create_post(request):
+    hardcoded_user = User.objects.first()
+    if not hardcoded_user:
+            print("ERROR: No se ha encontrado ningún usuario en la base de datos.")
+            return redirect('get_all_posts')
+
+    if request.method == 'POST':
+        form = PostForm(request.POST)
+
+        if form.is_valid():
+            post = form.save(commit=False)
+            post.author = hardcoded_user
+            post.save()
+
+            return redirect('get_all_posts')
+        else:
+            return render(request, 'posts/create_post.html', {'form': form})
+
+    else:
+        form = PostForm()
+        return render(request, 'posts/create_post.html', {'form': form})
