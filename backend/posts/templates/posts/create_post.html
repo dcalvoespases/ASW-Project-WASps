@@ -1,0 +1,72 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crear Post - WASps</title>
+    <link rel="stylesheet" href="{% static 'posts/styles.css' %}">
+</head>
+<body>
+    <!-- Barra superior -->
+    <header class="header">
+        <div class="header-content">
+            <img src="{% static 'posts/images/wasps_logo.png' %}" alt="WASps Logo" class="header-logo-img">
+            <span class="header-title">WASps</span>
+        </div>
+        <a href="{% url 'home' %}" class="create-post-btn">← Volver al inicio</a>
+    </header>
+
+    <div class="create-post-container">
+        <div class="create-post-card">
+            <div class="create-post-header">
+                <h1>Crear Nuevo Post</h1>
+                <p>Comparte algo interesante con la comunidad</p>
+            </div>
+
+            {% if form.non_field_errors %}
+                <div class="error-message">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <form method="post" action="{% url 'create_post' %}">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>
+                    {{ form.title }}
+                    {% if form.title.errors %}
+                        {{ form.title.errors }}
+                    {% endif %}
+                    <p class="form-help-text">Un título descriptivo para tu post</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.url.id_for_label }}">{{ form.url.label }}</label>
+                    {{ form.url }}
+                    {% if form.url.errors %}
+                        {{ form.url.errors }}
+                    {% endif %}
+                    <p class="form-help-text">Opcional: Enlace a un sitio web externo</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.body.id_for_label }}">{{ form.body.label }}</label>
+                    {{ form.body }}
+                    {% if form.body.errors %}
+                        {{ form.body.errors }}
+                    {% endif %}
+                    <p class="form-help-text">Opcional: Contenido de texto para tu post</p>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">📝 Publicar Post</button>
+                    <a href="{% url 'home' %}" class="btn btn-secondary">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
