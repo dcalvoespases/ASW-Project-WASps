@@ -52,15 +52,39 @@
 
                 <!-- Acciones del post (interacción) -->
                 <div class="post-footer">
-                    <!-- Votos (placeholder - sin funcionalidad aún) -->
-                    <button class="vote-button upvote" title="Upvote">
+                    <!-- Votos (con funcionalidad) -->
+                    {% if user.is_authenticated %}
+                    <!-- Formulario para el botón de UPVOTE -->
+                    <form action="{% url 'posts_upvote' post.id %}" method="post" class="vote-form">
+                        {% csrf_token %}
+                        <button type="submit" class="vote-button upvote {% if user in post.upvotes.all %}voted{% endif %}" title="Upvote">
+                            <img src="{% static 'posts/images/wasp_up.png' %}" alt="Upvote WASp" width="24" height="24">
+                        </button>
+                    </form>
+                    
+                    <!-- Contador de Puntuación -->
+                    <span class="vote-count">{{ post.total_votes }}</span>
+                    
+                    <!-- Formulario para el botón de DOWNVOTE -->
+                    <form action="{% url 'posts_downvote' post.id %}" method="post" class="vote-form">
+                        {% csrf_token %}
+                        <button type="submit" class="vote-button downvote {% if user in post.downvotes.all %}voted{% endif %}" title="Downvote">
+                            <img src="{% static 'posts/images/wasp_down.png' %}" alt="Downvote WASp" width="24" height="24">
+                        </button>
+                    </form>
+                    {% else %}
+                    <!-- Si el usuario no está logueado, muestra los iconos sin funcionalidad -->
+                    <button class="vote-button upvote" disabled>
                         <img src="{% static 'posts/images/wasp_up.png' %}" alt="Upvote WASp" width="24" height="24">
                     </button>
-                    <span class="vote-count">0</span>
-                    <button class="vote-button downvote" title="Downvote">
+                    <span class="vote-count">{{ post.total_votes }}</span>
+                    <button class="vote-button downvote" disabled>
                         <img src="{% static 'posts/images/wasp_down.png' %}" alt="Downvote WASp" width="24" height="24">
                     </button>
-
+                    <small style="margin-left: 10px;"><a href="{% url 'admin:login' %}">Inicia sesión</a> para votar</small>
+                    {% endif %}
+                    <!-- Votos (placeholder - sin funcionalidad aún) -->
+                    
                     <!-- Comentarios (placeholder - sin funcionalidad aún) -->
                     <button class="comments-button" title="Comentarios">
                         <img src="{% static 'posts/images/comment_icon.png' %}" alt="Comentarios" width="24" height="20">

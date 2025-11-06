@@ -13,6 +13,9 @@ class Post(models.Model):
     title = models.CharField(max_length=300)
     body = models.TextField(blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    #upvotes y downvotes es ManyToMany porque un user puede votar a muchos posts y un post puede ser votado por muchos users
+    upvotes = models.ManyToManyField(User, related_name='upvoted_posts', blank=True)
+    downvotes = models.ManyToManyField(User, related_name='downvoted_posts', blank=True)
     
     class Meta:
         ordering = ['-created_at']  # Ordenar por defecto
@@ -21,6 +24,9 @@ class Post(models.Model):
         return self.title
     
     # ===== MÉTODOS DE LÓGICA DE NEGOCIO =====
+
+    def total_votes(self): 
+        return self.upvotes.count() - self.downvotes.count()
     
     @classmethod
     def find_all(cls, order_by='-created_at'):

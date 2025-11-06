@@ -172,6 +172,59 @@ def destroy(request, post_id):
     return redirect('posts_index')
 
 
+@login_required
+@require_http_methods(["POST"])
+def upvote(request, post_id): 
+    """
+    CONTROLLER ACTION: upvote 
+    POST /posts/<id>/upvote/
+    Añade un upvote a un post
+    """
+    post = get_object_or_404(Post, id = post_id)
+    user = request.user
+
+    #Quitamos downvote del user en caso de que exista
+    if user in post.downvotes.all():
+        post.downvotes.remove(user)
+
+    if user in post.upvotes.all(): 
+        post.upvotes.remove(user)
+        messages.success(request, "Upvote eliminado")
+    else: 
+        post.upvotes.add(user)
+        messages.success(request, "Post upvoted")
+    
+    #lo hacemos de esta forma el redicter con el HTTP_REFERER porque en este caso podemos estar
+    return redirect(request.META.get('HTTP_REFERER', 'posts_index')) 
+
+
+@login_required
+@require_http_methods(["POST"])
+def downvote(request, post_id): 
+    """
+    CONTROLLER ACTION: upvote 
+    POST /posts/<id>/downvote/
+    Añade un upvote a un post
+    """
+    post = get_object_or_404(Post, id = post_id)
+    user = request.user
+
+    #Quitamos downvote del user en caso de que exista
+    if user in post.upvotes.all():
+        post.upvotes.remove(user)
+
+    if user in post.downvotes.all(): 
+        post.downvotes.remove(user)
+        messages.success(request, "Downvote eliminado")
+    else: 
+        post.downvotes.add(user)
+        messages.success(request, "Post downvoted")
+    
+    #lo hacemos de esta forma el redicter con el HTTP_REFERER porque en este caso podemos estar
+    return redirect(request.META.get('HTTP_REFERER', 'posts_index')) 
+   
+
+
 # ===== API REST ENDPOINTS (JSON) =====
 
 @require_http_methods(["GET"])
@@ -235,3 +288,4 @@ def api_create(request):
     
     except Exception as e:
         return JsonResponse({'error': str(e)}, status=400)
+
