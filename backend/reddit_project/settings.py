@@ -101,8 +101,12 @@ TEMPLATES = [
         'DIRS': [
             os.path.join(BASE_DIR, 'templates'),  # Global templates (base.html, components/)
         ],
-        'APP_DIRS': True,
+        'APP_DIRS': False,  # We'll specify loaders explicitly to ensure filesystem loader is used
         'OPTIONS': {
+            'loaders': [
+                'django.template.loaders.filesystem.Loader',
+                'django.template.loaders.app_directories.Loader',
+            ],
             'context_processors': [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',

@@ -5,7 +5,6 @@ from django.views.decorators.http import require_http_methods
 from django.contrib import messages
 from .models import Post
 from .forms import PostForm
-from django.contrib.auth.models import User
 
 
 # ===== CONTROLLER: PostCtrl =====
@@ -40,6 +39,7 @@ def show(request, post_id):
     return render(request, 'posts/show.html', context)
 
 
+@login_required
 def new(request):
     """
     CONTROLLER ACTION: new
@@ -54,6 +54,7 @@ def new(request):
     return render(request, 'posts/new.html', context)
 
 
+@login_required
 @require_http_methods(["POST"])
 def create(request):
     """
@@ -65,12 +66,8 @@ def create(request):
     form = PostForm(request.POST)
     
     if form.is_valid():
-        # Obtener usuario (hardcoded por ahora, cambiar cuando haya auth)
-        user = User.objects.first()
-        
-        if not user:
-            messages.error(request, "ERROR: No hay usuarios en la base de datos")
-            return redirect('posts_new')
+        # Usuario autenticado (Google OAuth)
+        user = request.user
         
         try:
             # Crear post usando el método del modelo
