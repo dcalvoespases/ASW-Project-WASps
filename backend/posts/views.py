@@ -64,7 +64,9 @@ def create(request):
     form = PostForm(request.POST)
     
     if form.is_valid():
-        user = User.objects.first()
+        #ahora pilla el user que hace la request, ahora podemos gestionar de forma correcta el poder 
+        #eliminar posts sólo posteados por ese user. 
+        user = request.user
         
         if not user:
             messages.error(request, "ERROR: No hay usuarios en la base de datos")
@@ -130,18 +132,21 @@ def destroy(request, post_id):
     """
     post = get_object_or_404(Post, id=post_id)
     
-    # Validación: Solo el dueño del post puede eliminarlo
-    if request.user != post.user:
-        messages.error(request, "No tienes permiso para eliminar este post")
-        return redirect('posts_show', post_id=post.id)
-    
-    try:
-        post.destroy()
-        messages.success(request, "Post eliminado exitosamente")
-    except Exception as e:
-        messages.error(request, f"Error al eliminar: {str(e)}")
-    
-    return redirect('posts_index')
+    if request.user !=  post.user: 
+        #he comentado esta línea del httResponseForbidden básicamente porque con esto se detiene todo y te saca una página de error cosa que no queremos.
+        #return HttpResponseForbidden("No tienes permiso para poder eliminar el post porque no eres el autor!")
+        messages.error(request, "No tienes permiso para eliminar el post porque no eres su autor!")
+        #redirijimos a la páginas donde estaba el user en ese instante de la ejecución.
+        return redirect(request.META.get('HTTP_REFERER', 'post_index'))
+    else: 
+        try:
+            post.destroy()
+            messages.success(request, "Post eliminado exitosamente")
+        except Exception as e:
+            messages.error(request, f"Error al eliminar: {str(e)}")
+        
+        # PRG Pattern: Redirigir después de DELETE exitoso
+        return redirect('posts_index')
 
 
 @login_required
