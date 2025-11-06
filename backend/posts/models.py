@@ -1,6 +1,6 @@
 # posts/models.py
 from django.db import models
-from django.contrib.auth.models import User
+from django.conf import settings
 from django.core.exceptions import ValidationError
 
 
@@ -8,7 +8,7 @@ class Post(models.Model):
     """
     MODEL en MVC: Encapsula los datos y la lógica de negocio
     """
-    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='posts')
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     url = models.URLField(blank=True, null=True)
     title = models.CharField(max_length=300)
     body = models.TextField(blank=True, null=True)
