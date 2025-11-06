@@ -7,7 +7,7 @@
 {% block content %}
     <!-- ===== VISTA: Formulario de Edición ===== -->
     <!-- Esta VIEW solo renderiza el formulario con datos preexistentes -->
-    
+
     <div class="create-post-container">
         <div class="create-post-card">
             <div class="create-post-header">
@@ -26,7 +26,7 @@
             <!-- Formulario (POST al CONTROLLER 'update') -->
             <form method="POST" action="{% url 'posts_update' post.id %}">
                 {% csrf_token %}
-                
+
                 <!-- Campo Título -->
                 <div class="form-group">
                     <label for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>

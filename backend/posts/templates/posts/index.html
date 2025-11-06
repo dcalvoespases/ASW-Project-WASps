@@ -99,7 +99,7 @@
                     <!-- Editar y Eliminar (solo para posts propios - implementar después) -->
                     <div class="post-admin-actions">
                         <a href="{% url 'posts_edit' post.id %}" class="btn-edit" title="Editar post">
-                            ✏️
+                            <img src="{% static 'posts/images/edit_icon.png' %}" alt="Editar" width="24" height="24">
                         </a>
                         <form action="{% url 'posts_destroy' post.id %}" method="POST" style="display: inline;">
                             {% csrf_token %}

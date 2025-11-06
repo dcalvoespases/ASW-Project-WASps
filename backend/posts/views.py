@@ -7,6 +7,9 @@ from django.contrib import messages
 from .models import Post
 from .forms import PostForm
 from django.contrib.auth.models import User
+import json
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_http_methods
 
 
 # ===== CONTROLLER: PostCtrl =====
@@ -117,39 +120,13 @@ def edit(request, post_id):
 
 @require_http_methods(["POST", "PUT"])
 def update(request, post_id):
-    """
-    CONTROLLER ACTION: update
-    PUT /posts/<id>/
-    Actualiza un post existente
-    Implementa patrón POST-REDIRECT-GET (PRG)
-    """
     post = get_object_or_404(Post, id=post_id)
     form = PostForm(request.POST, instance=post)
-    
     if form.is_valid():
-        try:
-            # Actualizar usando método del modelo
-            post.update_post(
-                title=form.cleaned_data['title'],
-                url=form.cleaned_data.get('url'),
-                body=form.cleaned_data.get('body')
-            )
-            
-            messages.success(request, "Post actualizado exitosamente")
-            
-            # PRG Pattern: Redirigir después de PUT exitoso
-            return redirect('posts_index')
-        
-        except Exception as e:
-            messages.error(request, f"Error al actualizar: {str(e)}")
-            return redirect('posts_edit', post_id=post.id)
-    
-    else:
-        context = {
-            'form': form,
-            'post': post
-        }
-        return render(request, 'posts/edit.html', context)
+        form.save()
+        messages.success(request, "Post actualizado correctamente")
+        return redirect('posts_index')  # PRG hacia la lista
+    return render(request, 'posts/edit.html', {'form': form, 'post': post}, status=422)
 
 
 @require_http_methods(["POST", "DELETE"])
@@ -289,3 +266,32 @@ def api_create(request):
     except Exception as e:
         return JsonResponse({'error': str(e)}, status=400)
 
+
+@require_http_methods(["GET", "PUT"])
+def api_post_detail(request, post_id):
+    post = get_object_or_404(Post, id=post_id)
+    if request.method == "GET":
+        return JsonResponse({
+            "id": post.id,
+            "user": post.user.username if post.user_id else None,
+            "title": post.title,
+            "url": post.url,
+            "body": post.body,
+        }, status=200) 
+
+    try:
+        data = json.loads(request.body.decode("utf-8"))  
+    except json.JSONDecodeError:
+        return JsonResponse({"error": "JSON inválido"}, status=400)  
+
+    form = PostForm(data, instance=post)  
+    if form.is_valid():
+        post = form.save()  
+        return JsonResponse({
+            "id": post.id,
+            "user": post.user.username if post.user_id else None,
+            "title": post.title,
+            "url": post.url,
+            "body": post.body,
+        }, status=200)  
+    return JsonResponse({"errors": form.errors}, status=422)  
