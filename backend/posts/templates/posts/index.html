@@ -96,19 +96,19 @@
                         <img src="{% static 'posts/images/share_icon.png' %}" alt="Compartir" width="24" height="24">
                     </button>
 
-                    <!-- Editar y Eliminar (solo para posts propios - implementar después) -->
+                    <!-- Editar y Eliminar (solo para posts propios) -->
                     <div class="post-admin-actions">
-                        {% if user.is_authenticated %}
+                        {% if user == post.user %}
                             <a href="{% url 'posts_edit' post.id %}" class="btn-edit" title="Editar post">
                                 <img src="{% static 'posts/images/edit_icon.png' %}" alt="Editar" width="24" height="24">
                             </a>
+                            <form action="{% url 'posts_destroy' post.id %}" method="POST" style="display: inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-delete" title="Eliminar post" onclick="return confirm('¿Estás seguro de que quieres eliminar este post?')">
+                                    🗑️
+                                </button>
+                            </form>
                         {% endif %}
-                        <form action="{% url 'posts_destroy' post.id %}" method="POST" style="display: inline;">
-                            {% csrf_token %}
-                            <button type="submit" class="btn-delete" title="Eliminar post" onclick="return confirm('¿Estás seguro de que quieres eliminar este post?')">
-                                🗑️
-                            </button>
-                        </form>
                     </div>
                 </div>
             </div>

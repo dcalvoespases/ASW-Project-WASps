@@ -48,31 +48,55 @@
 
             <!-- Acciones -->
             <div class="post-detail-actions">
-                <a href="{% url 'posts_edit' post.id %}" class="btn btn-primary">
-                    ✏️ Editar Post
-                </a>
-                
-                <form action="{% url 'posts_destroy' post.id %}" method="POST" style="display: inline;">
-                    {% csrf_token %}
-                    <button type="submit" class="btn btn-danger" onclick="return confirm('¿Estás seguro de que quieres eliminar este post?')">
-                        🗑️ Eliminar Post
-                    </button>
-                </form>
+                {% if user == post.user %}
+                    <a href="{% url 'posts_edit' post.id %}" class="btn btn-primary">
+                        ✏️ Editar Post
+                    </a>
+                    
+                    <form action="{% url 'posts_destroy' post.id %}" method="POST" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger" onclick="return confirm('¿Estás seguro de que quieres eliminar este post?')">
+                            🗑️ Eliminar Post
+                        </button>
+                    </form>
+                {% endif %}
             </div>
         </div>
 
-        <!-- Sección de interacción (placeholder) -->
+        <!-- Sección de interacción -->
         <div class="post-interaction-card">
             <h3>Interacción</h3>
             <div class="interaction-buttons">
-                <button class="vote-button upvote" title="Upvote">
-                    <img src="{% static 'posts/images/wasp_up.png' %}" alt="Upvote WASp" width="24" height="24">
-                    <span>Upvote</span>
-                </button>
-                <button class="vote-button downvote" title="Downvote">
-                    <img src="{% static 'posts/images/wasp_down.png' %}" alt="Downvote WASp" width="24" height="24">
-                    <span>Downvote</span>
-                </button>
+                {% if user.is_authenticated %}
+                    <form action="{% url 'posts_upvote' post.id %}" method="post" class="vote-form">
+                        {% csrf_token %}
+                        <button type="submit" class="vote-button upvote {% if user in post.upvotes.all %}voted{% endif %}" title="Upvote">
+                            <img src="{% static 'posts/images/wasp_up.png' %}" alt="Upvote WASp" width="24" height="24">
+                            <span>Upvote</span>
+                        </button>
+                    </form>
+                    
+                    <span class="vote-count">{{ post.total_votes }}</span>
+
+                    <form action="{% url 'posts_downvote' post.id %}" method="post" class="vote-form">
+                        {% csrf_token %}
+                        <button type="submit" class="vote-button downvote {% if user in post.downvotes.all %}voted{% endif %}" title="Downvote">
+                            <img src="{% static 'posts/images/wasp_down.png' %}" alt="Downvote WASp" width="24" height="24">
+                            <span>Downvote</span>
+                        </button>
+                    </form>
+                {% else %}
+                    <button class="vote-button upvote" title="Upvote" disabled>
+                        <img src="{% static 'posts/images/wasp_up.png' %}" alt="Upvote WASp" width="24" height="24">
+                        <span>Upvote</span>
+                    </button>
+                    <span class="vote-count">{{ post.total_votes }}</span>
+                    <button class="vote-button downvote" title="Downvote" disabled>
+                        <img src="{% static 'posts/images/wasp_down.png' %}" alt="Downvote WASp" width="24" height="24">
+                        <span>Downvote</span>
+                    </button>
+                {% endif %}
+
                 <button class="comments-button" title="Comentarios">
                     <img src="{% static 'posts/images/comment_icon.png' %}" alt="Comentarios" width="24" height="20">
                     <span>Comentarios (0)</span>
