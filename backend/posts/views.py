@@ -20,10 +20,7 @@ def index(request):
     GET /posts/ o GET /
     Muestra todos los posts
     """
-    # Obtener posts del modelo
     posts = Post.find_all()
-    
-    # Renderizar la vista con los datos
     context = {
         'posts': posts
     }
@@ -37,7 +34,6 @@ def show(request, post_id):
     Muestra un post específico
     """
     post = get_object_or_404(Post, id=post_id)
-    
     context = {
         'post': post
     }
@@ -51,7 +47,6 @@ def new(request):
     Muestra el formulario para crear un nuevo post
     """
     form = PostForm()
-    
     context = {
         'form': form
     }
@@ -69,7 +64,6 @@ def create(request):
     form = PostForm(request.POST)
     
     if form.is_valid():
-        # Obtener usuario (hardcoded por ahora, cambiar cuando haya auth)
         user = User.objects.first()
         
         if not user:
@@ -77,7 +71,6 @@ def create(request):
             return redirect('posts_new')
         
         try:
-            # Crear post usando el método del modelo
             post = Post.create_post(
                 title=form.cleaned_data['title'],
                 user=user,
@@ -86,58 +79,61 @@ def create(request):
             )
             
             messages.success(request, "Post creado exitosamente")
-            
-            # PRG Pattern: Redirigir después de POST exitoso
             return redirect('posts_index')
         
         except Exception as e:
             messages.error(request, f"Error al crear el post: {str(e)}")
             return redirect('posts_new')
-    
     else:
-        # Si el formulario no es válido, mostrar errores
         context = {
             'form': form
         }
         return render(request, 'posts/new.html', context)
 
 
+@login_required
 def edit(request, post_id):
-    """
-    CONTROLLER ACTION: edit
-    GET /posts/<id>/edit/
-    Muestra el formulario para editar un post existente
-    """
     post = get_object_or_404(Post, id=post_id)
+    if request.user != post.user:
+        messages.error(request, "No tienes permiso para editar este post")
+        return redirect('posts_index')
     form = PostForm(instance=post)
-    
-    context = {
-        'form': form,
-        'post': post
-    }
-    return render(request, 'posts/edit.html', context)
+    return render(request, 'posts/edit.html', {'form': form, 'post': post})
 
 
-@require_http_methods(["POST", "PUT"])
+@login_required
+@require_http_methods(["POST"])
 def update(request, post_id):
     post = get_object_or_404(Post, id=post_id)
+    if request.user != post.user:
+        messages.error(request, "No tienes permiso para editar este post")
+        return redirect('posts_index')  # redirige al listado
     form = PostForm(request.POST, instance=post)
     if form.is_valid():
         form.save()
         messages.success(request, "Post actualizado correctamente")
-        return redirect('posts_index')  # PRG hacia la lista
+        return redirect('posts_index')
     return render(request, 'posts/edit.html', {'form': form, 'post': post}, status=422)
 
 
+
+@login_required
 @require_http_methods(["POST", "DELETE"])
 def destroy(request, post_id):
     """
     CONTROLLER ACTION: destroy
     DELETE /posts/<id>/
     Elimina un post
-    Implementa patrón POST-REDIRECT-GET (PRG)
+    - Requiere autenticación (login_required)
+    - Solo el autor del post puede eliminarlo
+    - Implementa patrón POST-REDIRECT-GET (PRG)
     """
     post = get_object_or_404(Post, id=post_id)
+    
+    # Validación: Solo el dueño del post puede eliminarlo
+    if request.user != post.user:
+        messages.error(request, "No tienes permiso para eliminar este post")
+        return redirect('posts_show', post_id=post.id)
     
     try:
         post.destroy()
@@ -145,7 +141,6 @@ def destroy(request, post_id):
     except Exception as e:
         messages.error(request, f"Error al eliminar: {str(e)}")
     
-    # PRG Pattern: Redirigir después de DELETE exitoso
     return redirect('posts_index')
 
 
@@ -157,10 +152,9 @@ def upvote(request, post_id):
     POST /posts/<id>/upvote/
     Añade un upvote a un post
     """
-    post = get_object_or_404(Post, id = post_id)
+    post = get_object_or_404(Post, id=post_id)
     user = request.user
 
-    #Quitamos downvote del user en caso de que exista
     if user in post.downvotes.all():
         post.downvotes.remove(user)
 
@@ -171,7 +165,6 @@ def upvote(request, post_id):
         post.upvotes.add(user)
         messages.success(request, "Post upvoted")
     
-    #lo hacemos de esta forma el redicter con el HTTP_REFERER porque en este caso podemos estar
     return redirect(request.META.get('HTTP_REFERER', 'posts_index')) 
 
 
@@ -179,14 +172,13 @@ def upvote(request, post_id):
 @require_http_methods(["POST"])
 def downvote(request, post_id): 
     """
-    CONTROLLER ACTION: upvote 
+    CONTROLLER ACTION: downvote 
     POST /posts/<id>/downvote/
-    Añade un upvote a un post
+    Añade un downvote a un post
     """
-    post = get_object_or_404(Post, id = post_id)
+    post = get_object_or_404(Post, id=post_id)
     user = request.user
 
-    #Quitamos downvote del user en caso de que exista
     if user in post.upvotes.all():
         post.upvotes.remove(user)
 
@@ -197,9 +189,7 @@ def downvote(request, post_id):
         post.downvotes.add(user)
         messages.success(request, "Post downvoted")
     
-    #lo hacemos de esta forma el redicter con el HTTP_REFERER porque en este caso podemos estar
     return redirect(request.META.get('HTTP_REFERER', 'posts_index')) 
-   
 
 
 # ===== API REST ENDPOINTS (JSON) =====
@@ -236,19 +226,15 @@ def api_create(request):
     API ENDPOINT: POST /api/posts/
     Crea un nuevo post desde JSON
     """
-    import json
-    
     try:
         data = json.loads(request.body)
     except json.JSONDecodeError:
         return JsonResponse({'error': 'JSON inválido'}, status=400)
     
-    # Validar datos requeridos
     title = data.get('title')
     if not title:
         return JsonResponse({'error': 'El título es requerido'}, status=400)
     
-    # Obtener usuario (hardcoded por ahora)
     user = User.objects.first()
     if not user:
         return JsonResponse({'error': 'No hay usuarios en el sistema'}, status=500)
@@ -269,7 +255,13 @@ def api_create(request):
 
 @require_http_methods(["GET", "PUT"])
 def api_post_detail(request, post_id):
+    """
+    API ENDPOINT: GET/PUT /api/posts/<id>/
+    GET: Devuelve un post específico en JSON
+    PUT: Actualiza un post con datos JSON
+    """
     post = get_object_or_404(Post, id=post_id)
+
     if request.method == "GET":
         return JsonResponse({
             "id": post.id,
@@ -277,21 +269,47 @@ def api_post_detail(request, post_id):
             "title": post.title,
             "url": post.url,
             "body": post.body,
-        }, status=200) 
+        }, status=200)
+
+    # PUT: Actualizar post (requiere auth y autoría)
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "Auth requerida"}, status=401)
+
+    if request.user != post.user:
+        return JsonResponse({"error": "No autorizado"}, status=403)
+
+    # (Opcional) comprobar Content-Type
+    if request.META.get("CONTENT_TYPE", "").split(";")[0].strip().lower() != "application/json":
+        return JsonResponse({"error": "Content-Type debe ser application/json"}, status=415)
 
     try:
-        data = json.loads(request.body.decode("utf-8"))  
+        data = json.loads(request.body.decode("utf-8"))
     except json.JSONDecodeError:
-        return JsonResponse({"error": "JSON inválido"}, status=400)  
+        return JsonResponse({"error": "JSON inválido"}, status=400)
 
-    form = PostForm(data, instance=post)  
+    form = PostForm(data, instance=post)
     if form.is_valid():
-        post = form.save()  
-        return JsonResponse({
-            "id": post.id,
-            "user": post.user.username if post.user_id else None,
-            "title": post.title,
-            "url": post.url,
-            "body": post.body,
-        }, status=200)  
-    return JsonResponse({"errors": form.errors}, status=422)  
+        try:
+            # Validaciones adicionales (si no están en PostForm)
+            title = form.cleaned_data.get('title', '').strip()
+            if not title:
+                return JsonResponse({"error": "El título no puede estar vacío"}, status=400)
+            if len(title) > 300:
+                return JsonResponse({"error": "El título no puede exceder 300 caracteres"}, status=400)
+            url = form.cleaned_data.get('url')
+            if url and len(url) > 2048:
+                return JsonResponse({"error": "La URL no puede exceder 2048 caracteres"}, status=400)
+
+            post = form.save()
+            return JsonResponse({
+                "id": post.id,
+                "user": post.user.username if post.user_id else None,
+                "title": post.title,
+                "url": post.url,
+                "body": post.body,
+            }, status=200)
+        except Exception as e:
+            return JsonResponse({"error": str(e)}, status=500)
+
+    # Errores de validación del formulario (estructura campo -> lista de errores)
+    return JsonResponse({"errors": form.errors}, status=422)
