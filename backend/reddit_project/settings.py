@@ -176,6 +176,9 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # CONFIGURACIÓN DE AUTENTICACIÓN Y REDIRECCIONES
 # ==============================================
 
+# IMPORTANTE: Este proyecto usa SOLO Google OAuth2 para autenticación
+# No se permite registro ni login con email/contraseña
+
 # Redirigir a home después de login exitoso
 LOGIN_REDIRECT_URL = '/'
 ACCOUNT_LOGOUT_REDIRECT_URL = '/'
@@ -183,6 +186,24 @@ ACCOUNT_LOGOUT_REDIRECT_URL = '/'
 # URL de login (para @login_required decorator)
 LOGIN_URL = '/accounts/login/'
 
+# Configuración de django-allauth
+ACCOUNT_EMAIL_REQUIRED = True
+ACCOUNT_USERNAME_REQUIRED = False
+ACCOUNT_AUTHENTICATION_METHOD = 'email'
+ACCOUNT_EMAIL_VERIFICATION = 'none'  # Google ya verifica el email
+
+# Deshabilitar signup por email/password (solo Google OAuth)
+ACCOUNT_ADAPTER = 'allauth.account.adapter.DefaultAccountAdapter'
+SOCIALACCOUNT_AUTO_SIGNUP = True  # Crear cuenta automáticamente desde Google
+SOCIALACCOUNT_EMAIL_VERIFICATION = 'none'  # Google ya verifica
+
+# Adapter personalizado para OAuth (patrón MVC)
+SOCIALACCOUNT_ADAPTER = 'accounts.adapters.CustomSocialAccountAdapter'
+
+# Solo permitir login social (Google)
+SOCIALACCOUNT_ONLY = True
+
+# Configuración de mensajes
 MESSAGE_TAGS = {
     messages.DEBUG: 'debug',
     messages.INFO: 'info',
@@ -190,13 +211,3 @@ MESSAGE_TAGS = {
     messages.WARNING: 'warning',
     messages.ERROR: 'error',
 }
-
-MIDDLEWARE = [
-    'django.middleware.security.SecurityMiddleware',
-    'django.contrib.sessions.middleware.SessionMiddleware',
-    'django.middleware.common.CommonMiddleware',
-    'django.middleware.csrf.CsrfViewMiddleware',
-    'django.contrib.auth.middleware.AuthenticationMiddleware',
-    'django.contrib.messages.middleware.MessageMiddleware',  # ← Importante
-    'django.middleware.clickjacking.XFrameOptionsMiddleware',
-]
