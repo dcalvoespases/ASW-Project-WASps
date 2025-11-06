@@ -1,0 +1,28 @@
+/* Global layout components: header, footer */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  height: 58px;
+  background: linear-gradient(135deg, #1A1A1B 0%, #0A0A0A 100%);
+  border-bottom: 3px solid var(--color-wasp-yellow);
+  box-shadow: var(--shadow-soft);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.header-content { display: flex; align-items: center; gap: 10px; height: 100%; }
+.header-logo-img { height: 38px; width: auto; object-fit: contain; }
+.header-title { color: var(--color-wasp-yellow); font-size: 32px; font-weight: 900; letter-spacing: 2px; text-shadow: 0 0 20px rgba(245,184,0,0.3); }
+
+.footer { text-align: center; padding: 24px 0; font-size: 14px; color: var(--color-text-secondary); }
+
+/* Message list */
+.messages-container { margin: 12px auto; max-width: 1000px; padding: 0 20px; }
+.messages { list-style: none; margin:0; padding:0; }
+.alert { padding: 12px; border-radius: var(--radius-sm); margin-bottom: 10px; font-size: 14px; }
+.alert-success { background-color: #1d3b26; border:1px solid #2f6b42; color:#8ddfa7; }
+.alert-error { background-color: #401e21; border:1px solid #8a3c46; color:#ffb2bc; }
+.alert-info { background-color: #1e2f40; border:1px solid #3c6a8a; color:#b2e4ff; }
+.alert-warning { background-color:#42381e; border:1px solid #8a6d3c; color:#ffe0b2; }

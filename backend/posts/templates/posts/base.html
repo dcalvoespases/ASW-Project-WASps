@@ -1,52 +1,10 @@
-<!-- posts/templates/posts/base.html -->
+<!-- Posts base template - extends global base and adds posts CSS -->
+{% extends 'base.html' %}
+
 {% load static %}
 
-<!DOCTYPE html>
-<html lang="es">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>{% block title %}WASps{% endblock %}</title>
-        <link rel="stylesheet" href="{% static 'posts/styles.css' %}">
-    </head>
-    <body>
-        <!-- Header -->
-        <header class="header">
-            <div class="header-content">
-            <img class="header-logo-img" src="{% static 'posts/images/wasps_logo.png' %}" alt="WASps Logo">
-            <a href="{% url 'posts_index' %}">
-                <span class="header-title">WASps</span>
-            </a>
-            </div>
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'posts/posts.css' %}">
+{% endblock %}
 
-            {% if request.user.is_authenticated %}
-            <a href="{% url 'posts_new' %}" class="create-post-btn">+ Create Post</a>
-            {% else %}
-            <a href="{% url 'login' %}" class="create-post-btn">Inicia sesión</a>
-            {% endif %}
-        </header>
-
-        <!-- Mensajes del framework de mensajes -->
-        {% if messages %}
-            <div class="messages-container" role="region" aria-label="Avisos">
-            <ul class="messages">
-                {% for message in messages %}
-                <li class="alert alert-{{ message.tags }}">{{ message }}</li>
-                {% endfor %}
-            </ul>
-            </div>
-        {% endif %}
-
-        <!-- Contenido -->
-        <div class="container">
-            {% block content %}{% endblock %}
-        </div>
-
-        <footer class="footer">
-            <p>&copy; 2025 WASps - Web Application Sharing Posts</p>
-        </footer>
-
-        {# Sin scripts para cumplir “sin JavaScript” en la primera entrega #}
-        {% block extra_scripts %}{% endblock %}
-    </body>
-</html>
+<!-- Content is provided by child templates -->

@@ -1,0 +1,11 @@
+/* Form Elements */
+.form-group { margin-bottom: 20px; }
+.form-group label { display:block; font-weight:600; margin-bottom:8px; font-size:14px; color: var(--color-text-primary); }
+.form-input, .form-textarea, .form-control { width:100%; background-color: var(--color-bg-dark); border:2px solid var(--color-border); border-radius:4px; padding:12px; color: var(--color-text-primary); font-size:14px; font-family:inherit; transition: all 0.2s; }
+.form-input:focus, .form-textarea:focus, .form-control:focus { outline:none; border-color: var(--color-wasp-yellow); box-shadow: 0 0 0 3px rgba(245,184,0,0.1); }
+.form-textarea { resize: vertical; min-height: 120px; }
+.form-help-text { font-size:12px; color: var(--color-text-secondary); margin-top:4px; }
+.form-actions { display:flex; gap:12px; margin-top:30px; }
+.error-message { background-color: rgba(255,0,0,0.12); border:2px solid #ff4444; border-radius:4px; padding:12px; color:#ff6666; margin-bottom:20px; font-size:14px; }
+.errorlist { list-style:none; padding:0; margin:0; }
+.errorlist li { color:#ff6666; font-size:12px; margin-top:4px; }

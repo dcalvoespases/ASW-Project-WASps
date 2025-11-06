@@ -1,0 +1,38 @@
+<!-- Global base template - All pages inherit from this -->
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}WASps{% endblock %}</title>
+    
+    <!-- Global CSS -->
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'css/layout.css' %}">
+    <link rel="stylesheet" href="{% static 'css/components/buttons.css' %}">
+    <link rel="stylesheet" href="{% static 'css/components/forms.css' %}">
+    
+    <!-- App-specific CSS -->
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Header component -->
+    {% include 'components/header.html' %}
+
+    <!-- Messages component -->
+    {% include 'components/messages.html' %}
+
+    <!-- Main content -->
+    <div class="container">
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- Footer component -->
+    {% include 'components/footer.html' %}
+
+    <!-- Optional scripts -->
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>
