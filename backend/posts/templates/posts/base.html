@@ -3,63 +3,50 @@
 
 <!DOCTYPE html>
 <html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}WASps{% endblock %}</title>
-    <link rel="stylesheet" href="{% static 'posts/styles.css' %}">
-</head>
-<body>
-    <!-- ===== HEADER (Capa View - Presentación) ===== -->
-    <header class="header">
-        <div class="header-content">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>{% block title %}WASps{% endblock %}</title>
+        <link rel="stylesheet" href="{% static 'posts/styles.css' %}">
+    </head>
+    <body>
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
             <img class="header-logo-img" src="{% static 'posts/images/wasps_logo.png' %}" alt="WASps Logo">
             <a href="{% url 'posts_index' %}">
                 <span class="header-title">WASps</span>
             </a>
+            </div>
+
+            {% if request.user.is_authenticated %}
+            <a href="{% url 'posts_new' %}" class="create-post-btn">+ Create Post</a>
+            {% else %}
+            <a href="{% url 'login' %}" class="create-post-btn">Inicia sesión</a>
+            {% endif %}
+        </header>
+
+        <!-- Mensajes del framework de mensajes -->
+        {% if messages %}
+            <div class="messages-container" role="region" aria-label="Avisos">
+            <ul class="messages">
+                {% for message in messages %}
+                <li class="alert alert-{{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+            </div>
+        {% endif %}
+
+        <!-- Contenido -->
+        <div class="container">
+            {% block content %}{% endblock %}
         </div>
-        <a href="{% url 'posts_new' %}" class="create-post-btn">+ Create Post</a>
-    </header>
 
-    <!-- ===== MENSAJES FLASH (Feedback del Controller) ===== -->
-    {% if messages %}
-        <div class="messages-container">
-            {% for message in messages %}
-                <div class="alert alert-{{ message.tags }}">
-                    {{ message }}
-                    <button type="button" class="close-alert">&times;</button>
-                </div>
-            {% endfor %}
-        </div>
-    {% endif %}
+        <footer class="footer">
+            <p>&copy; 2025 WASps - Web Application Sharing Posts</p>
+        </footer>
 
-    <!-- ===== CONTENIDO DINÁMICO (Block de cada página) ===== -->
-    <div class="container">
-        {% block content %}{% endblock %}
-    </div>
-
-    <!-- ===== FOOTER (Opcional) ===== -->
-    <footer class="footer">
-        <p>&copy; 2025 WASps - Web Application Sharing Posts</p>
-    </footer>
-
-    <!-- ===== SCRIPTS ===== -->
-    <script>
-        // Cerrar alertas automáticamente
-        document.querySelectorAll('.close-alert').forEach(btn => {
-            btn.addEventListener('click', function() {
-                this.parentElement.style.display = 'none';
-            });
-        });
-
-        // Cerrar alertas después de 5 segundos
-        document.querySelectorAll('.alert').forEach(alert => {
-            setTimeout(() => {
-                alert.style.display = 'none';
-            }, 5000);
-        });
-    </script>
-
-    {% block extra_scripts %}{% endblock %}
-</body>
+        {# Sin scripts para cumplir “sin JavaScript” en la primera entrega #}
+        {% block extra_scripts %}{% endblock %}
+    </body>
 </html>
