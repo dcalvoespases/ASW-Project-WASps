@@ -23,4 +23,5 @@ urlpatterns = [
     path('api/posts/', views.api_index, name='api_posts_index'),
     path('api/posts/<int:post_id>/', views.api_show, name='api_posts_show'),
     path('api/posts/create/', views.api_create, name='api_posts_create'),
+    path('api/posts/<int:post_id>/', views.api_post_detail, name='api_post_detail'),
 ]
