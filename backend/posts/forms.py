@@ -48,16 +48,13 @@ class PostForm(forms.ModelForm):
         return title.strip()
     
     def clean_url(self):
-        """
-        Validación de URL
-        """
         url = self.cleaned_data.get('url')
-        
-        # Si está vacía, retornar None
         if not url or len(url.strip()) == 0:
             return None
-        
-        return url.strip()
+        url = url.strip()
+        if len(url) > 2048:
+            raise forms.ValidationError("La URL no puede exceder 2048 caracteres")
+        return url
     
     def clean_body(self):
         """
@@ -68,5 +65,7 @@ class PostForm(forms.ModelForm):
         # Si está vacío, retornar None
         if not body or len(body.strip()) == 0:
             return None
-        
-        return body.strip()
+        body = body.strip()
+        if len(body) > 50000:
+            raise forms.ValidationError("El contenido no puede exceder 10,000 caracteres")
+        return body
