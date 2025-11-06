@@ -1,11 +1,10 @@
-<!-- accounts/templates/accounts/profile.html -->
 {% extends 'accounts/base_auth.html' %}
 
 {% block title %}Mi Perfil - WASps{% endblock %}
 
 {% block header %}Mi Perfil{% endblock %}
 
-{% block content %}
+{% block auth_content %}
     <div style="text-align: center; margin-bottom: 20px;">
         {% if user.avatar_url %}
             <img src="{{ user.avatar_url }}" alt="Avatar" style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover;">

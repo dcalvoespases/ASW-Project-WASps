@@ -1,10 +1,9 @@
-<!-- Posts base template - extends global base and adds posts CSS -->
 {% extends 'base.html' %}
-
 {% load static %}
 
 {% block extra_css %}
     <link rel="stylesheet" href="{% static 'posts/posts.css' %}">
 {% endblock %}
 
-<!-- Content is provided by child templates -->
+{# Provide a passthrough content block so viewing this template directly is clearer #}
+{% block content %}{% endblock %}
