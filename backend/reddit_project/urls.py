@@ -1,28 +1,22 @@
-"""
-URL configuration for reddit_project project.
-
-The `urlpatterns` list routes URLs to views. For more information please see:
-    https://docs.djangoproject.com/en/5.2/topics/http/urls/
-Examples:
-Function views
-    1. Add an import:  from my_app import views
-    2. Add a URL to urlpatterns:  path('', views.home, name='home')
-Class-based views
-    1. Add an import:  from other_app.views import Home
-    2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
-Including another URLconf
-    1. Import the include() function: from django.urls import include, path
-    2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
-"""
 from django.contrib import admin
 from django.urls import path
-from posts.views import home
-from posts.views import get_all_posts
-from posts.views import create_post
+from posts import views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', home, name='home'),
-    path('api/posts/', get_all_posts, name='get_all_posts'), #localhost:8000/api/posts/
-    path('api/posts/create/', create_post, name='create_post'),
+    
+    # ===== RUTAS WEB (HTML) - Patrón RESTful MVC =====
+    path('', views.index, name='posts_index'),                          # GET  /             → INDEX
+    path('posts/', views.index, name='posts_index_alt'),                # GET  /posts/       → INDEX
+    path('posts/<int:post_id>/', views.show, name='posts_show'),        # GET  /posts/:id/   → SHOW
+    path('posts/new/', views.new, name='posts_new'),                    # GET  /posts/new/   → NEW
+    path('posts/create/', views.create, name='posts_create'),           # POST /posts/create/ → CREATE
+    path('posts/<int:post_id>/edit/', views.edit, name='posts_edit'),   # GET  /posts/:id/edit/ → EDIT
+    path('posts/<int:post_id>/update/', views.update, name='posts_update'),  # PUT  /posts/:id/update/ → UPDATE
+    path('posts/<int:post_id>/destroy/', views.destroy, name='posts_destroy'), # DELETE /posts/:id/destroy/ → DESTROY
+    
+    # ===== RUTAS API (JSON) =====
+    path('api/posts/', views.api_index, name='api_posts_index'),
+    path('api/posts/<int:post_id>/', views.api_show, name='api_posts_show'),
+    path('api/posts/create/', views.api_create, name='api_posts_create'),
 ]

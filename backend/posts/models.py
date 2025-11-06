@@ -1,15 +1,102 @@
+# posts/models.py
 from django.db import models
 from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError
 
-# Create your models here.
 
 class Post(models.Model):
-    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    """
+    MODEL en MVC: Encapsula los datos y la lógica de negocio
+    """
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='posts')
     url = models.URLField(blank=True, null=True)
-    title = models.CharField(max_length=300) #El número de carácteres máximo en reddit es 300.
-    body = models.TextField(blank=True, null=True) #importante el null=True para que sepa almacenarse en BD en caso de tener este valor. 
+    title = models.CharField(max_length=300)
+    body = models.TextField(blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     
-    #representación del objeto. 
+    class Meta:
+        ordering = ['-created_at']  # Ordenar por defecto
+    
     def __str__(self):
         return self.title
+    
+    # ===== MÉTODOS DE LÓGICA DE NEGOCIO =====
+    
+    @classmethod
+    def find_all(cls, order_by='-created_at'):
+        """
+        Encuentra todos los posts ordenados
+        Similar al patrón Active Record
+        """
+        return cls.objects.all().order_by(order_by)
+    
+    @classmethod
+    def find_by_id(cls, post_id):
+        """
+        Encuentra un post por ID
+        """
+        try:
+            return cls.objects.get(id=post_id)
+        except cls.DoesNotExist:
+            return None
+    
+    @classmethod
+    def create_post(cls, title, user, url=None, body=None):
+        """
+        Crea un nuevo post con validaciones
+        Encapsula la lógica de creación
+        """
+        # Validaciones
+        if not title or len(title.strip()) == 0:
+            raise ValidationError("El título no puede estar vacío")
+        
+        if len(title) > 300:
+            raise ValidationError("El título no puede exceder 300 caracteres")
+        
+        if not user:
+            raise ValidationError("Debe especificarse un usuario")
+        
+        # Crear y guardar
+        post = cls(
+            title=title,
+            user=user,
+            url=url,
+            body=body
+        )
+        post.full_clean()  # Validación completa del modelo
+        post.save()
+        return post
+    
+    def update_post(self, title=None, url=None, body=None):
+        """
+        Actualiza un post existente
+        """
+        if title:
+            self.title = title
+        if url is not None:
+            self.url = url
+        if body is not None:
+            self.body = body
+        
+        self.full_clean()
+        self.save()
+        return self
+    
+    def destroy(self):
+        """
+        Elimina el post
+        """
+        self.delete()
+    
+    def to_dict(self):
+        """
+        Serializa el post a diccionario
+        """
+        return {
+            'id': self.id,
+            'user': self.user.username,
+            'url': self.url,
+            'title': self.title,
+            'body': self.body,
+            'created_at': self.created_at.isoformat(),
+        }

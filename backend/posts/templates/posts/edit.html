@@ -1,0 +1,74 @@
+<!-- posts/templates/posts/edit.html -->
+{% extends 'posts/base.html' %}
+{% load static %}
+
+{% block title %}Editar Post - WASps{% endblock %}
+
+{% block content %}
+    <!-- ===== VISTA: Formulario de Edición ===== -->
+    <!-- Esta VIEW solo renderiza el formulario con datos preexistentes -->
+    
+    <div class="create-post-container">
+        <div class="create-post-card">
+            <div class="create-post-header">
+                <h1>Editar Post</h1>
+                <p>Modifica tu post</p>
+            </div>
+
+            <!-- Errores globales del formulario -->
+            {% if form.non_field_errors %}
+                <div class="error-message">
+                    <strong>Errores en el formulario:</strong>
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <!-- Formulario (POST al CONTROLLER 'update') -->
+            <form method="POST" action="{% url 'posts_update' post.id %}">
+                {% csrf_token %}
+                
+                <!-- Campo Título -->
+                <div class="form-group">
+                    <label for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>
+                    {{ form.title }}
+                    {% if form.title.errors %}
+                        <div class="error-message">
+                            {{ form.title.errors }}
+                        </div>
+                    {% endif %}
+                    <p class="form-help-text">Un título descriptivo para tu post (máximo 300 caracteres)</p>
+                </div>
+
+                <!-- Campo URL -->
+                <div class="form-group">
+                    <label for="{{ form.url.id_for_label }}">{{ form.url.label }}</label>
+                    {{ form.url }}
+                    {% if form.url.errors %}
+                        <div class="error-message">
+                            {{ form.url.errors }}
+                        </div>
+                    {% endif %}
+                    <p class="form-help-text">Opcional: Enlace a un sitio web externo</p>
+                </div>
+
+                <!-- Campo Contenido -->
+                <div class="form-group">
+                    <label for="{{ form.body.id_for_label }}">{{ form.body.label }}</label>
+                    {{ form.body }}
+                    {% if form.body.errors %}
+                        <div class="error-message">
+                            {{ form.body.errors }}
+                        </div>
+                    {% endif %}
+                    <p class="form-help-text">Opcional: Contenido de texto para tu post</p>
+                </div>
+
+                <!-- Botones de acción -->
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">💾 Guardar Cambios</button>
+                    <a href="{% url 'posts_show' post.id %}" class="btn btn-secondary">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}
