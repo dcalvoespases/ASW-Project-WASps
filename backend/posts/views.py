@@ -1,10 +1,9 @@
 # posts/views.py
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_http_methods, require_POST
 from django.contrib import messages
 from .models import Post
-from .forms import PostForm
 from django.contrib.auth.models import User
 import json
 from django.views.decorators.csrf import csrf_exempt
@@ -12,6 +11,11 @@ from django.views.decorators.http import require_http_methods
 from django.db.models import Count, F
 from django.db.models.functions import Coalesce
 from django.contrib import messages
+from .forms import PostForm, CommunityForm
+from django.contrib.auth.models import User
+import json
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_http_methods
 
 
 # ===== CONTROLLER: PostCtrl =====
@@ -22,7 +26,9 @@ def index(request):
     GET /posts/ o GET /
     Muestra todos los posts con los filtros de ámbito y orden
     """
-    scope = request.GET.get('scope', 'local') 
+
+    # Renderizar la vista con los datos
+    scope = request.GET.get('scope', 'local')
     sort = request.GET.get('sort', 'nuevo')
 
     qs = Post.objects.select_related('user').all()
@@ -63,7 +69,7 @@ def show(request, post_id):
     Muestra un post específico
     """
     post = get_object_or_404(Post, id=post_id)
-    
+
     context = {
         'post': post
     }
@@ -78,7 +84,7 @@ def new(request):
     Muestra el formulario para crear un nuevo post
     """
     form = PostForm()
-    
+
     context = {
         'form': form
     }
@@ -99,7 +105,7 @@ def create(request):
     if form.is_valid():
         # Usuario autenticado (Google OAuth)
         user = request.user
-        
+
         try:
             # Crear post usando el método del modelo
             post = Post.create_post(
@@ -110,20 +116,59 @@ def create(request):
             )
             
             messages.success(request, "Post creado exitosamente")
-            
+
             # PRG Pattern: Redirigir después de POST exitoso
             return redirect('posts_index')
         
         except Exception as e:
             messages.error(request, f"Error al crear el post: {str(e)}")
             return redirect('posts_new')
-    
+
     else:
         # Si el formulario no es válido, mostrar errores
         context = {
             'form': form
         }
         return render(request, 'posts/new.html', context)
+
+@login_required
+def community_new(request):
+    """
+    GET /communities/new/
+    Mostra el formulari per crear una comunitat
+    """
+    form = CommunityForm()
+    context = {'form': form}
+    return render(request, 'communities/new.html', context)
+
+
+@login_required
+@require_POST
+def community_create(request):
+    """
+    POST /communities/create/
+    Processa el formulari de creació de comunitat
+    """
+    form = CommunityForm(request.POST, request.FILES)
+
+    if form.is_valid():
+        try:
+            community = form.save(commit=False)
+            community.owner = request.user
+            community.save()
+
+            community.subscribers.add(request.user)
+
+            messages.success(request, f"Comunitat 'c/{community.slug}' creada exitosament")
+            return redirect('posts_index')
+
+        except Exception as e:
+            messages.error(request, f"Error al crear la comunitat: {str(e)}")
+            context = {'form': form}
+            return render(request, 'communities/new.html', context, status=422)
+    else:
+        context = {'form': form}
+        return render(request, 'communities/new.html', context, status=422)
 
 
 def edit(request, post_id):
@@ -134,7 +179,7 @@ def edit(request, post_id):
     """
     post = get_object_or_404(Post, id=post_id)
     form = PostForm(instance=post)
-    
+
     context = {
         'form': form,
         'post': post
@@ -152,7 +197,7 @@ def update(request, post_id):
     """
     post = get_object_or_404(Post, id=post_id)
     form = PostForm(request.POST, instance=post)
-    
+
     if form.is_valid():
         try:
             # Actualizar usando método del modelo
@@ -161,16 +206,16 @@ def update(request, post_id):
                 url=form.cleaned_data.get('url'),
                 body=form.cleaned_data.get('body')
             )
-            
+
             messages.success(request, "Post actualizado exitosamente")
-            
+
             # PRG Pattern: Redirigir después de PUT exitoso
             return redirect('posts_index')
-        
+
         except Exception as e:
             messages.error(request, f"Error al actualizar: {str(e)}")
             return redirect('posts_edit', post_id=post.id)
-    
+
     else:
         context = {
             'form': form,
@@ -194,7 +239,7 @@ def destroy(request, post_id):
         messages.success(request, "Post eliminado exitosamente")
     except Exception as e:
         messages.error(request, f"Error al eliminar: {str(e)}")
-    
+
     # PRG Pattern: Redirigir después de DELETE exitoso
     return redirect('posts_index')
 
@@ -222,14 +267,14 @@ def upvote(request, post_id):
         messages.success(request, "Post upvoted")
     
     #lo hacemos de esta forma el redicter con el HTTP_REFERER porque en este caso podemos estar
-    return redirect(request.META.get('HTTP_REFERER', 'posts_index')) 
+    return redirect(request.META.get('HTTP_REFERER', 'posts_index'))
 
 
 @login_required
 @require_http_methods(["POST"])
 def downvote(request, post_id): 
     """
-    CONTROLLER ACTION: upvote 
+    CONTROLLER ACTION: upvote
     POST /posts/<id>/downvote/
     Añade un upvote a un post
     """
@@ -248,7 +293,7 @@ def downvote(request, post_id):
         messages.success(request, "Post downvoted")
     
     #lo hacemos de esta forma el redicter con el HTTP_REFERER porque en este caso podemos estar
-    return redirect(request.META.get('HTTP_REFERER', 'posts_index')) 
+    return redirect(request.META.get('HTTP_REFERER', 'posts_index'))
 
 @login_required
 @require_http_methods(["POST"])
@@ -267,18 +312,18 @@ def toggle_save(request, post_id):
     else:
         post.saved_by.add(user)
         messages.success(request, "Post guardado exitosamente")
-        
+
     return redirect(request.META.get('HTTP_REFERER', 'posts_index'))
 
 def posts_index(request):
     scope = request.GET.get('scope', 'local')
     sort = request.GET.get('sort', 'nuevo')
-    
+
     posts = Post.objects.filter(scope=scope).order_by(get_sort_field(sort))
-    
+
     # Mostrar mensaje de éxito
     messages.success(request, f'Posts ordenados por: {sort}')
-    
+
     return render(request, 'posts/index.html', {
         'posts': posts,
         'scope': scope,
@@ -292,13 +337,13 @@ def posts_list_api(request):
     """
     scope = request.GET.get('scope', 'local')
     sort = request.GET.get('sort', 'nuevo')
-    
+
     # Filtrar posts según scope
     if scope == 'local':
         posts = Post.objects.all()
     else:
         posts = Post.objects.filter(user__in=request.user.subscriptions.all())
-    
+
     # Ordenar según sort
     if sort == 'antiguo':
         posts = posts.order_by('created_at')
@@ -308,5 +353,5 @@ def posts_list_api(request):
         posts = posts.order_by('-total_votes')
     else:  # 'nuevo'
         posts = posts.order_by('-created_at')
-    
+
     return render(request, 'posts/posts_list_partial.html', {'posts': posts})
