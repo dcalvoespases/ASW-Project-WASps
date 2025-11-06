@@ -1,7 +1,58 @@
 # posts/models.py
 from django.db import models
-from django.conf import settings
+from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
+from django.utils.text import slugify
+from django.core.validators import RegexValidator
+
+class Community(models.Model):
+    name = models.CharField(
+        max_length=50,
+        unique=True,
+        help_text="El ID único de la comunidad (p.ej. 'tecnologia'). Sin espacios, solo letras, números y guiones bajos.",
+        validators=[
+            RegexValidator(
+                regex=r'^[a-zA-Z0-9_]+$', # Solo letras, números, _
+                message="El ID solo puede contener letras, números y guiones bajos (_)."
+            )
+        ]
+    )
+    slug = models.SlugField(max_length=50, unique=True, blank=True, editable=False)
+
+    display_name = models.CharField(max_length=100, blank=True, help_text="El nombre público de la comunidad (p.ej. 'Tecnología y Gadgets')")
+    description = models.TextField(blank=True, default='')
+
+    avatar_url = models.URLField(blank=True, null=True, help_text="URL de un avatar (opcional)")
+    banner_url = models.URLField(blank=True, null=True, help_text="URL de un banner (opcional)")
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    owner = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, related_name='owned_communities')
+    subscribers = models.ManyToManyField(User, related_name='subscribed_communities', blank=True)
+
+    class Meta:
+        ordering = ['name']
+        verbose_name_plural = "Communities"
+
+    def save(self, *args, **kwargs):
+        self.slug = slugify(self.name)
+        if not self.display_name:
+            self.display_name = self.name
+        super().save(*args, **kwargs)
+
+    def count_subscribers(self):
+        return self.subscribers.count()
+
+    def count_posts(self):
+        # 'posts' ve del 'related_name' al model Post
+        return self.posts.count()
+
+    def count_comments(self):
+        # Encara no tenim comentaris
+        return 0
+
+
+    def __str__(self):
+        return self.display_name
 
 
 class Post(models.Model):
@@ -9,6 +60,7 @@ class Post(models.Model):
     MODEL en MVC: Encapsula los datos y la lógica de negocio
     """
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    community = models.ForeignKey(Community, on_delete=models.CASCADE, related_name='posts', null=True, blank=True)
     url = models.URLField(blank=True, null=True)
     title = models.CharField(max_length=300)
     body = models.TextField(blank=True, null=True)
@@ -16,7 +68,7 @@ class Post(models.Model):
     #upvotes y downvotes es ManyToMany porque un user puede votar a muchos posts y un post puede ser votado por muchos users
     upvotes = models.ManyToManyField(settings.AUTH_USER_MODEL, related_name='upvoted_posts', blank=True)
     downvotes = models.ManyToManyField(settings.AUTH_USER_MODEL, related_name='downvoted_posts', blank=True)
-    #campo para tener una relación intermedia con los posts almacenados por parte de los users. 
+    #campo para tener una relación intermedia con los posts almacenados por parte de los users.
     saved_by = models.ManyToManyField(settings.AUTH_USER_MODEL, related_name='saved_posts', blank=True)
     
     class Meta:
@@ -63,11 +115,15 @@ class Post(models.Model):
         
         if not user:
             raise ValidationError("Debe especificarse un usuario")
-        
+
+        if not community:
+            raise ValidationError("Debe especificarse una comunidad")
+
         # Crear y guardar
         post = cls(
             title=title,
             user=user,
+            community=community,
             url=url,
             body=body
         )
@@ -85,7 +141,10 @@ class Post(models.Model):
             self.url = url
         if body is not None:
             self.body = body
-        
+        if community:
+            self.community = community
+
+
         self.full_clean()
         self.save()
         return self
@@ -103,8 +162,11 @@ class Post(models.Model):
         return {
             'id': self.id,
             'user': self.user.username,
+            'community_name': self.community.name,
+            'community_slug': self.community.slug,
             'url': self.url,
             'title': self.title,
             'body': self.body,
             'created_at': self.created_at.isoformat(),
         }
+
