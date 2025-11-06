@@ -193,6 +193,27 @@ body {
     transform: scale(1.05);
 }
 
+.save-button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 4px;
+    transition: all 0.2s;
+    opacity: 1;
+}
+
+.save-button:hover {
+    opacity: 1;
+    background-color: rgba(245, 184, 0, 0.12);
+    transform: scale(1.05);
+}
+
+.save-button.saved {
+    background-color: rgba(245, 184, 0, 0.2); /* Fondo amarillo semitransparente */
+    border: 1px solid var(--wasp-yellow); /* Borde amarillo */
+}
+
 .comments-button {
     background: none;
     border: none;
@@ -370,6 +391,29 @@ body {
     gap: 8px;
     margin-top: 8px;
     margin-left: 10px;
+    padding-right: 10px; /* Añadir padding para que no se pegue al borde */
+}
+
+.post-admin-actions {
+    margin-left: auto; /* Empuja los elementos a la derecha */
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-edit, .btn-delete {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 4px;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+}
+
+.btn-edit:hover, .btn-delete:hover {
+    background-color: rgba(245, 184, 0, 0.12);
 }
 
 .comments-btn {
@@ -512,12 +556,12 @@ body {
 }
 
 .btn-primary {
-    background-color: var(--wasp-yellow);
+    background-color: var(--wasp-yellow-dark); /* Tono amarillo más suave */
     color: var(--wasp-black);
 }
 
 .btn-primary:hover {
-    background-color: var(--wasp-yellow-light);
+    background-color: var(--wasp-yellow); /* Amarillo principal al pasar el ratón */
     transform: translateY(-2px);
     box-shadow: 0 4px 12px rgba(245, 184, 0, 0.3);
 }
@@ -531,6 +575,33 @@ body {
 .btn-secondary:hover {
     border-color: var(--wasp-yellow-dark);
     color: var(--wasp-yellow);
+}
+
+/* Estilos para los botones de acción de admin en la vista de detalle */
+.post-detail-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+    border-top: 1px solid var(--wasp-border);
+    padding-top: 20px;
+}
+
+.btn-admin-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 150px; /* Ancho fijo para ambos botones */
+    text-align: center;
+}
+
+.btn-danger {
+    background-color: #4F4F4F; /* Gris neutro */
+    color: var(--wasp-text-primary);
+}
+
+.btn-danger:hover {
+    background-color: #666; /* Gris más claro al pasar el ratón */
 }
 
 /* Mensajes de error */
@@ -582,4 +653,56 @@ body {
 
 a {
     text-decoration: none;
+}
+
+.post-interaction-card h3 {
+    margin-bottom: 16px;
+    color: var(--wasp-yellow);
+    font-size: 20px;
+    border-bottom: 2px solid var(--wasp-border);
+    padding-bottom: 8px;
+}
+
+.interaction-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.vote-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background-color: var(--wasp-dark-bg);
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--wasp-border);
+}
+
+.interaction-buttons .vote-form {
+    margin: 0;
+}
+
+.interaction-buttons .vote-count {
+    font-weight: bold;
+    font-size: 16px;
+}
+
+.interaction-buttons .comments-button,
+.interaction-buttons .share-button,
+.interaction-buttons .save-button {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 12px;
+    border-radius: 4px;
+    transition: all 0.2s;
+}
+
+.interaction-buttons .comments-button:hover,
+.interaction-buttons .share-button:hover,
+.interaction-buttons .save-button:hover {
+    background-color: rgba(245, 184, 0, 0.12);
+    transform: scale(1.05);
 }
