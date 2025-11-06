@@ -15,6 +15,10 @@ urlpatterns = [
     path('posts/<int:post_id>/update/', views.update, name='posts_update'),  # PUT  /posts/:id/update/ → UPDATE
     path('posts/<int:post_id>/destroy/', views.destroy, name='posts_destroy'), # DELETE /posts/:id/destroy/ → DESTROY
     
+    # ===== RUTAS DE VOTOS =====
+    path('posts/<int:post_id>/upvote/', views.upvote, name='posts_upvote'),
+    path('posts/<int:post_id>/downvote/', views.downvote, name='posts_downvote'),
+
     # ===== RUTAS API (JSON) =====
     path('api/posts/', views.api_index, name='api_posts_index'),
     path('api/posts/<int:post_id>/', views.api_show, name='api_posts_show'),
