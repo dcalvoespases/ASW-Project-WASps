@@ -1,10 +1,9 @@
 from django.contrib import admin
-from django.urls import path
+from django.urls import path, include
 from posts import views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    
     # ===== RUTAS WEB (HTML) - Patrón RESTful MVC =====
     path('', views.index, name='posts_index'),                          # GET  /             → INDEX
     path('posts/', views.index, name='posts_index_alt'),                # GET  /posts/       → INDEX
@@ -18,6 +17,9 @@ urlpatterns = [
     # ===== RUTAS DE VOTOS =====
     path('posts/<int:post_id>/upvote/', views.upvote, name='posts_upvote'),
     path('posts/<int:post_id>/downvote/', views.downvote, name='posts_downvote'),
+
+    # ===== RUTAS DE AUTENTICACIÓN =====
+    path('accounts/', include('django.contrib.auth.urls')),
 
     # ===== RUTAS API (JSON) =====
     path('api/posts/', views.api_index, name='api_posts_index'),
