@@ -27,4 +27,7 @@ urlpatterns = [
     path('api/posts/<int:post_id>/', views.api_show, name='api_posts_show'),
     path('api/posts/create/', views.api_create, name='api_posts_create'),
     path('api/posts/<int:post_id>/', views.api_post_detail, name='api_post_detail'),
+    
+    #==== RUTAS DE AUTENTICACIÓN =====
+    path('accounts/', include('allauth.urls')), # login de Google en: /accounts/google/login/
 ]
