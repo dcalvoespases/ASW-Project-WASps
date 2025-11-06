@@ -196,6 +196,26 @@ def downvote(request, post_id):
     
     return redirect(request.META.get('HTTP_REFERER', 'posts_index')) 
 
+@login_required
+@require_http_methods(["POST"])
+def toggle_save(request, post_id):
+    """
+    CONTROLLER ACTION: toggle_save
+    POST /posts/<id>/save/
+    Guarda o desguarda un post para el usuario actual.
+    """
+    post = get_object_or_404(Post, id=post_id)
+    user = request.user
+
+    if user in post.saved_by.all():
+        post.saved_by.remove(user)
+        messages.success(request, "Post eliminado de tus guardados")
+    else:
+        post.saved_by.add(user)
+        messages.success(request, "Post guardado exitosamente")
+        
+    return redirect(request.META.get('HTTP_REFERER', 'posts_index'))
+
 
 # ===== API REST ENDPOINTS (JSON) =====
 

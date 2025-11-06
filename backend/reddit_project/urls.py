@@ -17,6 +17,7 @@ urlpatterns = [
     # ===== RUTAS DE VOTOS =====
     path('posts/<int:post_id>/upvote/', views.upvote, name='posts_upvote'),
     path('posts/<int:post_id>/downvote/', views.downvote, name='posts_downvote'),
+    path('posts/<int:post_id>/save/', views.toggle_save, name='posts_save'),
 
     # ===== RUTAS DE AUTENTICACIÓN =====
     path('accounts/', include('django.contrib.auth.urls')),

@@ -16,6 +16,8 @@ class Post(models.Model):
     #upvotes y downvotes es ManyToMany porque un user puede votar a muchos posts y un post puede ser votado por muchos users
     upvotes = models.ManyToManyField(User, related_name='upvoted_posts', blank=True)
     downvotes = models.ManyToManyField(User, related_name='downvoted_posts', blank=True)
+    #campo para tener una relación intermedia con los posts almacenados por parte de los users. 
+    saved_by = models.ManyToManyField(User, related_name='saved_posts', blank=True)
     
     class Meta:
         ordering = ['-created_at']  # Ordenar por defecto
