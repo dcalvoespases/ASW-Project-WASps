@@ -122,11 +122,29 @@ WSGI_APPLICATION = 'reddit_project.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-DATABASES = {
-'default': dj_database_url.config(
-        conn_max_age=600
-    )
-}
+# Configuración de base de datos:
+# - Desarrollo (DEBUG=True): SQLite (local, sin configuración adicional)
+# - Producción (DATABASE_URL presente): PostgreSQL (via dj-database-url)
+
+database_url = os.environ.get('DATABASE_URL')
+
+if database_url:
+    # Producción: Usar PostgreSQL desde DATABASE_URL
+    DATABASES = {
+        'default': dj_database_url.config(
+            default=database_url,
+            conn_max_age=600,
+            conn_health_checks=True,
+        )
+    }
+else:
+    # Desarrollo: Usar SQLite
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
 
 
 # Password validation
