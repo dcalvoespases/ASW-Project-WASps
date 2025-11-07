@@ -1,35 +1,71 @@
+# posts/forms.py
 from django import forms
 from .models import Post
 
+
 class PostForm(forms.ModelForm):
+    """
+    FORM en MVC: Valida y procesa la entrada del usuario
+    """
+    
     class Meta:
         model = Post
         fields = ['title', 'url', 'body']
-
         widgets = {
-            'title': forms.TextInput(attrs={'class': 'form-input'}),
-            'url': forms.URLInput(attrs={'class': 'form-input'}),
-            'body': forms.Textarea(attrs={'class': 'form-textarea', 'rows': 5}),
+            'title': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Título del post (máx. 300 caracteres)',
+                'maxlength': '300',
+            }),
+            'url': forms.URLInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'URL (opcional)',
+            }),
+            'body': forms.Textarea(attrs={
+                'class': 'form-control',
+                'placeholder': 'Contenido del post (opcional)',
+                'rows': 5,
+            }),
         }
         labels = {
             'title': 'Título',
-            'url': 'URL Externa',
-            'body': 'Contenido (Opcional)',
+            'url': 'URL',
+            'body': 'Contenido',
         }
-
-    # Validamos la lógica de negocio condicional
-    def clean(self):
-        cleaned_data = super().clean()  # validaciones std. de Django
+    
+    def clean_title(self):
+        """
+        Validación personalizada del título
+        """
+        title = self.cleaned_data.get('title')
         
-        # Obtenemos los campos relevantes
-        # url = cleaned_data.get('url')
-        # body = cleaned_data.get('body')
-
-        # Única regla de negocio: Si no hay url ni body, lanza un error
-        # if not url and not body:
-        #     raise forms.ValidationError("Debes proporcionar para el post una URL o un cuerpo, no puede estar vacío.")
-            
-        # En caso de ser válido, devolvemos los datos limpios
-        return cleaned_data
+        if not title or len(title.strip()) == 0:
+            raise forms.ValidationError("El título no puede estar vacío")
         
+        if len(title) > 300:
+            raise forms.ValidationError("El título no puede exceder 300 caracteres")
         
+        return title.strip()
+    
+    def clean_url(self):
+        url = self.cleaned_data.get('url')
+        if not url or len(url.strip()) == 0:
+            return None
+        url = url.strip()
+        if len(url) > 2048:
+            raise forms.ValidationError("La URL no puede exceder 2048 caracteres")
+        return url
+    
+    def clean_body(self):
+        """
+        Validación del contenido
+        """
+        body = self.cleaned_data.get('body')
+        
+        # Si está vacío, retornar None
+        if not body or len(body.strip()) == 0:
+            return None
+        body = body.strip()
+        if len(body) > 50000:
+            raise forms.ValidationError("El contenido no puede exceder 10,000 caracteres")
+        return body

@@ -1,58 +1,312 @@
-from django.shortcuts import render, redirect
+# posts/views.py
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_http_methods
+from django.contrib import messages
 from .models import Post
-from django.contrib.auth.models import User
-from django.http import JsonResponse
 from .forms import PostForm
+from django.contrib.auth.models import User
+import json
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_http_methods
+from django.db.models import Count, F
+from django.db.models.functions import Coalesce
+from django.contrib import messages
 
-# Create your views here.
-def home(request):
-    posts = Post.objects.all().order_by('-created_at') # Ordered by latest posts
+
+# ===== CONTROLLER: PostCtrl =====
+
+def index(request):
+    """
+    CONTROLLER ACTION: index
+    GET /posts/ o GET /
+    Muestra todos los posts con los filtros de ámbito y orden
+    """
+    scope = request.GET.get('scope', 'local') 
+    sort = request.GET.get('sort', 'nuevo')
+
+    qs = Post.objects.select_related('user').all()
+
+    if scope == 'local' and request.user.is_authenticated:
+        qs = qs
+
+    if sort == 'nuevo':
+        qs = qs.order_by('-created_at')
+    elif sort == 'antiguo':
+        qs = qs.order_by('created_at')
+    elif sort == 'popular':
+        qs = qs.annotate(
+            up_count=Count('upvotes', distinct=True),
+            down_count=Count('downvotes', distinct=True),
+        ).annotate(
+            score=Coalesce(F('up_count'), 0) - Coalesce(F('down_count'), 0)
+        ).order_by('-score', '-created_at')
+    elif sort == 'comentarios':
+        qs = qs.annotate(
+            comment_count=Count('comments', distinct=True)
+        ).order_by('-comment_count', '-created_at')
+    else:
+        qs = qs.order_by('-created_at')
+
     context = {
-        'posts': posts
+        'posts': qs,
+        'scope': scope,
+        'sort': sort,
     }
-    return render(request, 'posts/home.html', context)
+    return render(request, 'posts/index.html', context)
 
 
-def get_all_posts(request):
-    if request.method == 'GET':
-        posts = Post.objects.all().order_by('-created_at')
-        posts_data = []
+def show(request, post_id):
+    """
+    CONTROLLER ACTION: show
+    GET /posts/<id>/
+    Muestra un post específico
+    """
+    post = get_object_or_404(Post, id=post_id)
+    
+    context = {
+        'post': post
+    }
+    return render(request, 'posts/show.html', context)
 
-        for post in posts:
-            posts_data.append({
-                'id': post.id,
-                'user': post.user.username,
-                'url': post.url,
-                'title': post.title,
-                'body': post.body,
-                'created_at': post.created_at.isoformat(),
-            })
+
+@login_required
+def new(request):
+    """
+    CONTROLLER ACTION: new
+    GET /posts/new/
+    Muestra el formulario para crear un nuevo post
+    """
+    form = PostForm()
+    
+    context = {
+        'form': form
+    }
+    return render(request, 'posts/new.html', context)
+
+
+@login_required
+@require_http_methods(["POST"])
+def create(request):
+    """
+    CONTROLLER ACTION: create
+    POST /posts/
+    Crea un nuevo post desde el formulario
+    Implementa patrón POST-REDIRECT-GET (PRG)
+    """
+    form = PostForm(request.POST)
+    
+    if form.is_valid():
+        # Usuario autenticado (Google OAuth)
+        user = request.user
         
-        return JsonResponse({'posts': posts_data})
+        try:
+            # Crear post usando el método del modelo
+            post = Post.create_post(
+                title=form.cleaned_data['title'],
+                user=user,
+                url=form.cleaned_data.get('url'),
+                body=form.cleaned_data.get('body')
+            )
+            
+            messages.success(request, "Post creado exitosamente")
+            
+            # PRG Pattern: Redirigir después de POST exitoso
+            return redirect('posts_index')
+        
+        except Exception as e:
+            messages.error(request, f"Error al crear el post: {str(e)}")
+            return redirect('posts_new')
     
     else:
-        return JsonResponse({'error': 'Metodo no permitido'}, status=405)
+        # Si el formulario no es válido, mostrar errores
+        context = {
+            'form': form
+        }
+        return render(request, 'posts/new.html', context)
 
 
+def edit(request, post_id):
+    """
+    CONTROLLER ACTION: edit
+    GET /posts/<id>/edit/
+    Muestra el formulario para editar un post existente
+    """
+    post = get_object_or_404(Post, id=post_id)
+    form = PostForm(instance=post)
+    
+    context = {
+        'form': form,
+        'post': post
+    }
+    return render(request, 'posts/edit.html', context)
 
-def create_post(request):
-    hardcoded_user = User.objects.first()
-    if not hardcoded_user:
-        print("ERROR: No se ha encontrado ningún usuario en la base de datos.")
-        return redirect('home')
 
-    if request.method == 'POST':
-        form = PostForm(request.POST)
-
-        if form.is_valid():
-            post = form.save(commit=False)
-            post.user = hardcoded_user  # mod a post.user, porque en el modelo hemos definido user
-            post.save()
-
-            return redirect('home')  # Redirige a home después de crear el post
-        else:
-            return render(request, 'posts/create_post.html', {'form': form})
-
+@require_http_methods(["POST", "PUT"])
+def update(request, post_id):
+    """
+    CONTROLLER ACTION: update
+    PUT /posts/<id>/
+    Actualiza un post existente
+    Implementa patrón POST-REDIRECT-GET (PRG)
+    """
+    post = get_object_or_404(Post, id=post_id)
+    form = PostForm(request.POST, instance=post)
+    
+    if form.is_valid():
+        try:
+            # Actualizar usando método del modelo
+            post.update_post(
+                title=form.cleaned_data['title'],
+                url=form.cleaned_data.get('url'),
+                body=form.cleaned_data.get('body')
+            )
+            
+            messages.success(request, "Post actualizado exitosamente")
+            
+            # PRG Pattern: Redirigir después de PUT exitoso
+            return redirect('posts_index')
+        
+        except Exception as e:
+            messages.error(request, f"Error al actualizar: {str(e)}")
+            return redirect('posts_edit', post_id=post.id)
+    
     else:
-        form = PostForm()
-        return render(request, 'posts/create_post.html', {'form': form})
+        context = {
+            'form': form,
+            'post': post
+        }
+        return render(request, 'posts/edit.html', context)
+
+
+@require_http_methods(["POST", "DELETE"])
+def destroy(request, post_id):
+    """
+    CONTROLLER ACTION: destroy
+    DELETE /posts/<id>/
+    Elimina un post
+    Implementa patrón POST-REDIRECT-GET (PRG)
+    """
+    post = get_object_or_404(Post, id=post_id)
+    
+    try:
+        post.destroy()
+        messages.success(request, "Post eliminado exitosamente")
+    except Exception as e:
+        messages.error(request, f"Error al eliminar: {str(e)}")
+    
+    # PRG Pattern: Redirigir después de DELETE exitoso
+    return redirect('posts_index')
+
+
+@login_required
+@require_http_methods(["POST"])
+def upvote(request, post_id): 
+    """
+    CONTROLLER ACTION: upvote 
+    POST /posts/<id>/upvote/
+    Añade un upvote a un post
+    """
+    post = get_object_or_404(Post, id = post_id)
+    user = request.user
+
+    #Quitamos downvote del user en caso de que exista
+    if user in post.downvotes.all():
+        post.downvotes.remove(user)
+
+    if user in post.upvotes.all(): 
+        post.upvotes.remove(user)
+        messages.success(request, "Upvote eliminado")
+    else: 
+        post.upvotes.add(user)
+        messages.success(request, "Post upvoted")
+    
+    #lo hacemos de esta forma el redicter con el HTTP_REFERER porque en este caso podemos estar
+    return redirect(request.META.get('HTTP_REFERER', 'posts_index')) 
+
+
+@login_required
+@require_http_methods(["POST"])
+def downvote(request, post_id): 
+    """
+    CONTROLLER ACTION: upvote 
+    POST /posts/<id>/downvote/
+    Añade un upvote a un post
+    """
+    post = get_object_or_404(Post, id = post_id)
+    user = request.user
+
+    #Quitamos downvote del user en caso de que exista
+    if user in post.upvotes.all():
+        post.upvotes.remove(user)
+
+    if user in post.downvotes.all(): 
+        post.downvotes.remove(user)
+        messages.success(request, "Downvote eliminado")
+    else: 
+        post.downvotes.add(user)
+        messages.success(request, "Post downvoted")
+    
+    #lo hacemos de esta forma el redicter con el HTTP_REFERER porque en este caso podemos estar
+    return redirect(request.META.get('HTTP_REFERER', 'posts_index')) 
+
+@login_required
+@require_http_methods(["POST"])
+def toggle_save(request, post_id):
+    """
+    CONTROLLER ACTION: toggle_save
+    POST /posts/<id>/save/
+    Guarda o desguarda un post para el usuario actual.
+    """
+    post = get_object_or_404(Post, id=post_id)
+    user = request.user
+
+    if user in post.saved_by.all():
+        post.saved_by.remove(user)
+        messages.success(request, "Post eliminado de tus guardados")
+    else:
+        post.saved_by.add(user)
+        messages.success(request, "Post guardado exitosamente")
+        
+    return redirect(request.META.get('HTTP_REFERER', 'posts_index'))
+
+def posts_index(request):
+    scope = request.GET.get('scope', 'local')
+    sort = request.GET.get('sort', 'nuevo')
+    
+    posts = Post.objects.filter(scope=scope).order_by(get_sort_field(sort))
+    
+    # Mostrar mensaje de éxito
+    messages.success(request, f'Posts ordenados por: {sort}')
+    
+    return render(request, 'posts/index.html', {
+        'posts': posts,
+        'scope': scope,
+        'sort': sort
+    })
+
+def posts_list_api(request):
+    """
+    Vista que devuelve solo la lista de posts en HTML.
+    Se usa con HTMX para cargar posts sin recargar la página.
+    """
+    scope = request.GET.get('scope', 'local')
+    sort = request.GET.get('sort', 'nuevo')
+    
+    # Filtrar posts según scope
+    if scope == 'local':
+        posts = Post.objects.all()
+    else:
+        posts = Post.objects.filter(user__in=request.user.subscriptions.all())
+    
+    # Ordenar según sort
+    if sort == 'antiguo':
+        posts = posts.order_by('created_at')
+    elif sort == 'commentarios':
+        posts = posts.annotate(comment_count=Count('comments')).order_by('-comment_count')
+    elif sort == 'popular':
+        posts = posts.order_by('-total_votes')
+    else:  # 'nuevo'
+        posts = posts.order_by('-created_at')
+    
+    return render(request, 'posts/posts_list_partial.html', {'posts': posts})
