@@ -3,11 +3,13 @@
 ## Después de cada despliegue en producción:
 
 ### 1. Ejecutar migraciones
+
 ```bash
 python manage.py migrate
 ```
 
 ### 2. Actualizar el Site con el dominio correcto
+
 ```bash
 python manage.py update_site
 ```
@@ -15,6 +17,7 @@ python manage.py update_site
 Este comando actualizará el Site de Django con el dominio de Railway (`wasps.up.railway.app`).
 
 ### 3. Recolectar archivos estáticos
+
 ```bash
 python manage.py collectstatic --noinput
 ```
@@ -33,11 +36,13 @@ python manage.py collectstatic --noinput
 En [Google Cloud Console](https://console.cloud.google.com/apis/credentials):
 
 ### Authorized redirect URIs:
+
 ```
 https://wasps.up.railway.app/accounts/google/login/callback/
 ```
 
 ### Authorized JavaScript origins:
+
 ```
 https://wasps.up.railway.app
 ```
@@ -47,6 +52,7 @@ https://wasps.up.railway.app
 ## Verificar configuración:
 
 Ejecuta en el shell de Django (producción):
+
 ```bash
 python manage.py shell
 ```

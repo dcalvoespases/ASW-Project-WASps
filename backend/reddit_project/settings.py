@@ -76,13 +76,18 @@ SOCIALACCOUNT_PROVIDERS = {
 
 SITE_ID = 1
 
-# Configuración de allauth para callbacks de OAuth
-# Forzar que use el dominio correcto en producción
-if not DEBUG and RAILWAY_URL != 'localhost':
-    ACCOUNT_DEFAULT_HTTP_PROTOCOL = 'https'
-    # Esta configuración hace que allauth use siempre el dominio del Site actual
-    SOCIALACCOUNT_AUTO_SIGNUP = True
-    SOCIALACCOUNT_EMAIL_VERIFICATION = 'none'
+# Configuración de allauth
+ACCOUNT_DEFAULT_HTTP_PROTOCOL = 'https' if not DEBUG else 'http'
+SOCIALACCOUNT_AUTO_SIGNUP = True
+SOCIALACCOUNT_EMAIL_VERIFICATION = 'none'
+SOCIALACCOUNT_ONLY = True  # Solo permitir login con OAuth (sin email/password)
+
+# Adapter personalizado para manejar la creación de usuarios desde Google
+SOCIALACCOUNT_ADAPTER = 'accounts.adapters.CustomSocialAccountAdapter'
+
+# Redirigir después de login
+LOGIN_REDIRECT_URL = '/'
+ACCOUNT_LOGOUT_REDIRECT_URL = '/'
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -215,10 +220,6 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # IMPORTANTE: Este proyecto usa SOLO Google OAuth2 para autenticación
 # No se permite registro ni login con email/contraseña
 
-# Redirigir a home después de login exitoso
-LOGIN_REDIRECT_URL = '/'
-ACCOUNT_LOGOUT_REDIRECT_URL = '/'
-
 # URL de login (para @login_required decorator)
 LOGIN_URL = '/accounts/login/'
 
@@ -230,14 +231,6 @@ ACCOUNT_EMAIL_VERIFICATION = 'none'  # Google ya verifica el email
 
 # Deshabilitar signup por email/password (solo Google OAuth)
 ACCOUNT_ADAPTER = 'allauth.account.adapter.DefaultAccountAdapter'
-SOCIALACCOUNT_AUTO_SIGNUP = True  # Crear cuenta automáticamente desde Google
-SOCIALACCOUNT_EMAIL_VERIFICATION = 'none'  # Google ya verifica
-
-# Adapter personalizado para OAuth (patrón MVC)
-SOCIALACCOUNT_ADAPTER = 'accounts.adapters.CustomSocialAccountAdapter'
-
-# Solo permitir login social (Google)
-SOCIALACCOUNT_ONLY = True
 
 # Configuración de mensajes
 MESSAGE_TAGS = {
