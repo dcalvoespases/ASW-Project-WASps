@@ -6,6 +6,7 @@ cryptography==46.0.3
 dj-database-url==3.0.1
 Django==5.2.7
 django-allauth==65.13.0
+google-auth==2.42.0
 gunicorn==23.0.0
 idna==3.11
 jwt==1.4.0

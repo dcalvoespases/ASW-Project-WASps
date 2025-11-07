@@ -7,7 +7,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('posts', '0005_post_downvotes_post_upvotes'),
+        ('posts', '0006_alter_post_user'),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 
