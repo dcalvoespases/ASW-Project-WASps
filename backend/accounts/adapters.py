@@ -17,6 +17,7 @@ class CustomSocialAccountAdapter(DefaultSocialAccountAdapter):
     - Crear usuarios automáticamente desde Google (solo email, username y avatar)
     - Sincronizar google_id y avatar en cada login
     - Vincular cuentas Google a usuarios existentes por email
+    - Redirigir al popup close después del login para comunicar resultado
     
     NOTA: NO sincronizamos nombre/apellido de Google. El usuario configura su
     nombre display manualmente en el perfil.
@@ -25,6 +26,7 @@ class CustomSocialAccountAdapter(DefaultSocialAccountAdapter):
     - pre_social_login: Antes de conectar una cuenta social (vincula por email)
     - populate_user: Al crear un usuario nuevo desde Google
     - save_user: Al guardar el usuario después de cada login (sincroniza datos)
+    - get_login_redirect_url: Redirige después del login exitoso
     """
     
     def is_open_for_signup(self, request, sociallogin):
@@ -162,3 +164,4 @@ class CustomSocialAccountAdapter(DefaultSocialAccountAdapter):
         """
         # Solo permitir auto-signup con Google OAuth
         return sociallogin.account.provider == 'google'
+

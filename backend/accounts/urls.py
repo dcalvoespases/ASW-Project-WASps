@@ -27,6 +27,9 @@ urlpatterns = [
     # Perfil de usuario
     path('profile/', views.profile_view, name='accounts_profile'),
     
+    # Google One Tap callback - Procesa el token JWT de Google
+    path('google/callback/', views.google_one_tap_callback, name='google_one_tap_callback'),
+    
     # ===== OAUTH CALLBACK (manejado por django-allauth) =====
     # Las rutas de Google OAuth están en:
     # /accounts/google/login/ - Iniciar login con Google
