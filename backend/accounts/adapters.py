@@ -57,11 +57,8 @@ class CustomSocialAccountAdapter(DefaultSocialAccountAdapter):
             request: HttpRequest actual
             sociallogin: Objeto SocialLogin con datos de Google
         """
-        logger.info(f"[OAuth] pre_social_login called for {sociallogin.account.provider}")
-        
         # Si el usuario ya está autenticado, no hacer nada
         if request.user.is_authenticated:
-            logger.info(f"[OAuth] User already authenticated: {request.user.email}")
             return
         
         # Obtener email de los datos de Google
@@ -71,12 +68,9 @@ class CustomSocialAccountAdapter(DefaultSocialAccountAdapter):
             logger.warning("[OAuth] No email found in Google data")
             return
         
-        logger.info(f"[OAuth] Checking for existing user with email: {email}")
-        
         # Buscar si ya existe un usuario con ese email
         try:
             user = CustomUser.objects.get(email=email)
-            logger.info(f"[OAuth] Found existing user: {user.username}")
             
             # Vincular la cuenta social al usuario existente
             sociallogin.connect(request, user)
@@ -87,11 +81,9 @@ class CustomSocialAccountAdapter(DefaultSocialAccountAdapter):
             if google_id and user.google_id != google_id:
                 user.google_id = google_id
                 user.save(update_fields=['google_id'])
-                logger.info(f"[OAuth] Updated google_id for user: {user.username}")
         
         except CustomUser.DoesNotExist:
             # No existe usuario con ese email, se creará uno nuevo automáticamente
-            logger.info(f"[OAuth] No existing user found. New user will be created for: {email}")
             pass
         except Exception as e:
             logger.error(f"[OAuth] Error in pre_social_login: {str(e)}", exc_info=True)
@@ -114,8 +106,6 @@ class CustomSocialAccountAdapter(DefaultSocialAccountAdapter):
         Returns:
             CustomUser: Usuario con datos poblados (aún no guardado)
         """
-        logger.info("[OAuth] populate_user called - creating new user")
-        
         try:
             # Llamar al método padre para poblar campos básicos
             user = super().populate_user(request, sociallogin, data)
@@ -135,7 +125,7 @@ class CustomSocialAccountAdapter(DefaultSocialAccountAdapter):
             user.google_id = extra_data.get('sub') or extra_data.get('id')
             user.avatar_url = extra_data.get('picture', '')  # Solo la primera vez
             
-            logger.info(f"[OAuth] User populated: {user.email} (@{user.username}) - Google ID: {user.google_id}")
+            logger.info(f"[OAuth] New user created: {user.email} (@{user.username})")
             
             # El campo 'name' se deja vacío, el usuario lo configurará después
             
@@ -160,8 +150,6 @@ class CustomSocialAccountAdapter(DefaultSocialAccountAdapter):
         Returns:
             CustomUser: Usuario guardado
         """
-        logger.info("[OAuth] save_user called")
-        
         try:
             user = super().save_user(request, sociallogin, form)
             
@@ -175,8 +163,7 @@ class CustomSocialAccountAdapter(DefaultSocialAccountAdapter):
                 user.google_id = google_id
                 user.save(update_fields=['google_id'])
             
-            # Logging
-            logger.info(f"[OAuth] Usuario autenticado: {user.email} (@{user.username}) - Google ID: {user.google_id}")
+            logger.info(f"[OAuth] Login successful: {user.email}")
             
             return user
         except Exception as e:
