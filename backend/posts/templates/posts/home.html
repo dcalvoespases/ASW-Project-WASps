@@ -1,0 +1,51 @@
+{% extends 'posts/base.html' %}
+{% load static %}
+
+{% block title %}WASps - Home{% endblock %}
+
+{% block content %}
+    {% if posts %}
+        {% for post in posts %}
+            <div class="post-card">
+                <div class="post-content">
+                    <div class="post-main">
+                        <div class="post-meta">
+                            <span class="post-author"> {{ post.user }} </span> ·
+                            <span class="post-timestamp" data-tooltip="Creado: {{ post.created_at|date:'l, d \d\e F \d\e Y \a \l\a\s H:i:s' }} GMT+02:00">hace {{ post.created_at|timesince }}</span>
+                        </div>
+                        <div class="post-header">
+                            <h3 class="post-title">{{ post.title }}</h3>
+                        </div>
+                        {% if post.url %}
+                            <a href="{{ post.url }}" class="post-link" target="_blank">{{ post.url }}</a>
+                        {% endif %}
+                        <div class="post-body">
+                            <p>{{ post.body }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="post-footer">
+                    <button class="vote-button upvote" disabled>
+                        <img src="{% static 'posts/images/wasp_up.png' %}" alt="Upvote WASp" width="24" height="24">
+                    </button>
+                    <span class="vote-count">0</span>
+                    <button class="vote-button downvote" disabled>
+                        <img src="{% static 'posts/images/wasp_down.png' %}" alt="Downvote WASp" width="24" height="24">
+                    </button>
+                    <button class="comments-button" disabled>
+                        <img src="{% static 'posts/images/comment_icon.png' %}" alt="Comentarios" width="24" height="20">
+                        <span class="comments-count">0</span>
+                    </button>
+                    <button class="share-button" disabled>
+                        <img src="{% static 'posts/images/share_icon.png' %}" alt="Compartir" width="24" height="24">
+                    </button>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="no-posts">
+            <p>No hay posts disponibles.</p>
+            <p>¡Sé el primero en <a href="{% url 'posts_new' %}">crear un post</a>!</p>
+        </div>
+    {% endif %}
+{% endblock %}

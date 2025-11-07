@@ -1,6 +1,6 @@
 # posts/models.py
 from django.db import models
-from django.contrib.auth.models import User
+from django.conf import settings
 from django.core.exceptions import ValidationError
 
 
@@ -8,16 +8,16 @@ class Post(models.Model):
     """
     MODEL en MVC: Encapsula los datos y la lógica de negocio
     """
-    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='posts')
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     url = models.URLField(blank=True, null=True)
     title = models.CharField(max_length=300)
     body = models.TextField(blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     #upvotes y downvotes es ManyToMany porque un user puede votar a muchos posts y un post puede ser votado por muchos users
-    upvotes = models.ManyToManyField(User, related_name='upvoted_posts', blank=True)
-    downvotes = models.ManyToManyField(User, related_name='downvoted_posts', blank=True)
+    upvotes = models.ManyToManyField(settings.AUTH_USER_MODEL, related_name='upvoted_posts', blank=True)
+    downvotes = models.ManyToManyField(settings.AUTH_USER_MODEL, related_name='downvoted_posts', blank=True)
     #campo para tener una relación intermedia con los posts almacenados por parte de los users. 
-    saved_by = models.ManyToManyField(User, related_name='saved_posts', blank=True)
+    saved_by = models.ManyToManyField(settings.AUTH_USER_MODEL, related_name='saved_posts', blank=True)
     
     class Meta:
         ordering = ['-created_at']  # Ordenar por defecto
