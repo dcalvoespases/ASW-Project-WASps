@@ -21,6 +21,11 @@
     min-width: 250px;
 }
 
+/* Estilos específicos para button */
+button.google-signin-button {
+    border: 1px solid #dadce0;
+}
+
 .google-signin-button:hover {
     background-color: #f8f9fa;
     box-shadow: 0 1px 3px 0 rgba(60, 64, 67, 0.3), 0 4px 8px 3px rgba(60, 64, 67, 0.15);
