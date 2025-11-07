@@ -3,32 +3,48 @@
 
 {% block title %}WASps - Home{% endblock %}
 
+
 {% block content %}
-    <div class="filters-bar" style="display:flex; gap:16px; align-items:center; margin-bottom:12px;">
-        <!-- Ámbito: Local vs Suscritos -->
-        <form method="get" action="{% url 'posts_index' %}">
-            <input type="hidden" name="sort" value="{{ scope }}">
-            <button type="submit" name="scope" value="local" class="btn {% if scope == 'local' %}active{% endif %}">
-                Local
-            </button>
-            <button type="button" disabled class="btn btn-disabled--highlight" aria-disabled="true" title="Funcionalidad en desarrollo">
-                <p style="color:#4f4f4f">Suscritos</p>
-            </button>
+    {% if messages %}
+        <div class="messages-container">
+            <ul class="messages">
+                {% for message in messages %}
+                    <li class="alert alert-{{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    <div class="filters-bar">
+        <!-- Grupo de ámbito: Local / Suscritos -->
+        <form method="get" action="{% url 'posts_index' %}" class="scope-form">
+            <input type="hidden" name="sort" value="{{ sort }}">
+            <div class="scope-buttons">
+                <button type="submit" name="scope" value="local" class="btn {% if scope == 'local' %}active{% endif %}">
+                    Local
+                </button>
+                <button type="button" disabled class="btn" title="Funcionalidad en desarrollo">
+                    Suscritos
+                </button>
+            </div>
         </form>
 
-        <!-- Orden: Nuevos, Antiguos, Más Comentarios, Popular -->
-        <form method="get" action="{% url 'posts_index' %}">
+        <!-- Selector de ordenación -->
+        <form method="get" action="{% url 'posts_index' %}" class="sort-form">
             <input type="hidden" name="scope" value="{{ scope }}">
-            <label for="sort">Orden:</label>
-            <select id="sort" name="sort">
-                <option value="nuevo" {% if sort == 'nuevo' %} selected{% endif %}>Nuevo</option>
-                <option value="antiguo" {% if sort == 'antiguo' %} selected{% endif %}>Antiguo</option>
-                <option value="commentarios" {% if sort == 'commentarios' %} selected{% endif %}>Más Comentarios</option>
-                <option value="popular" {% if sort == 'popular' %} selected{% endif %}>Más Popular</option>
-            </select>
-            <button type="submit">Aplicar</button>
+            <div class="sort-selector">
+                <label for="sort">Ordenar:</label>
+                <select id="sort" name="sort" onchange="this.form.submit()">
+                    <option value="nuevo" {% if sort == 'nuevo' %}selected{% endif %}>Nuevo</option>
+                    <option value="antiguo" {% if sort == 'antiguo' %}selected{% endif %}>Antiguo</option>
+                    <option value="commentarios" {% if sort == 'commentarios' %}selected{% endif %}>Más Comentarios</option>
+                    <option value="popular" {% if sort == 'popular' %}selected{% endif %}>Más Popular</option>
+                </select>
+            </div>
         </form>
     </div>
+
+
 
 
     <!-- ===== VISTA: Lista de Posts ===== -->

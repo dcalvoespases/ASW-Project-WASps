@@ -11,6 +11,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 from django.db.models import Count, F
 from django.db.models.functions import Coalesce
+from django.contrib import messages
 
 
 # ===== CONTROLLER: PostCtrl =====
@@ -268,3 +269,44 @@ def toggle_save(request, post_id):
         messages.success(request, "Post guardado exitosamente")
         
     return redirect(request.META.get('HTTP_REFERER', 'posts_index'))
+
+def posts_index(request):
+    scope = request.GET.get('scope', 'local')
+    sort = request.GET.get('sort', 'nuevo')
+    
+    posts = Post.objects.filter(scope=scope).order_by(get_sort_field(sort))
+    
+    # Mostrar mensaje de éxito
+    messages.success(request, f'Posts ordenados por: {sort}')
+    
+    return render(request, 'posts/index.html', {
+        'posts': posts,
+        'scope': scope,
+        'sort': sort
+    })
+
+def posts_list_api(request):
+    """
+    Vista que devuelve solo la lista de posts en HTML.
+    Se usa con HTMX para cargar posts sin recargar la página.
+    """
+    scope = request.GET.get('scope', 'local')
+    sort = request.GET.get('sort', 'nuevo')
+    
+    # Filtrar posts según scope
+    if scope == 'local':
+        posts = Post.objects.all()
+    else:
+        posts = Post.objects.filter(user__in=request.user.subscriptions.all())
+    
+    # Ordenar según sort
+    if sort == 'antiguo':
+        posts = posts.order_by('created_at')
+    elif sort == 'commentarios':
+        posts = posts.annotate(comment_count=Count('comments')).order_by('-comment_count')
+    elif sort == 'popular':
+        posts = posts.order_by('-total_votes')
+    else:  # 'nuevo'
+        posts = posts.order_by('-created_at')
+    
+    return render(request, 'posts/posts_list_partial.html', {'posts': posts})
