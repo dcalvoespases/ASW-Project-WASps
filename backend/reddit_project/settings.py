@@ -241,7 +241,7 @@ MESSAGE_TAGS = {
     messages.ERROR: 'error',
 }
 
-# Configuración de logging para debug
+# Configuración de logging
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
@@ -264,17 +264,12 @@ LOGGING = {
     'loggers': {
         'accounts': {
             'handlers': ['console'],
-            'level': 'DEBUG',
-            'propagate': False,
-        },
-        'allauth': {
-            'handlers': ['console'],
-            'level': 'DEBUG',
+            'level': 'INFO',
             'propagate': False,
         },
         'django': {
             'handlers': ['console'],
-            'level': 'INFO',
+            'level': 'WARNING',
             'propagate': False,
         },
     },
