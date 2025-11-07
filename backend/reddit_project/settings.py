@@ -76,6 +76,14 @@ SOCIALACCOUNT_PROVIDERS = {
 
 SITE_ID = 1
 
+# Configuración de allauth para callbacks de OAuth
+# Forzar que use el dominio correcto en producción
+if not DEBUG and RAILWAY_URL != 'localhost':
+    ACCOUNT_DEFAULT_HTTP_PROTOCOL = 'https'
+    # Esta configuración hace que allauth use siempre el dominio del Site actual
+    SOCIALACCOUNT_AUTO_SIGNUP = True
+    SOCIALACCOUNT_EMAIL_VERIFICATION = 'none'
+
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
