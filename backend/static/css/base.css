@@ -32,7 +32,7 @@ body {
   line-height: 1.5;
   background-image:
     linear-gradient(rgba(10,10,10,0.85), rgba(10,10,10,0.85)),
-    url('/static/posts/images/honeycomb_pattern.png');
+    url('/static/img/honeycomb_pattern.png');
   background-size: 500px 500px;
   background-repeat: repeat;
   background-attachment: fixed;
