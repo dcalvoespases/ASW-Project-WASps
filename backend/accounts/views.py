@@ -10,6 +10,7 @@ from django.http import JsonResponse
 from django.conf import settings
 from google.oauth2 import id_token
 from google.auth.transport import requests as google_requests
+from urllib.parse import urlencode
 from .forms import ProfileUpdateForm
 from .models import CustomUser
 
@@ -47,9 +48,24 @@ def login_view(request):
     # Obtener Google Client ID desde settings
     google_client_id = settings.SOCIALACCOUNT_PROVIDERS.get('google', {}).get('APP', {}).get('client_id', '')
     
+    # Construir URL de autorización de Google directamente
+    redirect_uri = request.build_absolute_uri('/accounts/google/login/callback/')
+    
+    google_auth_params = {
+        'client_id': google_client_id,
+        'redirect_uri': redirect_uri,
+        'scope': 'openid email profile',
+        'response_type': 'code',
+        'access_type': 'online',
+        'prompt': 'select_account',  # Siempre mostrar selector de cuenta
+    }
+    
+    google_auth_url = f"https://accounts.google.com/o/oauth2/v2/auth?{urlencode(google_auth_params)}"
+    
     context = {
         'title': 'Iniciar Sesión con Google',
-        'GOOGLE_CLIENT_ID': google_client_id
+        'GOOGLE_CLIENT_ID': google_client_id,
+        'google_auth_url': google_auth_url,
     }
     return render(request, 'accounts/login.html', context)
 
