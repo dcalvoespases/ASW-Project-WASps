@@ -26,40 +26,26 @@ Este archivo contiene los **comandos principales** y explicaciones para trabajar
 ## 2. Crear el archivo .env para desarrollo local
 
 Para trabajar de forma segura y cómoda en local, **crea tu propio archivo `.env` en la carpeta `backend`**.  
-Este archivo contendrá las variables sensibles (clave secreta, base de datos, modo debug, credenciales OAuth) para que puedas arrancar Django correctamente.
+Este archivo contendrá las variables sensibles (clave secreta, base de datos, modo debug) para que puedas arrancar Django correctamente.
 
 ### Pasos:
 
-1. **Copia el archivo de ejemplo:**
+1. **Crea el archivo `.env`** en la carpeta `backend` (mismo nivel que `manage.py`).
 
-   ```bash
-   cp .env.example .env
+2. **Añade el siguiente contenido:**
+
    ```
-
-2. **Edita `.env` y configura tus valores:**
-
-   ```bash
-   # Django
-   DJANGO_SECRET_KEY=genera-una-clave-secreta-unica
+   DJANGO_SECRET_KEY=pon_aqui_una_clave_secreta_unica_para_tu_entorno_local
+   DATABASE_URL=sqlite:///db.sqlite3
    DEBUG=True
-
-   # Base de datos (dejar comentado para usar SQLite en desarrollo)
-   # DATABASE_URL=postgresql://user:password@localhost:5432/wasps_db
-
-   # Google OAuth (obtener en console.cloud.google.com)
-   GOOGLE_CLIENT_ID=tu-client-id.apps.googleusercontent.com
-   GOOGLE_CLIENT_SECRET=tu-client-secret
    ```
 
 3. **Genera tu clave secreta única** ejecutando:
-   ```bash
+   ```
    python -c 'from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())'
    ```
 
-### Configuración de Base de Datos:
-
-- **Desarrollo**: Sin `DATABASE_URL` → usa SQLite automáticamente (db.sqlite3)
-- **Producción**: Con `DATABASE_URL` → usa PostgreSQL
+Copia el resultado y reemplaza `pon_aqui_una_clave_secreta_unica_para_tu_entorno_local` por ese valor.
 
 > **⚠️ Importante:**
 >

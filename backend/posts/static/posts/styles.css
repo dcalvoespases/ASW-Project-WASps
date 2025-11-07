@@ -1,0 +1,576 @@
+/* ===== WASP-STYLE CSS (BALANCED) ===== */
+
+/* Variables de colores estilo Avispa - Tonos equilibrados */
+:root {
+    --wasp-yellow: #F5B800;
+    --wasp-yellow-light: #FFCC33;
+    --wasp-yellow-dark: #D4A017;
+    --wasp-gold: #E6A500;
+    --wasp-black: #1A1A1B;
+    --wasp-dark-bg: #0D0D0D;
+    --wasp-card-bg: #1A1A1B;
+    --wasp-card-hover: #272729;
+    --wasp-border: #3A3A3A;
+    --wasp-text-primary: #E0E0E0;
+    --wasp-text-secondary: #A0A0A0;
+    --wasp-upvote: #F5B800;
+    --wasp-downvote: #666666;
+}
+
+/* Reset y estilos base */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: #0A0A0A;
+    background-image:
+        linear-gradient(rgba(10, 10, 10, 0.85), rgba(10, 10, 10, 0.85)),
+        url("/static/posts/images/honeycomb_pattern.png");
+    background-size: 500px 500px;
+    background-repeat: repeat;
+    background-attachment: fixed;
+
+    color: var(--wasp-text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+    line-height: 1.5;
+    min-height: 100vh;
+}
+
+/* Centra el header aunque el header tenga padding */
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between; /* Separa contenido izquierda/centro/derecha */
+    padding: 0 24px;
+    height: 58px;
+    background: linear-gradient(135deg, #1A1A1B 0%, #0A0A0A 100%);
+    border-bottom: 3px solid #F5B800;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.header-content {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 100%;
+}
+
+.header-logo-img {
+    height: 38px;             /* prueba ajustar 32, 36, 40 según el logo */
+    width: auto;
+    display: block;
+    align-self: center;       /* fuerza alineación al centro de la fila flex */
+    object-fit: contain;      /* asegura que el contenido del logo ocupa el máximo sin "espacios" */
+    margin-bottom: 0;         /* asegúrate de que no tienes margin-bottom por defecto */
+}
+.header-title {
+    color: #F5B800;
+    font-size: 32px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    text-shadow: 0 0 20px rgba(245, 184, 0, 0.3);
+}
+
+/* Botón minimalista a la derecha */
+.create-post-btn {
+    background-color: transparent;
+    color: #F5B800;
+    font-weight: 600;
+    border: 2px solid #F5B800;
+    border-radius: 6px;
+    padding: 6px 16px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    outline: none;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.create-post-btn:hover {
+    background-color: #F5B800;
+    color: #0A0A0A;
+    box-shadow: 0 4px 12px rgba(245, 184, 0, 0.3);
+    transform: translateY(-1px);
+}
+
+/* Contenedor principal */
+.container {
+    max-width: 1000px;
+    margin: 24px auto;
+    padding: 0 20px;
+}
+
+/* Título de la página */
+.page-title {
+    color: var(--wasp-yellow-light);
+    font-size: 18px;
+    font-weight: 500;
+    margin-bottom: 20px;
+    padding-left: 12px;
+}
+
+/* Tarjeta de post estilo Avispa */
+.post-card {
+    background-color: var(--wasp-card-bg);
+    border: 1px solid var(--wasp-border);
+    border-left: 3px solid var(--wasp-yellow-dark);
+    border-radius: 4px;
+    margin-bottom: 10px;
+    overflow: hidden;
+    transition: all 0.2s;
+}
+
+.post-card:hover {
+    border-left-color: var(--wasp-yellow);
+    border-color: var(--wasp-yellow-dark);
+    background-color: var(--wasp-card-hover);
+}
+
+/* Layout del post */
+.post-content {
+    display: flex;
+    margin-left: 10px;
+    padding: 8px;
+}
+
+/* Columna de votos */
+.vote-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 40px;
+    padding: 8px 4px;
+    background-color: transparent;
+}
+
+.vote-button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 4px;
+    transition: all 0.2s;
+    opacity: 1;
+}
+
+.vote-button:hover {
+    opacity: 1;
+    background-color: rgba(245, 184, 0, 0.12);
+    transform: scale(1.05);
+}
+
+.vote-count {
+    font-size: 14px;
+    color: #bbb;
+    text-shadow: 0 0 10px rgba(245, 184, 0, 0.3); /* Brillo sutil */
+}
+
+.share-button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 4px;
+    transition: all 0.2s;
+    opacity: 1;
+}
+
+.share-button:hover {
+    opacity: 1;
+    background-color: rgba(245, 184, 0, 0.12);
+    transform: scale(1.05);
+}
+
+.comments-button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 4px;
+    transition: all 0.2s;
+    opacity: 1;
+}
+
+.comments-button:hover {
+    opacity: 1;
+    background-color: rgba(245, 184, 0, 0.12);
+    transform: scale(1.05);
+}
+
+.comments-count {
+    font-size: 14px;
+    color: #bbb;
+    text-shadow: 0 0 10px rgba(245, 184, 0, 0.3); /* Brillo sutil */
+}
+
+/* Contenido principal del post */
+.post-main {
+    flex: 1;
+    padding: 8px 8px 8px 0;
+}
+
+.post-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 12px;
+    color: var(--wasp-text-secondary);
+}
+
+.post-community {
+    font-weight: 700;
+    color: var(--wasp-gold);
+    margin-right: 4px;
+}
+
+.post-meta {
+    font-size: 12px;
+    color: #A0A0A0;
+}
+
+.post-author {
+    color: var(--wasp-text-secondary);
+}
+
+.post-author:hover {
+    color: #F5B800;
+}
+
+.post-time {
+    color: var(--wasp-text-secondary);
+}
+
+.post-timestamp {
+    position: relative;
+    cursor: help;
+    color: var(--wasp-text-secondary);
+    border-bottom: 1px dotted var(--wasp-text-secondary);
+    transition: all 0.2s;
+}
+
+.post-timestamp:hover {
+    color: var(--wasp-yellow);
+    border-bottom-color: var(--wasp-yellow);
+}
+
+/* Tooltip box */
+.post-timestamp::before {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: 120%;
+    left: 50%;
+    transform: translateX(-50%);
+    
+    /* Estilo del tooltip */
+    background: linear-gradient(135deg, #1A1A1B 0%, #0D0D0D 100%);
+    color: #E0E0E0;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid #F5B800;
+    box-shadow: 0 4px 12px rgba(245, 184, 0, 0.3);
+    
+    /* Tipografía */
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+    line-height: 1.4;
+    
+    /* Oculto por defecto */
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+    
+    /* Z-index para que aparezca encima */
+    z-index: 1000;
+}
+
+/* Flecha del tooltip (triángulo dorado) */
+.post-timestamp::after {
+    content: '';
+    position: absolute;
+    bottom: 110%;
+    left: 50%;
+    transform: translateX(-50%);
+    
+    border: 6px solid transparent;
+    border-top-color: #F5B800;
+    
+    /* Oculto por defecto */
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+    
+    z-index: 1000;
+}
+
+/* Mostrar tooltip al hacer hover */
+.post-timestamp:hover::before,
+.post-timestamp:hover::after {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Título del post */
+.post-title {
+    font-size: 18px;
+    font-weight: 500;
+    color: #E0E0E0;
+    line-height: 1.4;
+}
+
+.post-title a:hover {
+    color: #FFCC33; /* Amarillo suave al hover */
+}
+
+.post-title a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+/* Miniatura del post */
+.post-thumbnail {
+    width: 96px;
+    height: 72px;
+    object-fit: cover;
+    border-radius: 4px;
+    margin-right: 8px;
+    border: 1px solid var(--wasp-yellow-dark);
+}
+
+/* Enlaces externos */
+.post-link {
+    font-size: 12px;
+    color: var(--wasp-yellow-dark);
+    margin-bottom: 8px;
+    display: block;
+}
+
+.post-link:hover {
+    color: var(--wasp-yellow);
+    text-decoration: underline;
+}
+
+/* Footer del post con acciones */
+.post-footer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    margin-left: 10px;
+}
+
+.comments-btn {
+    display: flex;
+    align-items: center;
+    font-size: 14px;
+    color: #bbb;
+    gap: 4px;
+    cursor: pointer;
+}
+
+
+.post-action {
+    background: none;
+    border: none;
+    color: var(--wasp-text-secondary);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 2px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.2s;
+}
+
+.post-action:hover {
+    background-color: rgba(245, 184, 0, 0.12);
+    color: var(--wasp-yellow);
+}
+
+/* Mensaje cuando no hay posts */
+.no-posts {
+    text-align: center;
+    color: var(--wasp-text-secondary);
+    font-size: 16px;
+    padding: 60px 20px;
+    background-color: var(--wasp-card-bg);
+    border: 2px solid var(--wasp-yellow-dark);
+    border-radius: 4px;
+}
+
+/* ===== ESTILOS PARA CREAR POST ===== */
+
+/* Contenedor del formulario */
+.create-post-container {
+    max-width: 700px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+.create-post-card {
+    background-color: var(--wasp-card-bg);
+    border: 2px solid var(--wasp-yellow-dark);
+    border-radius: 8px;
+    padding: 30px;
+    box-shadow: 0 4px 12px rgba(245, 184, 0, 0.15);
+}
+
+.create-post-header {
+    margin-bottom: 30px;
+}
+
+.create-post-header h1 {
+    color: var(--wasp-yellow);
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.create-post-header p {
+    color: var(--wasp-text-secondary);
+    font-size: 14px;
+}
+
+/* Grupos de formulario */
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    color: var(--wasp-text-primary);
+    font-weight: 600;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+/* Inputs y textareas del formulario */
+.form-input,
+.form-textarea {
+    width: 100%;
+    background-color: var(--wasp-dark-bg);
+    border: 2px solid var(--wasp-border);
+    border-radius: 4px;
+    padding: 12px;
+    color: var(--wasp-text-primary);
+    font-size: 14px;
+    font-family: inherit;
+    transition: all 0.2s;
+}
+
+.form-input:focus,
+.form-textarea:focus {
+    outline: none;
+    border-color: var(--wasp-yellow);
+    box-shadow: 0 0 0 3px rgba(245, 184, 0, 0.1);
+}
+
+.form-textarea {
+    resize: vertical;
+    min-height: 120px;
+}
+
+.form-help-text {
+    font-size: 12px;
+    color: var(--wasp-text-secondary);
+    margin-top: 4px;
+}
+
+/* Acciones del formulario */
+.form-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 30px;
+}
+
+/* Botones generales */
+.btn {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.btn-primary {
+    background-color: var(--wasp-yellow);
+    color: var(--wasp-black);
+}
+
+.btn-primary:hover {
+    background-color: var(--wasp-yellow-light);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(245, 184, 0, 0.3);
+}
+
+.btn-secondary {
+    background-color: transparent;
+    color: var(--wasp-text-primary);
+    border: 2px solid var(--wasp-border);
+}
+
+.btn-secondary:hover {
+    border-color: var(--wasp-yellow-dark);
+    color: var(--wasp-yellow);
+}
+
+/* Mensajes de error */
+.error-message {
+    background-color: rgba(255, 0, 0, 0.1);
+    border: 2px solid #ff4444;
+    border-radius: 4px;
+    padding: 12px;
+    color: #ff6666;
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+
+.errorlist {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.errorlist li {
+    color: #ff6666;
+    font-size: 12px;
+    margin-top: 4px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .post-title {
+        font-size: 16px;
+    }
+    .header-logo {
+        font-size: 22px;
+    }
+    .post-timestamp::before {
+        font-size: 10px;
+        padding: 6px 10px;
+        white-space: normal;
+        max-width: 250px;
+    }
+    .header-title {
+        font-size: 24px;
+    }
+    
+    .create-post-btn {
+        font-size: 12px;
+        padding: 5px 12px;
+    }
+}
