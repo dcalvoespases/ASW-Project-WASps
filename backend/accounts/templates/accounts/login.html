@@ -6,6 +6,7 @@
 {% block header %}Bienvenido a WASps 🐝{% endblock %}
 
 {% block extra_css %}
+    {{ block.super }}
     <link rel="stylesheet" href="{% static 'accounts/google-button.css' %}">
 {% endblock %}
 
