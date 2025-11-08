@@ -55,6 +55,7 @@ INSTALLED_APPS = [
     'allauth.account',
     'allauth.socialaccount',
     'allauth.socialaccount.providers.google',
+    'storages',
 ]
 
 SOCIALACCOUNT_PROVIDERS = {
@@ -274,3 +275,51 @@ LOGGING = {
         },
     },
 }
+
+# ==============================================
+# CONFIGURACIÓN DE GOOGLE CLOUD STORAGE (MEDIA)
+# ==============================================
+# from google.oauth2 import service_account
+#
+# # 1. Carga las credenciales desde el archivo .json
+# #    Asegúrate de que 'gcloud-service-key.json' esté en la carpeta raíz (junto a manage.py)
+# try:
+#     GOOGLE_APPLICATION_CREDENTIALS_PATH = BASE_DIR / 'gcloud-service-key.json'
+#
+#     # ESTA ES LA LÍNEA CLAVE: Asigna las credenciales cargadas a la CONFIGURACIÓN
+#     # que 'django-storages' SÍ entiende.
+#     GS_CREDENTIALS = service_account.Credentials.from_service_account_file(
+#         str(GOOGLE_APPLICATION_CREDENTIALS_PATH)
+#     )
+# except FileNotFoundError:
+#     print("="*80)
+#     print("ADVERTENCIA: El archivo 'gcloud-service-key.json' no se encontró.")
+#     print("La subida de archivos a Google Cloud fallará.")
+#     print("="*80)
+#     GS_CREDENTIALS = None
+#
+# # 2. Asigna el backend de almacenamiento
+# DEFAULT_FILE_STORAGE = 'storages.backends.gcloud.GoogleCloudStorage'
+#
+# # 3. Asigna el bucket y el ID de proyecto
+# GS_BUCKET_NAME = 'wasps-project-media-bucket-2025'
+#
+# # 4. ¡IMPORTANTE! Reemplaza 'wasps-project' con tu ID de proyecto real.
+# #    Lo puedes ver en la página de inicio de la consola de Google Cloud.
+# GS_PROJECT_ID = 'wasps-project'  # <-- REVISA Y CAMBIA ESTO
+#
+# # 5. Configura la URL de medios y los permisos de lectura
+# MEDIA_URL = f"https://storage.googleapis.com/{GS_BUCKET_NAME}/"
+# GS_QUERYSTRING_AUTH = False # Hace que las URLs sean limpias y públicas (requiere permisos 'allUsers')
+
+# ==============================================
+# CONFIGURACIÓN DE ALMACENAMIENTO LOCAL (PARA DEBUG)
+# ==============================================
+# Usa el almacenamiento de archivos por defecto de Django
+DEFAULT_FILE_STORAGE = 'django.core.files.storage.FileSystemStorage'
+
+# Define dónde se guardarán los archivos (en una carpeta 'media' en la raíz)
+MEDIA_ROOT = BASE_DIR / 'media'
+
+# Define la URL pública para esos archivos
+MEDIA_URL = '/media/'
