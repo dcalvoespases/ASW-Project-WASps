@@ -26,6 +26,18 @@
             <form method="POST" action="{% url 'posts_update' post.id %}">
                 {% csrf_token %}
 
+                <!-- Campo Comunidad (Añadido) -->
+                <div class="form-group">
+                    <label for="{{ form.community.id_for_label }}">{{ form.community.label }}</label>
+                    {{ form.community }}
+                    {% if form.community.errors %}
+                    <div class="error-message">
+                        {{ form.community.errors }}
+                    </div>
+                    {% endif %}
+                    <p class="form-help-text">Elige la comunidad para tu post.</p>
+                </div>
+
                 <!-- Campo Título -->
                 <div class="form-group">
                     <label for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>
