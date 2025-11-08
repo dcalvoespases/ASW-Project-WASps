@@ -242,3 +242,29 @@
     object-fit: cover; /* La propiedad clave para evitar que se estire */
     border: 2px solid var(--border-color, #444); /* Un borde opcional */
 }
+
+/* === ESTILOS PARA EL BANNER DE COMUNIDAD === */
+
+.community-banner-container {
+    width: 100%;
+    height: 180px; /* Puedes ajustar esta altura */
+    background-color: #333; /* Color de fondo mientras carga */
+    border-radius: 8px;
+    overflow: hidden; /* Para que la imagen respete el borde redondeado */
+    margin-bottom: -50px; /* TRUCO: Hace que el avatar se solape por encima */
+    position: relative;
+    z-index: 0;
+}
+
+.community-banner-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* Importante: evita que la imagen se estire */
+}
+
+/* Ajuste para que el 'page-header' se ponga sobre el banner */
+.page-header {
+    position: relative;
+    z-index: 1;
+    padding-left: 20px;
+}

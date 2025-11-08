@@ -5,6 +5,10 @@ from django.core.exceptions import ValidationError
 from django.utils.text import slugify
 from django.core.validators import RegexValidator
 from django.contrib.staticfiles.storage import staticfiles_storage
+from django.templatetags.static import static
+from django.core.files.storage import default_storage
+
+
 
 class Community(models.Model):
     name = models.CharField(
@@ -25,8 +29,18 @@ class Community(models.Model):
     display_name = models.CharField(max_length=100, blank=True, help_text="El nombre público de la comunidad (p.ej. 'Tecnología y Gadgets')")
     description = models.TextField(blank=True, default='')
 
-    avatar_url = models.URLField(blank=True, null=True, help_text="URL de un avatar (opcional)")
-    banner_url = models.URLField(blank=True, null=True, help_text="URL de un banner (opcional)")
+    avatar_url = models.ImageField(
+        upload_to='communities/avatars/',
+        blank=True,
+        null=True,
+        help_text="Sube un avatar para la comunidad (opcional)"
+    )
+    banner_url = models.ImageField(
+        upload_to='communities/banners/',
+        blank=True,
+        null=True,
+        help_text="Sube un banner para la comunidad (opcional)"
+    )
 
     created_at = models.DateTimeField(auto_now_add=True)
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name='owned_communities')
@@ -38,16 +52,9 @@ class Community(models.Model):
 
     @property
     def avatar_url_or_default(self):
-        """
-        Devuelve el avatar del usuario si existe,
-        o la URL de un avatar por defecto si no.
-        """
-        if self.avatar_url:
-            return self.avatar_url
-
-        # Devuelve la URL estática de tu imagen por defecto
-        # ¡Asegúrate de que este archivo existe en la ruta de abajo!
-        return staticfiles_storage.url('img/default_avatar.png')
+        if self.avatar_url and default_storage.exists(self.avatar_url.name):
+            return self.avatar_url.url
+        return static('img/default_avatar.png')
 
     def save(self, *args, **kwargs):
         self.slug = slugify(self.name)

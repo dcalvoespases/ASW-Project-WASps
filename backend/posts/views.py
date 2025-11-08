@@ -203,32 +203,53 @@ def community_new(request):
     return render(request, 'communities/new.html', context)
 
 
+# posts/views.py
+
 @login_required
 @require_POST
 def community_create(request):
-    """
-    POST /communities/create/
-    Procesa el formulario de creación de comunidad
-    """
+
+    # --- DEBUG DE LA PETICIÓN (NIVEL 1) ---
+    print("="*50)
+    print("Petición POST recibida en community_create")
+    print(f"Datos de request.POST: {request.POST}")
+    print(f"Datos de request.FILES: {request.FILES}") # <-- ¡LA LÍNEA MÁS IMPORTANTE!
+    print("="*50)
+
     form = CommunityForm(request.POST, request.FILES)
 
     if form.is_valid():
+        print("--- DEBUG: Formulario válido. ---")
+
+        community = form.save(commit=False)
+
+        # --- DEBUG DEL MODELO (NIVEL 2) ---
+        print(f"--- DEBUG: Avatar en el modelo (antes de .save()): {community.avatar_url}")
+        print(f"--- DEBUG: Banner en el modelo (antes de .save()): {community.banner_url}")
+
         try:
-            community = form.save(commit=False)
             community.owner = request.user
             community.save()
+            print("--- DEBUG: community.save() tuvo éxito! ---")
+
             community.subscribers.add(request.user)
             messages.success(request, f"Comunidad 'c/{community.slug}' creada exitosamente")
-            return redirect('community_show', slug=community.slug) # Redirige a la nueva comunidad
+            return redirect('community_show', slug=community.slug)
 
         except Exception as e:
-            messages.error(request, f"Error al crear la comunidad: {str(e)}")
-            context = {'form': form}
-            return render(request, 'communities/new.html', context, status=422)
+            print("="*80)
+            print("¡ERROR DE SUBIDA DE GOOGLE CLOUD CAPTURADO!")
+            print(f"El error real es: {e}")
+            print("="*80)
+            raise e
+
     else:
+        # --- DEBUG DE FORMULARIO INVÁLIDO ---
+        print("--- DEBUG: El formulario NO es válido. ---")
+        print(f"--- Errores del formulario: {form.errors.as_json()} ---")
+
         context = {'form': form}
         return render(request, 'communities/new.html', context, status=422)
-
 
 @login_required
 @require_POST
