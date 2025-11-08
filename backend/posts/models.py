@@ -4,6 +4,7 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.utils.text import slugify
 from django.core.validators import RegexValidator
+from django.contrib.staticfiles.storage import staticfiles_storage
 
 class Community(models.Model):
     name = models.CharField(
@@ -17,6 +18,8 @@ class Community(models.Model):
             )
         ]
     )
+
+
     slug = models.SlugField(max_length=50, unique=True, blank=True, editable=False)
 
     display_name = models.CharField(max_length=100, blank=True, help_text="El nombre público de la comunidad (p.ej. 'Tecnología y Gadgets')")
@@ -32,6 +35,19 @@ class Community(models.Model):
     class Meta:
         ordering = ['name']
         verbose_name_plural = "Communities"
+
+    @property
+    def avatar_url_or_default(self):
+        """
+        Devuelve el avatar del usuario si existe,
+        o la URL de un avatar por defecto si no.
+        """
+        if self.avatar_url:
+            return self.avatar_url
+
+        # Devuelve la URL estática de tu imagen por defecto
+        # ¡Asegúrate de que este archivo existe en la ruta de abajo!
+        return staticfiles_storage.url('img/default_avatar.png')
 
     def save(self, *args, **kwargs):
         self.slug = slugify(self.name)
@@ -102,7 +118,7 @@ class Post(models.Model):
             return None
     
     @classmethod
-    def create_post(cls, title, user, url=None, body=None):
+    def create_post(cls, title, user, community, url=None, body=None):
         """
         Crea un nuevo post con validaciones
         Encapsula la lógica de creación
@@ -132,7 +148,7 @@ class Post(models.Model):
         post.save()
         return post
     
-    def update_post(self, title=None, url=None, body=None):
+    def update_post(self, title=None, community=None, url=None, body=None):
         """
         Actualiza un post existente
         """
@@ -163,8 +179,8 @@ class Post(models.Model):
         return {
             'id': self.id,
             'user': self.user.username,
-            'community_name': self.community.name,
-            'community_slug': self.community.slug,
+            'community_name': self.community.name if self.community else None,
+            'community_slug': self.community.slug if self.community else None,
             'url': self.url,
             'title': self.title,
             'body': self.body,

@@ -3,7 +3,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_http_methods, require_POST
 from django.contrib import messages
-from .models import Post
+from .models import Post, Community
 from django.contrib.auth.models import User
 import json
 from django.views.decorators.csrf import csrf_exempt
@@ -111,6 +111,7 @@ def create(request):
             post = Post.create_post(
                 title=form.cleaned_data['title'],
                 user=user,
+                community=form.cleaned_data['community'],
                 url=form.cleaned_data.get('url'),
                 body=form.cleaned_data.get('body')
             )
@@ -131,14 +132,74 @@ def create(request):
         }
         return render(request, 'posts/new.html', context)
 
+
+def community_list(request):
+    """
+    GET /communities/
+    Muestra la página de "Lista de Comunidades" con filtros
+    """
+    scope = request.GET.get('scope', 'local')
+    sort = request.GET.get('sort', 'miembros') # Ordenar por más miembros por defecto
+
+    # Anotamos (calculamos) el número de suscriptores y posts
+    qs = Community.objects.annotate(
+        subscriber_count=Count('subscribers', distinct=True),
+        post_count=Count('posts', distinct=True)
+    )
+
+    # 1. Filtrar por ÁMBITO (scope)
+    if scope == 'suscritos' and request.user.is_authenticated:
+        qs = qs.filter(subscribers=request.user)
+    else:
+        # Si no está logueado o es 'local', mostramos todo
+        scope = 'local'
+
+    # 2. Filtrar por ORDEN (sort)
+    if sort == 'nuevo':
+        qs = qs.order_by('-created_at')
+    elif sort == 'alfabetico':
+        qs = qs.order_by('name')
+    elif sort == 'publicaciones':
+        qs = qs.order_by('-post_count', 'name')
+    else:
+        # 'miembros' es el orden por defecto
+        sort = 'miembros'
+        qs = qs.order_by('-subscriber_count', 'name')
+
+    context = {
+        'communities': qs,
+        'scope': scope,
+        'sort': sort,
+        'page_title': 'Explorar Comunidades' # Título para la plantilla
+    }
+    return render(request, 'communities/list.html', context)
+
+
+def community_show(request, slug):
+    """
+    GET /c/<slug>/
+    Muestra la página de "Ver una Comunidad" y sus posts
+    """
+    community = get_object_or_404(Community, slug=slug)
+    posts = Post.objects.filter(community=community).order_by('-created_at')
+
+    context = {
+        'community': community,
+        'posts': posts,
+        'page_title': f'c/{community.name}' # Título dinámico
+    }
+    return render(request, 'posts/index.html', context)
+
+
 @login_required
 def community_new(request):
     """
     GET /communities/new/
-    Mostra el formulari per crear una comunitat
+    Muestra el formulario para crear una comunidad
     """
     form = CommunityForm()
     context = {'form': form}
+    # Usamos la plantilla que creaste en 'communities/'
     return render(request, 'communities/new.html', context)
 
 
@@ -147,7 +208,7 @@ def community_new(request):
 def community_create(request):
     """
     POST /communities/create/
-    Processa el formulari de creació de comunitat
+    Procesa el formulario de creación de comunidad
     """
     form = CommunityForm(request.POST, request.FILES)
 
@@ -156,19 +217,36 @@ def community_create(request):
             community = form.save(commit=False)
             community.owner = request.user
             community.save()
-
             community.subscribers.add(request.user)
-
-            messages.success(request, f"Comunitat 'c/{community.slug}' creada exitosament")
-            return redirect('posts_index')
+            messages.success(request, f"Comunidad 'c/{community.slug}' creada exitosamente")
+            return redirect('community_show', slug=community.slug) # Redirige a la nueva comunidad
 
         except Exception as e:
-            messages.error(request, f"Error al crear la comunitat: {str(e)}")
+            messages.error(request, f"Error al crear la comunidad: {str(e)}")
             context = {'form': form}
             return render(request, 'communities/new.html', context, status=422)
     else:
         context = {'form': form}
         return render(request, 'communities/new.html', context, status=422)
+
+
+@login_required
+@require_POST
+def community_subscribe(request, slug):
+    community = get_object_or_404(Community, slug=slug)
+    community.subscribers.add(request.user)
+    messages.success(request, f"Te has suscrito a c/{community.name}")
+    return redirect('community_list') # Vuelve a la lista
+
+
+@login_required
+@require_POST
+def community_unsubscribe(request, slug):
+    community = get_object_or_404(Community, slug=slug)
+    community.subscribers.remove(request.user)
+    messages.success(request, f"Has dejado de seguir a c/{community.name}")
+    return redirect('community_list') # Vuelve a la lista
+
 
 
 def edit(request, post_id):
@@ -203,6 +281,7 @@ def update(request, post_id):
             # Actualizar usando método del modelo
             post.update_post(
                 title=form.cleaned_data['title'],
+                community=form.cleaned_data['community'],
                 url=form.cleaned_data.get('url'),
                 body=form.cleaned_data.get('body')
             )
