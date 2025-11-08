@@ -15,6 +15,18 @@
         </div>
     {% endif %}
 
+    <!-- Título de la página y botones de comunidad -->
+    <div class="page-header">
+        <h1>
+            {% if community %}
+            <img src="{{ community.avatar_url_or_default }}" alt="Avatar" class="community-avatar-small">
+            c/{{ community.name }}
+            {% else %}
+            {{ page_title|default:"Todos los Posts" }}
+            {% endif %}
+        </h1>
+    </div>
+
     <div class="filters-bar">
         <!-- Grupo de ámbito: Local / Suscritos -->
         <form method="get" action="{% url 'posts_index' %}" class="scope-form">
@@ -58,6 +70,14 @@
                     <div class="post-main">
                         <!-- Metadatos del post (usuario y fecha) -->
                         <div class="post-meta">
+
+                            {% if post.community %}
+                            <a href="{% url 'community_show' post.community.slug %}" class="post-community-link">
+                                <strong>c/{{ post.community.name }}</strong>
+                            </a>
+                            ·
+                            {% endif %}
+
                             <span class="post-author">
                                 <strong>{{ post.user.username }}</strong>
                             </span>

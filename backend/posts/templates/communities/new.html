@@ -1,0 +1,85 @@
+<!-- posts/templates/posts/new_community.html -->
+{% extends 'posts/base.html' %}
+{% load static %}
+
+{% block title %}Crear Nueva Comunidad - WASps{% endblock %}
+
+{% block content %}
+
+<div class="create-post-container">
+    <div class="create-post-card">
+        <div class="create-post-header">
+            <h1>Crear Nueva Comunidad</h1>
+            <p>Inicia una nueva colmena para tu afición</p>
+        </div>
+
+        <!-- Errores globals del formulari -->
+        {% if form.non_field_errors %}
+        <div class="error-message">
+            <strong>Errores en el formulario:</strong>
+            {{ form.non_field_errors }}
+        </div>
+        {% endif %}
+
+        <!-- Formulario (POST a 'community_create') -->
+        <form method="POST" action="{% url 'community_create' %}" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <!-- Camp ID (name) -->
+            <div class="form-group">
+                <label for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
+                {{ form.name }}
+                {% if form.name.errors %}
+                <div class="error-message">
+                    {{ form.name.errors }}
+                </div>
+                {% endif %}
+                <p class="form-help-text">{{ form.name.help_text }}</p>
+            </div>
+
+            <!-- Camp Nom (display_name) -->
+            <div class="form-group">
+                <label for="{{ form.display_name.id_for_label }}">{{ form.display_name.label }}</label>
+                {{ form.display_name }}
+                {% if form.display_name.errors %}
+                <div class="error-message">
+                    {{ form.display_name.errors }}
+                </div>
+                {% endif %}
+                <p class="form-help-text">{{ form.display_name.help_text }}</p>
+            </div>
+
+            <!-- Camp Avatar URL (Tasca #81) -->
+            <div class="form-group">
+                <label for="{{ form.avatar_url.id_for_label }}">{{ form.avatar_url.label }}</label>
+                {{ form.avatar_url }}
+                {% if form.avatar_url.errors %}
+                <div class="error-message">
+                    {{ form.avatar_url.errors }}
+                </div>
+                {% endif %}
+                <p class="form-help-text">{{ form.avatar_url.help_text }}</p>
+            </div>
+
+            <!-- Camp Banner URL (Tasca #81) -->
+            <div class="form-group">
+                <label for="{{ form.banner_url.id_for_label }}">{{ form.banner_url.label }}</label>
+                {{ form.banner_url }}
+                {% if form.banner_url.errors %}
+                <div class="error-message">
+                    {{ form.banner_url.errors }}
+                </div>
+                {% endif %}
+                <p class="form-help-text">{{ form.banner_url.help_text }}</p>
+            </div>
+
+
+            <!-- Botones de acción -->
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">🐝 Crear Comunitat</button>
+                <a href="{% url 'posts_index' %}" class="btn btn-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
