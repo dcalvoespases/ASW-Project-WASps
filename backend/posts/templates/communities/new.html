@@ -1,4 +1,3 @@
-<!-- posts/templates/posts/new_community.html -->
 {% extends 'posts/base.html' %}
 {% load static %}
 
@@ -13,7 +12,17 @@
             <p>Inicia una nueva colmena para tu afición</p>
         </div>
 
-        <!-- Errores globals del formulari -->
+        {% if messages %}
+        <div class="messages-container" style="padding: 10px; margin-bottom: 15px;">
+            <ul class="messages" style="list-style: none; padding: 0; margin: 0;">
+                {% for message in messages %}
+                <li class="alert alert-{{ message.tags }}" style="background-color: #a03; color: white; padding: 10px; border-radius: 4px; font-weight: bold;">
+                    {{ message }}
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
         {% if form.non_field_errors %}
         <div class="error-message">
             <strong>Errores en el formulario:</strong>
@@ -21,11 +30,9 @@
         </div>
         {% endif %}
 
-        <!-- Formulario (POST a 'community_create') -->
         <form method="POST" action="{% url 'community_create' %}" enctype="multipart/form-data">
             {% csrf_token %}
 
-            <!-- Camp ID (name) -->
             <div class="form-group">
                 <label for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
                 {{ form.name }}
@@ -37,7 +44,6 @@
                 <p class="form-help-text">{{ form.name.help_text }}</p>
             </div>
 
-            <!-- Camp Nom (display_name) -->
             <div class="form-group">
                 <label for="{{ form.display_name.id_for_label }}">{{ form.display_name.label }}</label>
                 {{ form.display_name }}
@@ -49,7 +55,6 @@
                 <p class="form-help-text">{{ form.display_name.help_text }}</p>
             </div>
 
-            <!-- Camp Avatar URL (Tasca #81) -->
             <div class="form-group">
                 <label for="{{ form.avatar_url.id_for_label }}">{{ form.avatar_url.label }}</label>
                 {{ form.avatar_url }}
@@ -61,7 +66,6 @@
                 <p class="form-help-text">{{ form.avatar_url.help_text }}</p>
             </div>
 
-            <!-- Camp Banner URL (Tasca #81) -->
             <div class="form-group">
                 <label for="{{ form.banner_url.id_for_label }}">{{ form.banner_url.label }}</label>
                 {{ form.banner_url }}
@@ -74,9 +78,8 @@
             </div>
 
 
-            <!-- Botones de acción -->
             <div class="form-actions">
-                <button type="submit" class="btn btn-primary">🐝 Crear Comunitat</button>
+                <button type="submit" class="btn btn-primary">🐝 Crear Comunidad</button>
                 <a href="{% url 'posts_index' %}" class="btn btn-secondary">Cancelar</a>
             </div>
         </form>

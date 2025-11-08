@@ -18,8 +18,8 @@ class CommunityForm(forms.ModelForm):
             'name': "ID de la Comunidad (obligatorio)",
             'display_name': "Nombre Público (opcional)",
             'description': "Descripción (opcional)",
-            'avatar_url': "URL del Avatar (opcional)",
-            'banner_url': "URL del Banner (opcional)",
+            'avatar_url': "Avatar (opcional)",
+            'banner_url': "Banner (opcional)",
         }
         help_texts = {
             'name': "El identificador único para tu comunidad (p.ej. 'tecnologia'). Sin espacios ni caracteres especiales.",
@@ -30,8 +30,7 @@ class CommunityForm(forms.ModelForm):
             'name': forms.TextInput(attrs={'class': 'form-input'}),
             'display_name': forms.TextInput(attrs={'class': 'form-input'}),
             'description': forms.Textarea(attrs={'class': 'form-textarea', 'rows': 3}),
-            'avatar_url': forms.URLInput(attrs={'class': 'form-input'}),
-            'banner_url': forms.URLInput(attrs={'class': 'form-input'}),
+
         }
 
 class PostForm(forms.ModelForm):
