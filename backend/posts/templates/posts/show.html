@@ -19,7 +19,7 @@
                 
                 <div class="post-detail-meta">
                     <span class="post-author">
-                        Por <strong>{{ post.user.username }}</strong>
+                        Por <a href="{% url 'author_profile' username=post.user.username %}"><strong>{{ post.user.username }}</strong></a>
                     </span>
                     ·
                     <span class="post-timestamp" data-tooltip="Creado: {{ post.created_at|date:'l, d \d\e F \d\e Y \a \l\a\s H:i:s' }}">
