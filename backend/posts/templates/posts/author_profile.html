@@ -1,0 +1,110 @@
+{% extends "posts/base.html" %}
+{% load static %}
+
+{% block head_title %}{{ page_title }}{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'posts/posts.css' %}">
+<link rel="stylesheet" href="{% static 'posts/author_profile.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+
+    <!-- Cabecera del Perfil -->
+    <div class="profile-header">
+        <img src="{{ author.banner_url }}" alt="Banner de {{ author.username }}" class="profile-banner" onerror="this.style.display='none';">
+        <div class="profile-avatar-container">
+            <img src="{{ author.avatar_url }}" alt="Avatar de {{ author.username }}" class="profile-avatar" onerror="this.style.display='none';">
+            <div class="profile-info">
+                <h1 class="profile-username">{{ author.name }}</h1>
+                <p class="profile-nickname">@{{ author.username }}</p>
+                
+                <!-- ESTE ES EL PROBLEMA -->
+                <div class="profile-metadata"> 
+                    <p class="join-date">
+                        Se unió hace {{author.date_joined|timesince}}
+                    </p>
+                </div>
+
+                <div class="profile-bio">
+                    <p>{{ author.bio|linebreaksbr }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pestañas de contenido del perfil -->
+    <form method="get" action="{% url 'author_profile' username=author.username %}" class="profile-tabs">
+        <button type="button" disabled class="btn" title="Funcionalidad en desarrollo">
+            Comentarios
+        <button
+            type="submit"
+            name="tab"
+            value="publicaciones"
+            class="btn {% if tab == 'publicaciones' %}active{% endif %}"
+            {% if tab == 'publicaciones' %}
+                style="background-color: #F5B800; color: #1c1e21;"
+            {% else %}
+                style="background-color: #f5f5f5; color: #6b6b6b;"
+            {% endif %}>
+            Publicaciones
+        </button>
+        {% if user.is_authenticated and user == author %}
+        <button
+            type="submit"
+            name="tab"
+            value="guardados"
+            class="btn {% if tab == 'guardados' %}active{% endif %}"
+            {% if tab == 'guardados' %}
+                style="background-color: #F5B800; color: #1c1e21;"
+            {% else %}
+                style="background-color: #f5f5f5; color: #6b6b6b;"
+            {% endif %}>
+            Guardados
+        </button>
+        {% endif %}
+    </form>
+
+    <!-- Contenedor para el contenido (posts, comentarios, etc.) -->
+    <div class="posts-list-container">
+
+        {# Publicaciones (por defecto) #}
+        {% if tab == 'publicaciones' %}
+            {% if posts %}
+                {% for post in posts %}
+                    {% include 'posts/_post_card.html' with post=post %}
+                {% endfor %}
+            {% else %}
+                <p>{{ author.username }} todavía no ha publicado nada.</p>
+            {% endif %}
+
+        {# Guardados (visible y seleccionable solo para el propietario) #}
+        {% elif tab == 'guardados' %}
+            {% if user.is_authenticated and user == author %}
+                {% if saved_posts %}
+                    {% for post in saved_posts %}
+                        {% include 'posts/_post_card.html' with post=post %}
+                    {% endfor %}
+                {% else %}
+                    <p>No tienes posts guardados.</p>
+                {% endif %}
+            {% else %}
+                {# Seguridad extra: si alguien fuerza tab=guardados pero no es el propietario #}
+                <p>No tienes permiso para ver los guardados de este usuario.</p>
+            {% endif %}
+
+        {% else %}
+            {# Fallback: mostrar publicaciones por defecto #}
+            {% if posts %}
+                {% for post in posts %}
+                    {% include 'posts/_post_card.html' with post=post %}
+                {% endfor %}
+            {% else %}
+                <p>{{ author.username }} todavía no ha publicado nada.</p>
+            {% endif %}
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

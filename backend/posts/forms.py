@@ -30,7 +30,8 @@ class CommunityForm(forms.ModelForm):
             'name': forms.TextInput(attrs={'class': 'form-input'}),
             'display_name': forms.TextInput(attrs={'class': 'form-input'}),
             'description': forms.Textarea(attrs={'class': 'form-textarea', 'rows': 3}),
-
+            'avatar_url': forms.URLInput(attrs={'class': 'form-input'}),
+            'banner_url': forms.URLInput(attrs={'class': 'form-input'}),
         }
 
 class PostForm(forms.ModelForm):
