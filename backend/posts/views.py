@@ -4,7 +4,7 @@ from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_http_methods, require_POST
 from django.contrib import messages
 from .models import Post, Community
-from django.contrib.auth.models import User
+#from django.contrib.auth.models import User
 import json
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
@@ -12,10 +12,9 @@ from django.db.models import Count, F
 from django.db.models.functions import Coalesce
 from django.contrib import messages
 from .forms import PostForm, CommunityForm
-from django.contrib.auth.models import User
-import json
-from django.views.decorators.csrf import csrf_exempt
-from django.views.decorators.http import require_http_methods
+from django.contrib.auth import get_user_model
+
+CustomUser = get_user_model()
 
 
 # ===== CONTROLLER: PostCtrl =====
@@ -455,3 +454,36 @@ def posts_list_api(request):
         posts = posts.order_by('-created_at')
 
     return render(request, 'posts/posts_list_partial.html', {'posts': posts})
+
+
+@login_required
+def author_profile(request, username): 
+    """
+    GET /users/<username>/
+    Muestra la página de perfil de un autor y sus posts.
+    """
+    #lo que hacemos es buscar al user que coincica su nombre con el de la URL en caso de no hacer match lanza el 404
+    author = get_object_or_404(CustomUser, username=username)
+
+    #de todos los posts, filtramos aquellos que pertenecen a ese user: 
+    posts = Post.objects.filter(user=author).order_by('-created_at')
+
+    #por defecto estará seleccionado el tab de Publicaciones 
+    tab = request.GET.get('tab', 'publicaciones')
+
+    saved_posts = Post.objects.none()
+    
+    #analizamos el caso del user que clica a su propio user:
+    if request.user.is_authenticated and request.user == author and tab == 'guardados': 
+        saved_posts = Post.objects.filter(saved_by=author).select_related('user', 'community').order_by('-created_at')
+
+    context = {
+        'author': author,  # <--- Aquí ya estás pasando el objeto 'author' COMPLETO
+        'posts': posts,
+        'saved_posts': saved_posts,
+        'page_title': f'Perfil de {author.username}',
+        'tab': tab
+    }
+
+    #ahora renderizamos a la plantilla hmtl que visualiza el contenido que precisamos
+    return render(request, 'posts/author_profile.html', context)

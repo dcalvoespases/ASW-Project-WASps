@@ -42,5 +42,8 @@ urlpatterns = [
     path('c/<str:slug>/subscribe/', views.community_subscribe, name='community_subscribe'),
     path('c/<str:slug>/unsubscribe/', views.community_unsubscribe, name='community_unsubscribe'),
 
+    # ==== RUTA PARA VIASUALIZAR LA INFO DE UN PERFIL (AUTHOR O PROPIO)
+    path('users/<str:username>/', views.author_profile, name='author_profile'),
+
     # Nota: Endpoints de API JSON eliminados temporalmente
 ]
