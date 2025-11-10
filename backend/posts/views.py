@@ -1,4 +1,5 @@
 # posts/views.py
+from multiprocessing.sharedctypes import Value
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_http_methods, require_POST
@@ -13,6 +14,7 @@ from django.db.models.functions import Coalesce
 from django.contrib import messages
 from .forms import PostForm, CommunityForm, CommentForm
 from django.contrib.auth import get_user_model
+from django.db.models import Count, F, IntegerField, Value as V
 
 CustomUser = get_user_model()
 
@@ -29,6 +31,34 @@ def index(request):
     # Renderizar la vista con los datos
     scope = request.GET.get('scope', 'local')
     sort = request.GET.get('sort', 'nuevo')
+    view = request.GET.get('view', 'posts')
+    
+    if view == 'comments':
+        # Comentarios raíz (evita duplicar hijos en listados globales)
+        comments = Comment.objects.select_related('user').all()
+
+        if sort == 'nuevo':
+            comments = comments.order_by('-created_at')
+        elif sort == 'antiguo':
+            comments = comments.order_by('created_at')
+        elif sort == 'popular':
+            comments = comments.annotate(
+                up_count=Coalesce(Count('upvotes', distinct=True), V(0), output_field=IntegerField()),
+                down_count=Coalesce(Count('downvotes', distinct=True), V(0), output_field=IntegerField()),
+            ).annotate(
+                score_calc=F('up_count') - F('down_count')
+            ).order_by('-score_calc', '-created_at')
+        elif sort == 'comentarios':
+            comments = comments.order_by('-created_at')  # No aplica aquí
+        else:
+            comments = comments.order_by('-created_at')
+
+        return render(request, 'posts/index.html', {
+            'view': 'comments',
+            'comments': comments,
+            'scope': scope,
+            'sort': sort,
+        })
 
     qs = Post.objects.select_related('user').all()
     qs = qs.prefetch_related('comments')
@@ -55,6 +85,7 @@ def index(request):
         qs = qs.order_by('-created_at')
 
     context = {
+        'view': 'posts',
         'posts': qs,
         'scope': scope,
         'sort': sort,
@@ -535,8 +566,9 @@ def vote_comment(request, comment_id):
         else:
             comment.downvotes.add(request.user)
             comment.upvotes.remove(request.user)
-    
-    return redirect('posts_show', post_id=post.id)
+
+    next_url = request.POST.get('next') or request.META.get('HTTP_REFERER') or reverse('posts_index')
+    return redirect(next_url)
 
 
 @login_required
@@ -567,4 +599,5 @@ def delete_comment(request, comment_id):
         comment.delete()
         messages.success(request, 'Comentario eliminado correctamente')
     
-    return redirect('posts_show', post_id=post.id)
+    next_url = request.POST.get('next') or request.META.get('HTTP_REFERER') or reverse('posts_index')
+    return redirect(next_url)
