@@ -44,6 +44,38 @@
 │   ├── tests.py
 │   ├── urls.py
 │   └── views.py
+├── communities
+│   ├── avatars
+│   │   ├── ChatGPT_Image_8_oct_2025_09_26_07.png
+│   │   ├── ChatGPT_Image_8_oct_2025_09_26_07_RmG32Ke.png
+│   │   ├── ChatGPT_Image_8_oct_2025_09_26_07_a9Ns1CR.png
+│   │   ├── ChatGPT_Image_8_oct_2025_09_26_07_aLGPvcW.png
+│   │   ├── ChatGPT_Image_8_oct_2025_09_26_07_gXSMras.png
+│   │   ├── ChatGPT_Image_8_oct_2025_09_26_07_lL1SzCj.png
+│   │   ├── ChatGPT_Image_8_oct_2025_09_26_07_oO32sWM.png
+│   │   ├── ChatGPT_Image_8_oct_2025_09_26_07_q1mmDr1.png
+│   │   ├── ChatGPT_Image_8_oct_2025_09_26_07_xsXKo9L.png
+│   │   ├── ChatGPT_Image_8_oct_2025_09_26_07_zpeonOz.png
+│   │   ├── fib-upc-v2-transparent.png
+│   │   ├── fib-upc-v2-transparent_8tuN1uR.png
+│   │   ├── fib-upc-v2-transparent_c8pQE16.png
+│   │   ├── fib-upc-v2-transparent_lhtZYbr.png
+│   │   └── fib-upc-v2-transparent_pU3Ywgz.png
+│   └── banners
+│       ├── baner.png
+│       ├── baner_7LekNMt.png
+│       ├── baner_A8HxhPq.png
+│       ├── baner_J1gsmq2.png
+│       ├── baner_SEzeOqX.png
+│       ├── baner_c9ZnXdU.png
+│       ├── baner_cEy5nQ6.png
+│       ├── baner_hll3jMT.png
+│       ├── baner_hufRTpe.png
+│       ├── baner_kVMo50K.png
+│       ├── baner_kVeFKPu.png
+│       ├── baner_mTrowHA.png
+│       ├── baner_pOksc97.png
+│       └── baner_vTjhWx1.png
 ├── db.sqlite3
 ├── docs
 │   ├── ARQUITECTURA_MVC.md
@@ -76,6 +108,219 @@
 │   ├── lib
 │   │   └── python3.12
 │   │       └── site-packages
+│   │           ├── PIL
+│   │           │   ├── AvifImagePlugin.py
+│   │           │   ├── BdfFontFile.py
+│   │           │   ├── BlpImagePlugin.py
+│   │           │   ├── BmpImagePlugin.py
+│   │           │   ├── BufrStubImagePlugin.py
+│   │           │   ├── ContainerIO.py
+│   │           │   ├── CurImagePlugin.py
+│   │           │   ├── DcxImagePlugin.py
+│   │           │   ├── DdsImagePlugin.py
+│   │           │   ├── EpsImagePlugin.py
+│   │           │   ├── ExifTags.py
+│   │           │   ├── FitsImagePlugin.py
+│   │           │   ├── FliImagePlugin.py
+│   │           │   ├── FontFile.py
+│   │           │   ├── FpxImagePlugin.py
+│   │           │   ├── FtexImagePlugin.py
+│   │           │   ├── GbrImagePlugin.py
+│   │           │   ├── GdImageFile.py
+│   │           │   ├── GifImagePlugin.py
+│   │           │   ├── GimpGradientFile.py
+│   │           │   ├── GimpPaletteFile.py
+│   │           │   ├── GribStubImagePlugin.py
+│   │           │   ├── Hdf5StubImagePlugin.py
+│   │           │   ├── IcnsImagePlugin.py
+│   │           │   ├── IcoImagePlugin.py
+│   │           │   ├── ImImagePlugin.py
+│   │           │   ├── Image.py
+│   │           │   ├── ImageChops.py
+│   │           │   ├── ImageCms.py
+│   │           │   ├── ImageColor.py
+│   │           │   ├── ImageDraw.py
+│   │           │   ├── ImageDraw2.py
+│   │           │   ├── ImageEnhance.py
+│   │           │   ├── ImageFile.py
+│   │           │   ├── ImageFilter.py
+│   │           │   ├── ImageFont.py
+│   │           │   ├── ImageGrab.py
+│   │           │   ├── ImageMath.py
+│   │           │   ├── ImageMode.py
+│   │           │   ├── ImageMorph.py
+│   │           │   ├── ImageOps.py
+│   │           │   ├── ImagePalette.py
+│   │           │   ├── ImagePath.py
+│   │           │   ├── ImageQt.py
+│   │           │   ├── ImageSequence.py
+│   │           │   ├── ImageShow.py
+│   │           │   ├── ImageStat.py
+│   │           │   ├── ImageText.py
+│   │           │   ├── ImageTk.py
+│   │           │   ├── ImageTransform.py
+│   │           │   ├── ImageWin.py
+│   │           │   ├── ImtImagePlugin.py
+│   │           │   ├── IptcImagePlugin.py
+│   │           │   ├── Jpeg2KImagePlugin.py
+│   │           │   ├── JpegImagePlugin.py
+│   │           │   ├── JpegPresets.py
+│   │           │   ├── McIdasImagePlugin.py
+│   │           │   ├── MicImagePlugin.py
+│   │           │   ├── MpegImagePlugin.py
+│   │           │   ├── MpoImagePlugin.py
+│   │           │   ├── MspImagePlugin.py
+│   │           │   ├── PSDraw.py
+│   │           │   ├── PaletteFile.py
+│   │           │   ├── PalmImagePlugin.py
+│   │           │   ├── PcdImagePlugin.py
+│   │           │   ├── PcfFontFile.py
+│   │           │   ├── PcxImagePlugin.py
+│   │           │   ├── PdfImagePlugin.py
+│   │           │   ├── PdfParser.py
+│   │           │   ├── PixarImagePlugin.py
+│   │           │   ├── PngImagePlugin.py
+│   │           │   ├── PpmImagePlugin.py
+│   │           │   ├── PsdImagePlugin.py
+│   │           │   ├── QoiImagePlugin.py
+│   │           │   ├── SgiImagePlugin.py
+│   │           │   ├── SpiderImagePlugin.py
+│   │           │   ├── SunImagePlugin.py
+│   │           │   ├── TarIO.py
+│   │           │   ├── TgaImagePlugin.py
+│   │           │   ├── TiffImagePlugin.py
+│   │           │   ├── TiffTags.py
+│   │           │   ├── WalImageFile.py
+│   │           │   ├── WebPImagePlugin.py
+│   │           │   ├── WmfImagePlugin.py
+│   │           │   ├── XVThumbImagePlugin.py
+│   │           │   ├── XbmImagePlugin.py
+│   │           │   ├── XpmImagePlugin.py
+│   │           │   ├── __init__.py
+│   │           │   ├── __main__.py
+│   │           │   ├── __pycache__
+│   │           │   │   ├── AvifImagePlugin.cpython-312.pyc
+│   │           │   │   ├── BdfFontFile.cpython-312.pyc
+│   │           │   │   ├── BlpImagePlugin.cpython-312.pyc
+│   │           │   │   ├── BmpImagePlugin.cpython-312.pyc
+│   │           │   │   ├── BufrStubImagePlugin.cpython-312.pyc
+│   │           │   │   ├── ContainerIO.cpython-312.pyc
+│   │           │   │   ├── CurImagePlugin.cpython-312.pyc
+│   │           │   │   ├── DcxImagePlugin.cpython-312.pyc
+│   │           │   │   ├── DdsImagePlugin.cpython-312.pyc
+│   │           │   │   ├── EpsImagePlugin.cpython-312.pyc
+│   │           │   │   ├── ExifTags.cpython-312.pyc
+│   │           │   │   ├── FitsImagePlugin.cpython-312.pyc
+│   │           │   │   ├── FliImagePlugin.cpython-312.pyc
+│   │           │   │   ├── FontFile.cpython-312.pyc
+│   │           │   │   ├── FpxImagePlugin.cpython-312.pyc
+│   │           │   │   ├── FtexImagePlugin.cpython-312.pyc
+│   │           │   │   ├── GbrImagePlugin.cpython-312.pyc
+│   │           │   │   ├── GdImageFile.cpython-312.pyc
+│   │           │   │   ├── GifImagePlugin.cpython-312.pyc
+│   │           │   │   ├── GimpGradientFile.cpython-312.pyc
+│   │           │   │   ├── GimpPaletteFile.cpython-312.pyc
+│   │           │   │   ├── GribStubImagePlugin.cpython-312.pyc
+│   │           │   │   ├── Hdf5StubImagePlugin.cpython-312.pyc
+│   │           │   │   ├── IcnsImagePlugin.cpython-312.pyc
+│   │           │   │   ├── IcoImagePlugin.cpython-312.pyc
+│   │           │   │   ├── ImImagePlugin.cpython-312.pyc
+│   │           │   │   ├── Image.cpython-312.pyc
+│   │           │   │   ├── ImageChops.cpython-312.pyc
+│   │           │   │   ├── ImageCms.cpython-312.pyc
+│   │           │   │   ├── ImageColor.cpython-312.pyc
+│   │           │   │   ├── ImageDraw.cpython-312.pyc
+│   │           │   │   ├── ImageDraw2.cpython-312.pyc
+│   │           │   │   ├── ImageEnhance.cpython-312.pyc
+│   │           │   │   ├── ImageFile.cpython-312.pyc
+│   │           │   │   ├── ImageFilter.cpython-312.pyc
+│   │           │   │   ├── ImageFont.cpython-312.pyc
+│   │           │   │   ├── ImageGrab.cpython-312.pyc
+│   │           │   │   ├── ImageMath.cpython-312.pyc
+│   │           │   │   ├── ImageMode.cpython-312.pyc
+│   │           │   │   ├── ImageMorph.cpython-312.pyc
+│   │           │   │   ├── ImageOps.cpython-312.pyc
+│   │           │   │   ├── ImagePalette.cpython-312.pyc
+│   │           │   │   ├── ImagePath.cpython-312.pyc
+│   │           │   │   ├── ImageQt.cpython-312.pyc
+│   │           │   │   ├── ImageSequence.cpython-312.pyc
+│   │           │   │   ├── ImageShow.cpython-312.pyc
+│   │           │   │   ├── ImageStat.cpython-312.pyc
+│   │           │   │   ├── ImageText.cpython-312.pyc
+│   │           │   │   ├── ImageTk.cpython-312.pyc
+│   │           │   │   ├── ImageTransform.cpython-312.pyc
+│   │           │   │   ├── ImageWin.cpython-312.pyc
+│   │           │   │   ├── ImtImagePlugin.cpython-312.pyc
+│   │           │   │   ├── IptcImagePlugin.cpython-312.pyc
+│   │           │   │   ├── Jpeg2KImagePlugin.cpython-312.pyc
+│   │           │   │   ├── JpegImagePlugin.cpython-312.pyc
+│   │           │   │   ├── JpegPresets.cpython-312.pyc
+│   │           │   │   ├── McIdasImagePlugin.cpython-312.pyc
+│   │           │   │   ├── MicImagePlugin.cpython-312.pyc
+│   │           │   │   ├── MpegImagePlugin.cpython-312.pyc
+│   │           │   │   ├── MpoImagePlugin.cpython-312.pyc
+│   │           │   │   ├── MspImagePlugin.cpython-312.pyc
+│   │           │   │   ├── PSDraw.cpython-312.pyc
+│   │           │   │   ├── PaletteFile.cpython-312.pyc
+│   │           │   │   ├── PalmImagePlugin.cpython-312.pyc
+│   │           │   │   ├── PcdImagePlugin.cpython-312.pyc
+│   │           │   │   ├── PcfFontFile.cpython-312.pyc
+│   │           │   │   ├── PcxImagePlugin.cpython-312.pyc
+│   │           │   │   ├── PdfImagePlugin.cpython-312.pyc
+│   │           │   │   ├── PdfParser.cpython-312.pyc
+│   │           │   │   ├── PixarImagePlugin.cpython-312.pyc
+│   │           │   │   ├── PngImagePlugin.cpython-312.pyc
+│   │           │   │   ├── PpmImagePlugin.cpython-312.pyc
+│   │           │   │   ├── PsdImagePlugin.cpython-312.pyc
+│   │           │   │   ├── QoiImagePlugin.cpython-312.pyc
+│   │           │   │   ├── SgiImagePlugin.cpython-312.pyc
+│   │           │   │   ├── SpiderImagePlugin.cpython-312.pyc
+│   │           │   │   ├── SunImagePlugin.cpython-312.pyc
+│   │           │   │   ├── TarIO.cpython-312.pyc
+│   │           │   │   ├── TgaImagePlugin.cpython-312.pyc
+│   │           │   │   ├── TiffImagePlugin.cpython-312.pyc
+│   │           │   │   ├── TiffTags.cpython-312.pyc
+│   │           │   │   ├── WalImageFile.cpython-312.pyc
+│   │           │   │   ├── WebPImagePlugin.cpython-312.pyc
+│   │           │   │   ├── WmfImagePlugin.cpython-312.pyc
+│   │           │   │   ├── XVThumbImagePlugin.cpython-312.pyc
+│   │           │   │   ├── XbmImagePlugin.cpython-312.pyc
+│   │           │   │   ├── XpmImagePlugin.cpython-312.pyc
+│   │           │   │   ├── __init__.cpython-312.pyc
+│   │           │   │   ├── __main__.cpython-312.pyc
+│   │           │   │   ├── _binary.cpython-312.pyc
+│   │           │   │   ├── _deprecate.cpython-312.pyc
+│   │           │   │   ├── _tkinter_finder.cpython-312.pyc
+│   │           │   │   ├── _typing.cpython-312.pyc
+│   │           │   │   ├── _util.cpython-312.pyc
+│   │           │   │   ├── _version.cpython-312.pyc
+│   │           │   │   ├── features.cpython-312.pyc
+│   │           │   │   └── report.cpython-312.pyc
+│   │           │   ├── _avif.cpython-312-x86_64-linux-gnu.so
+│   │           │   ├── _avif.pyi
+│   │           │   ├── _binary.py
+│   │           │   ├── _deprecate.py
+│   │           │   ├── _imaging.cpython-312-x86_64-linux-gnu.so
+│   │           │   ├── _imaging.pyi
+│   │           │   ├── _imagingcms.cpython-312-x86_64-linux-gnu.so
+│   │           │   ├── _imagingcms.pyi
+│   │           │   ├── _imagingft.cpython-312-x86_64-linux-gnu.so
+│   │           │   ├── _imagingft.pyi
+│   │           │   ├── _imagingmath.cpython-312-x86_64-linux-gnu.so
+│   │           │   ├── _imagingmath.pyi
+│   │           │   ├── _imagingmorph.cpython-312-x86_64-linux-gnu.so
+│   │           │   ├── _imagingmorph.pyi
+│   │           │   ├── _imagingtk.cpython-312-x86_64-linux-gnu.so
+│   │           │   ├── _imagingtk.pyi
+│   │           │   ├── _tkinter_finder.py
+│   │           │   ├── _typing.py
+│   │           │   ├── _util.py
+│   │           │   ├── _version.py
+│   │           │   ├── _webp.cpython-312-x86_64-linux-gnu.so
+│   │           │   ├── _webp.pyi
+│   │           │   ├── features.py
+│   │           │   ├── py.typed
+│   │           │   └── report.py
 │   │           ├── PyJWT-2.10.1.dist-info
 │   │           │   ├── AUTHORS.rst
 │   │           │   ├── INSTALLER
@@ -10141,6 +10386,14 @@
 │   │           │   │   ├── AUTHORS
 │   │           │   │   └── LICENSE
 │   │           │   └── top_level.txt
+│   │           ├── django_storages-1.14.6.dist-info
+│   │           │   ├── INSTALLER
+│   │           │   ├── LICENSE
+│   │           │   ├── METADATA
+│   │           │   ├── RECORD
+│   │           │   ├── REQUESTED
+│   │           │   ├── WHEEL
+│   │           │   └── top_level.txt
 │   │           ├── dotenv
 │   │           │   ├── __init__.py
 │   │           │   ├── __main__.py
@@ -10539,6 +10792,35 @@
 │   │           │       ├── LICENSE
 │   │           │       ├── LICENSE.APACHE
 │   │           │       └── LICENSE.BSD
+│   │           ├── pillow-12.0.0.dist-info
+│   │           │   ├── INSTALLER
+│   │           │   ├── METADATA
+│   │           │   ├── RECORD
+│   │           │   ├── REQUESTED
+│   │           │   ├── WHEEL
+│   │           │   ├── licenses
+│   │           │   │   └── LICENSE
+│   │           │   ├── top_level.txt
+│   │           │   └── zip-safe
+│   │           ├── pillow.libs
+│   │           │   ├── libXau-154567c4.so.6.0.0
+│   │           │   ├── libavif-01e67780.so.16.3.0
+│   │           │   ├── libbrotlicommon-c55a5f7a.so.1.1.0
+│   │           │   ├── libbrotlidec-2ced2f3a.so.1.1.0
+│   │           │   ├── libfreetype-5bb46249.so.6.20.4
+│   │           │   ├── libharfbuzz-525aa570.so.0.61210.0
+│   │           │   ├── libjpeg-a41b0190.so.62.4.0
+│   │           │   ├── liblcms2-cc10e42f.so.2.0.17
+│   │           │   ├── liblzma-64b7ab39.so.5.8.1
+│   │           │   ├── libopenjp2-94e588ba.so.2.5.4
+│   │           │   ├── libpng16-00127801.so.16.50.0
+│   │           │   ├── libsharpyuv-95d8a097.so.0.1.2
+│   │           │   ├── libtiff-295fd75c.so.6.2.0
+│   │           │   ├── libwebp-d8b9687f.so.7.2.0
+│   │           │   ├── libwebpdemux-747f2b49.so.2.0.17
+│   │           │   ├── libwebpmux-7f11e5ce.so.3.1.2
+│   │           │   ├── libxcb-64009ff3.so.1.1.0
+│   │           │   └── libzstd-761a17b6.so.1.5.7
 │   │           ├── pip
 │   │           │   ├── __init__.py
 │   │           │   ├── __main__.py
@@ -12272,6 +12554,36 @@
 │   │           │   └── licenses
 │   │           │       ├── AUTHORS
 │   │           │       └── LICENSE
+│   │           ├── storages
+│   │           │   ├── __init__.py
+│   │           │   ├── __pycache__
+│   │           │   │   ├── __init__.cpython-312.pyc
+│   │           │   │   ├── base.cpython-312.pyc
+│   │           │   │   ├── compress.cpython-312.pyc
+│   │           │   │   └── utils.cpython-312.pyc
+│   │           │   ├── backends
+│   │           │   │   ├── __init__.py
+│   │           │   │   ├── __pycache__
+│   │           │   │   │   ├── __init__.cpython-312.pyc
+│   │           │   │   │   ├── apache_libcloud.cpython-312.pyc
+│   │           │   │   │   ├── azure_storage.cpython-312.pyc
+│   │           │   │   │   ├── dropbox.cpython-312.pyc
+│   │           │   │   │   ├── ftp.cpython-312.pyc
+│   │           │   │   │   ├── gcloud.cpython-312.pyc
+│   │           │   │   │   ├── s3.cpython-312.pyc
+│   │           │   │   │   ├── s3boto3.cpython-312.pyc
+│   │           │   │   │   └── sftpstorage.cpython-312.pyc
+│   │           │   │   ├── apache_libcloud.py
+│   │           │   │   ├── azure_storage.py
+│   │           │   │   ├── dropbox.py
+│   │           │   │   ├── ftp.py
+│   │           │   │   ├── gcloud.py
+│   │           │   │   ├── s3.py
+│   │           │   │   ├── s3boto3.py
+│   │           │   │   └── sftpstorage.py
+│   │           │   ├── base.py
+│   │           │   ├── compress.py
+│   │           │   └── utils.py
 │   │           ├── urllib3
 │   │           │   ├── __init__.py
 │   │           │   ├── __pycache__
@@ -12409,6 +12721,12 @@
 │   └── pyvenv.cfg
 ├── estructura.txt
 ├── manage.py
+├── media
+│   └── communities
+│       ├── avatars
+│       │   └── fib-upc-v2-transparent.png
+│       └── banners
+│           └── baner.png
 ├── posts
 │   ├── __init__.py
 │   ├── __pycache__
@@ -12424,15 +12742,11 @@
 │   ├── forms.py
 │   ├── migrations
 │   │   ├── 0001_initial.py
-│   │   ├── 0002_alter_post_body_alter_post_title.py
-│   │   ├── 0003_alter_post_url.py
-│   │   ├── 0004_alter_post_options_alter_post_user.py
-│   │   ├── 0005_post_downvotes_post_upvotes.py
-│   │   ├── 0006_alter_post_user.py
-│   │   ├── 0007_post_saved_by.py
+│   │   ├── 0002_alter_community_avatar_url_and_more.py
 │   │   ├── __init__.py
 │   │   └── __pycache__
 │   │       ├── 0001_initial.cpython-312.pyc
+│   │       ├── 0002_alter_community_avatar_url_and_more.cpython-312.pyc
 │   │       ├── 0002_alter_post_body_alter_post_title.cpython-312.pyc
 │   │       ├── 0003_alter_post_url.cpython-312.pyc
 │   │       ├── 0004_alter_post_options_alter_post_user.cpython-312.pyc
@@ -12443,6 +12757,7 @@
 │   ├── models.py
 │   ├── static
 │   │   └── posts
+│   │       ├── author_profile.css
 │   │       ├── images
 │   │       │   ├── comment_icon.png
 │   │       │   ├── edit_icon.png
@@ -12454,7 +12769,12 @@
 │   │       │   └── wasp_up.png
 │   │       └── posts.css
 │   ├── templates
+│   │   ├── communities
+│   │   │   ├── list.html
+│   │   │   └── new.html
 │   │   └── posts
+│   │       ├── _post_card.html
+│   │       ├── author_profile.html
 │   │       ├── base.html
 │   │       ├── create_post.html
 │   │       ├── edit.html
@@ -12482,9 +12802,11 @@
 │   │   ├── base.css
 │   │   ├── components
 │   │   │   ├── buttons.css
+│   │   │   ├── filter.css
 │   │   │   └── forms.css
 │   │   └── layout.css
 │   └── img
+│       ├── default_avatar.png
 │       ├── honeycomb_pattern.png
 │       └── wasps_logo.png
 └── templates
@@ -12494,4 +12816,4 @@
         ├── header.html
         └── messages.html
 
-3497 directories, 8998 files
+3515 directories, 9302 files

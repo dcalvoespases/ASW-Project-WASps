@@ -1,0 +1,65 @@
+{% load static %}
+
+<!-- Componente recursivo para mostrar comentarios jerárquicamente -->
+<div class="comment comment-depth-{{ depth }}">
+    <div class="comment-header">
+        <strong><a href="{% url 'author_profile' username=comment.user.username %}">{{ comment.user.username }}</a></strong>
+        <small class="comment-time">{{ comment.created_at|timesince }} atrás</small>
+    </div>
+    
+    <div class="comment-body">
+        <p>{{ comment.content }}</p>
+    </div>
+    
+    <div class="comment-actions">
+        <!-- Votos con imágenes pequeñas -->
+        <form method="post" action="{% url 'vote_comment' comment.id %}" style="display:inline;">
+            {% csrf_token %}
+            <input type="hidden" name="vote_type" value="up">
+            <button type="submit" class="vote-btn vote-up" title="Upvote">
+                <img src="{% static 'posts/images/wasp_up.png' %}" alt="▲" class="vote-icon-small">
+                <span class="vote-count">{{ comment.upvotes.count }}</span>
+            </button>
+        </form>
+        
+        <form method="post" action="{% url 'vote_comment' comment.id %}" style="display:inline;">
+            {% csrf_token %}
+            <input type="hidden" name="vote_type" value="down">
+            <button type="submit" class="vote-btn vote-down" title="Downvote">
+                <img src="{% static 'posts/images/wasp_down.png' %}" alt="▼" class="vote-icon-small">
+                <span class="vote-count">{{ comment.downvotes.count }}</span>
+            </button>
+        </form>
+        
+        <!-- Responder (botón que muestra formulario mediante POST) -->
+        <form method="post" action="{% url 'add_comment' post.id %}" class="reply-form-toggle">
+            {% csrf_token %}
+            <input type="hidden" name="parent_id" value="{{ comment.id }}">
+            <textarea name="content" rows="2" placeholder="Escribe tu respuesta..." class="reply-textarea"></textarea>
+            <button type="submit" class="btn-reply">Responder</button>
+        </form>
+        
+        <!-- Guardar -->
+        <form method="post" action="{% url 'save_comment' comment.id %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn-action btn-save">Guardar</button>
+        </form>
+        
+        <!-- Eliminar (solo autor) -->
+        {% if comment.user == request.user %}
+        <form method="post" action="{% url 'delete_comment' comment.id %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn-action btn-delete">Eliminar</button>
+        </form>
+        {% endif %}
+    </div>
+    
+    <!-- Respuestas recursivas -->
+    {% if comment.get_replies %}
+    <div class="replies-section">
+        {% for reply in comment.get_replies %}
+            {% include 'posts/components/comment.html' with comment=reply depth=depth|add:2 post=post %}
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>

@@ -45,5 +45,12 @@ urlpatterns = [
     # ==== RUTA PARA VIASUALIZAR LA INFO DE UN PERFIL (AUTHOR O PROPIO)
     path('users/<str:username>/', views.author_profile, name='author_profile'),
 
+    # ===== RUTAS DE COMENTARIOS =====
+    path('posts/<int:post_id>/comments/add/', views.add_comment, name='add_comment'),
+    path('comments/<int:comment_id>/vote/', views.vote_comment, name='vote_comment'),
+    path('comments/<int:comment_id>/save/', views.toggle_save_comment, name='save_comment'),
+    path('comments/<int:comment_id>/delete/', views.delete_comment, name='delete_comment'),
+
+
     # Nota: Endpoints de API JSON eliminados temporalmente
 ]
