@@ -16,7 +16,7 @@
                 <span class="post-author">
                     <a href="{% url 'author_profile' username=post.user.username %}" style="text-decoration: none; color: inherit;">
                         <strong>{{ post.user.username }}</strong>
-                    </a>
+                        </a>
                 </span>
                 ·
                 <span class="post-timestamp" data-tooltip="Creado: {{ post.created_at|date:'l, d \d\e F \d\e Y \a \l\a\s H:i:s' }} GMT+02:00">
@@ -82,11 +82,10 @@
         </button>
         <small style="margin-left: 10px;"><a href="{% url 'admin:login' %}">Inicia sesión</a> para votar</small>
         {% endif %}
-        
         <!-- Comentarios (placeholder - sin funcionalidad aún) -->
         <button class="comments-button" title="Comentarios">
             <img src="{% static 'posts/images/comment_icon.png' %}" alt="Comentarios" width="24" height="20">
-            <span class="comments-count">0</span>
+            <span class="comments-count">{{ post.comments.count }}</span>
         </button>
 
         <!-- Compartir (placeholder - sin funcionalidad aún) -->
