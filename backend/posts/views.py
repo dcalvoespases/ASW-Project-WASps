@@ -3,7 +3,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_http_methods, require_POST
 from django.contrib import messages
-from .models import Post, Community
+from .models import Post, Community, Comment
 #from django.contrib.auth.models import User
 import json
 from django.views.decorators.csrf import csrf_exempt
@@ -11,7 +11,7 @@ from django.views.decorators.http import require_http_methods
 from django.db.models import Count, F
 from django.db.models.functions import Coalesce
 from django.contrib import messages
-from .forms import PostForm, CommunityForm
+from .forms import PostForm, CommunityForm, CommentForm
 from django.contrib.auth import get_user_model
 
 CustomUser = get_user_model()
@@ -31,6 +31,7 @@ def index(request):
     sort = request.GET.get('sort', 'nuevo')
 
     qs = Post.objects.select_related('user').all()
+    qs = qs.prefetch_related('comments')
 
     if scope == 'local' and request.user.is_authenticated:
         qs = qs
@@ -68,9 +69,14 @@ def show(request, post_id):
     Muestra un post específico
     """
     post = get_object_or_404(Post, id=post_id)
+    comments = post.comments.filter(parent__isnull=True).select_related('user').prefetch_related('replies').order_by('-created_at')
+
+    comment_form = CommentForm()
 
     context = {
-        'post': post
+        'post': post,
+        'comments': comments,
+        'comment_form': comment_form,
     }
     return render(request, 'posts/show.html', context)
 
@@ -487,3 +493,78 @@ def author_profile(request, username):
 
     #ahora renderizamos a la plantilla hmtl que visualiza el contenido que precisamos
     return render(request, 'posts/author_profile.html', context)
+
+# Comments
+@login_required
+@require_POST
+def add_comment(request, post_id):
+    post = get_object_or_404(Post, id=post_id)
+    parent_id = request.POST.get('parent_id')
+    
+    form = CommentForm(request.POST)
+    if form.is_valid():
+        comment = form.save(commit=False)
+        comment.post = post
+        comment.user = request.user
+        if parent_id:
+            comment.parent = get_object_or_404(Comment, id=parent_id)
+        comment.save()
+        messages.success(request, 'Comentario añadido correctamente')
+    else:
+        messages.error(request, 'Error al añadir comentario')
+
+    return redirect('posts_show', post_id=post.id)
+
+
+@login_required
+@require_POST
+def vote_comment(request, comment_id):
+    comment = get_object_or_404(Comment, id=comment_id)
+    post = comment.post
+    vote_type = request.POST.get('vote_type')
+    
+    if vote_type == 'up':
+        if request.user in comment.upvotes.all():
+            comment.upvotes.remove(request.user)
+        else:
+            comment.upvotes.add(request.user)
+            comment.downvotes.remove(request.user)
+    elif vote_type == 'down':
+        if request.user in comment.downvotes.all():
+            comment.downvotes.remove(request.user)
+        else:
+            comment.downvotes.add(request.user)
+            comment.upvotes.remove(request.user)
+    
+    return redirect('posts_show', post_id=post.id)
+
+
+@login_required
+@require_POST
+def toggle_save_comment(request, comment_id):
+    comment = get_object_or_404(Comment, id=comment_id)
+    post = comment.post
+    
+    if request.user in comment.saved_by.all():
+        comment.saved_by.remove(request.user)
+        messages.success(request, 'Comentario eliminado de guardados')
+    else:
+        comment.saved_by.add(request.user)
+        messages.success(request, 'Comentario guardado')
+    
+    return redirect('posts_show', post_id=post.id)
+
+
+@login_required
+@require_POST
+def delete_comment(request, comment_id):
+    comment = get_object_or_404(Comment, id=comment_id)
+    post = comment.post
+    
+    if comment.user != request.user:
+        messages.error(request, 'No tienes permiso para eliminar este comentario')
+    else:
+        comment.delete()
+        messages.success(request, 'Comentario eliminado correctamente')
+    
+    return redirect('posts_show', post_id=post.id)

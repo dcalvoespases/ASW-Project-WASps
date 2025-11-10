@@ -18,8 +18,8 @@
     {% if community and community.banner_url %}
     <div class="community-banner-container">
         <img src="{{ community.banner_url.url }}"
-             alt="{{ community.name }} Banner"
-             class="community-banner-image">
+            alt="{{ community.name }} Banner"
+            class="community-banner-image">
     </div>
     {% endif %}
 
@@ -160,7 +160,7 @@
                     <!-- Comentarios (placeholder - sin funcionalidad aún) -->
                     <button class="comments-button" title="Comentarios">
                         <img src="{% static 'posts/images/comment_icon.png' %}" alt="Comentarios" width="24" height="20">
-                        <span class="comments-count">0</span>
+                        <span class="comments-count">{{ post.comments.count }}</span>
                     </button>
 
                     <!-- Compartir (placeholder - sin funcionalidad aún) -->
