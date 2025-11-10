@@ -1,0 +1,542 @@
+/* ==================================
+=== WASP THEME COMMENTS STYLES ===
+==================================
+Este archivo CONTIENE los estilos para la sección de comentarios,
+pero UTILIZA las variables de tu archivo 'base.css' (el tema Wasp).
+
+Añade las variables que faltaban en 'base.css' (de espaciado, 
+tipografía, etc.) que estos estilos de comentarios necesitan.
+*/
+
+:root {
+  /* --- Variables de Diseño Faltantes --- */
+  /* Estas son necesarias para el layout de los comentarios */
+  /* y no estaban en tu 'base.css' original. */
+
+  /* Espaciado */
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+
+  /* Tipografía */
+  --font-size-xs: 11px;
+  --font-size-sm: 12px;
+  --font-size-base: 14px;
+  --font-size-lg: 16px;
+  --font-size-xl: 18px;
+  --font-size-2xl: 20px;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 550;
+  --font-weight-bold: 600;
+  --line-height-normal: 1.5;
+
+  /* Bordes y Sombras */
+  --radius-sm: 6px;
+  --radius-base: 8px;
+  --radius-lg: 12px;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.04),
+    0 2px 4px -1px rgba(0, 0, 0, 0.02);
+
+  /* Animación */
+  --duration-fast: 150ms;
+  --duration-normal: 250ms;
+  --ease-standard: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* --- RE-MAPEO DE VARIABLES AL TEMA WASP --- */
+  /* Estas variables son usadas por los estilos de abajo, */
+  /* pero las apuntamos a tus variables de 'base.css'. */
+
+  /* Colores Primarios (Wasp Yellow) */
+  --color-primary: var(--color-wasp-yellow);
+  --color-primary-hover: var(--color-wasp-yellow-dark);
+  --color-primary-rgb: 245, 184, 0; /* RGB de F5B800 */
+
+  /* Colores Secundarios (Fondos Hover) */
+  /* Usamos el hover de superficie de 'base.css' como fondo secundario */
+  --color-secondary: var(--color-surface-hover);
+  /* Y un amarillo transparente para hovers más fuertes */
+  --color-secondary-hover: rgba(var(--color-primary-rgb), 0.2);
+
+  /* Texto */
+  --color-text: var(--color-text-primary);
+  /* El texto sobre botones amarillos debe ser oscuro */
+  --color-btn-primary-text: var(--color-bg-black);
+
+  /* Colores de Estado (Nuevos) */
+  --color-error: rgba(255, 84, 89, 1); /* Rojo para 'Eliminar' */
+  --color-error-rgb: 255, 84, 89;
+
+  /* Foco (usando Wasp Yellow) */
+  --focus-ring: 0 0 0 3px rgba(var(--color-primary-rgb), 0.4);
+  --focus-outline: 2px solid var(--color-primary);
+}
+
+/* =================================== */
+/* === INICIO ESTILOS COMENTARIOS === */
+/* =================================== */
+
+/* Contenedor principal de comentarios */
+.comments-section {
+  margin-top: var(--space-32);
+  padding: var(--space-24);
+  /* Usa 'surface' y 'border' de base.css */
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.comments-section h3 {
+  /* Apunta a 'primary' (que re-mapeamos a yellow) */
+  color: var(--color-primary);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  margin-bottom: var(--space-20);
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: var(--space-12);
+}
+
+/* Formulario de nuevo comentario */
+.new-comment-form {
+  margin-bottom: var(--space-24);
+  padding: var(--space-20);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-base);
+}
+
+.new-comment-form h3 {
+  color: var(--color-primary);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  margin-bottom: var(--space-16);
+  border: none;
+  padding: 0;
+}
+
+.new-comment-form form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.new-comment-form p {
+  margin: 0;
+  padding: var(--space-12);
+  /* Usa 'secondary' (que re-mapeamos a surface-hover) */
+  background-color: var(--color-secondary);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.new-comment-form p a {
+  color: var(--color-primary);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.new-comment-form p a:hover {
+  color: var(--color-primary-hover);
+  text-decoration: underline;
+}
+
+.new-comment-form textarea {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-text); /* Re-mapeado a text-primary */
+  padding: var(--space-12);
+  border-radius: var(--radius-base);
+  font-family: var(--font-base); /* De base.css */
+  font-size: var(--font-size-base);
+  resize: vertical;
+  min-height: 100px;
+  transition: border-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+.new-comment-form textarea:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: var(--focus-ring); /* Re-mapeado a yellow */
+}
+
+.new-comment-form button[type="submit"] {
+  align-self: flex-start;
+  padding: var(--space-10) var(--space-20);
+  background-color: var(--color-primary);
+  color: var(--color-btn-primary-text); /* Re-mapeado a black */
+  font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-base);
+  border: none;
+  border-radius: var(--radius-base);
+  cursor: pointer;
+  transition: all var(--duration-normal) var(--ease-standard);
+}
+
+.new-comment-form button[type="submit"]:hover {
+  background-color: var(--color-primary-hover);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.new-comment-form button[type="submit"]:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* Comentario individual */
+.comment {
+  margin-bottom: var(--space-16);
+  padding: var(--space-16);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  /* Borde izquierdo amarillo, como en posts.css */
+  border-left: 3px solid var(--color-primary);
+  border-radius: var(--radius-base);
+  transition: all var(--duration-fast) var(--ease-standard);
+}
+
+.comment:hover {
+  border-left-color: var(--color-primary-hover);
+  border-color: var(--color-primary);
+  background-color: var(--color-secondary); /* Re-mapeado a surface-hover */
+}
+
+/* Profundidad visual para comentarios anidados */
+.comment-depth-0 {
+  margin-left: 0;
+}
+
+.comment-depth-2 {
+  margin-left: var(--space-12);
+  background-color: var(--color-secondary);
+}
+
+.comment-depth-4 {
+  margin-left: var(--space-24);
+  /* CAMBIADO: usa un tinte amarillo en lugar de gris */
+  background-color: rgba(var(--color-primary-rgb), 0.05);
+}
+
+.comment-depth-6 {
+  margin-left: calc(var(--space-24) + var(--space-12));
+  /* CAMBIADO: usa un tinte amarillo más oscuro */
+  background-color: rgba(var(--color-primary-rgb), 0.08);
+}
+
+/* Encabezado del comentario */
+.comment-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  margin-bottom: var(--space-12);
+  font-size: var(--font-size-sm);
+}
+
+.comment-header strong {
+  color: var(--color-primary);
+  font-weight: var(--font-weight-bold);
+}
+
+.comment-header strong a {
+  color: var(--color-primary);
+  text-decoration: none;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.comment-header strong a:hover {
+  color: var(--color-primary-hover);
+  text-decoration: underline;
+}
+
+.comment-time {
+  color: var(--color-text-secondary); /* De base.css */
+  font-size: var(--font-size-xs);
+}
+
+/* Cuerpo del comentario */
+.comment-body {
+  margin-bottom: var(--space-12);
+  color: var(--color-text); /* Re-mapeado a text-primary */
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-normal);
+}
+
+.comment-body p {
+  margin: 0;
+}
+
+/* Acciones del comentario */
+.comment-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  padding-top: var(--space-12);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--font-size-sm);
+}
+
+/* Botones de votos */
+.vote-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-8);
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--color-text-secondary);
+  transition: all var(--duration-fast) var(--ease-standard);
+  border-radius: var(--radius-sm);
+}
+
+.vote-btn:hover {
+  background-color: var(--color-secondary);
+  color: var(--color-primary);
+}
+
+.vote-btn:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: 2px;
+}
+
+.vote-btn.voted {
+  /* Re-mapeado a amarillo transparente */
+  background-color: var(--color-secondary-hover);
+  border: 1px solid var(--color-primary);
+  color: var(--color-primary);
+}
+
+.vote-icon-small {
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+}
+
+.vote-count {
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-xs);
+}
+
+/* Formulario de respuesta */
+.reply-form-toggle {
+  display: flex;
+  gap: var(--space-8);
+  align-items: center;
+  flex: 1;
+  min-width: 200px;
+}
+
+.reply-textarea {
+  flex: 1;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  padding: var(--space-6) var(--space-10);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-base);
+  font-size: var(--font-size-sm);
+  resize: none;
+  min-height: 32px;
+  transition: border-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+.reply-textarea:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: var(--focus-ring);
+}
+
+.btn-reply {
+  padding: var(--space-6) var(--space-12);
+  background-color: var(--color-primary);
+  color: var(--color-btn-primary-text);
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-xs);
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all var(--duration-normal) var(--ease-standard);
+  white-space: nowrap;
+}
+
+.btn-reply:hover {
+  background-color: var(--color-primary-hover);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-reply:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* Botones de acción */
+.btn-action {
+  padding: var(--space-4) var(--space-12);
+  background: none;
+  border: none;
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-xs);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition: all var(--duration-fast) var(--ease-standard);
+}
+
+.btn-action:hover {
+  background-color: var(--color-secondary);
+  color: var(--color-primary);
+}
+
+.btn-action:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: 2px;
+}
+
+.btn-save:hover {
+  background-color: var(--color-secondary);
+}
+
+.btn-delete {
+  color: var(--color-error); /* Usa la variable de error */
+}
+
+.btn-delete:hover {
+  background-color: rgba(var(--color-error-rgb), 0.1);
+  color: var(--color-error);
+}
+
+/* Sección de respuestas */
+.replies-section {
+  margin-top: var(--space-12);
+  padding-top: var(--space-12);
+  border-top: 1px dashed var(--color-border);
+}
+
+/* Sin comentarios */
+.no-comments {
+  text-align: center;
+  padding: var(--space-32) var(--space-20);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-base);
+}
+
+.no-comments p {
+  margin: 0;
+}
+
+/* Responsivo - Mobile portrait */
+@media (max-width: 480px) {
+  .comments-section {
+    margin-top: var(--space-24);
+    padding: var(--space-16);
+  }
+
+  .comments-section h3 {
+    font-size: var(--font-size-xl);
+    margin-bottom: var(--space-16);
+  }
+
+  .new-comment-form {
+    padding: var(--space-16);
+    margin-bottom: var(--space-20);
+  }
+
+  .new-comment-form h3 {
+    font-size: var(--font-size-lg); /* Ajustado, era md */
+  }
+
+  .comment {
+    padding: var(--space-12);
+    margin-bottom: var(--space-12);
+  }
+
+  .comment-actions {
+    gap: var(--space-6);
+    font-size: var(--font-size-xs);
+  }
+
+  .reply-form-toggle {
+    flex-direction: column;
+    min-width: auto;
+    align-items: stretch; /* Estira los hijos */
+  }
+
+  .reply-textarea {
+    width: 100%;
+  }
+
+  .btn-reply {
+    width: 100%;
+  }
+
+  .comment-depth-2 {
+    margin-left: var(--space-8);
+  }
+
+  .comment-depth-4 {
+    margin-left: var(--space-16);
+  }
+
+  .comment-depth-6 {
+    margin-left: var(--space-24);
+  }
+
+  .vote-btn {
+    padding: var(--space-2) var(--space-6);
+  }
+
+  .btn-action {
+    padding: var(--space-2) var(--space-8);
+    font-size: 11px;
+  }
+}
+
+/* Responsivo - Tablet */
+@media (max-width: 768px) {
+  .comments-section {
+    padding: var(--space-20);
+  }
+
+  .comment-actions {
+    gap: var(--space-6);
+    font-size: var(--font-size-xs);
+  }
+
+  .reply-form-toggle {
+    flex-direction: column;
+    align-items: stretch; /* Estira los hijos */
+  }
+
+  .reply-textarea {
+    width: 100%;
+  }
+
+  .btn-reply {
+    width: 100%;
+  }
+
+  .comment-depth-2 {
+    margin-left: var(--space-8);
+  }
+
+  .comment-depth-4 {
+    margin-left: var(--space-16);
+  }
+
+  .comment-depth-6 {
+    margin-left: var(--space-24);
+  }
+}

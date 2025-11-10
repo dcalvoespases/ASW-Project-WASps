@@ -111,4 +111,32 @@
             </div>
         </div>
     </div>
+
+    <!-- Sección de comentarios -->
+    <div class="comments-section">
+        <!-- 1. FORMULARIO DE NUEVO COMENTARIO -->
+        <div class="new-comment-form">
+            {% if user.is_authenticated %}
+                <form action="{% url 'add_comment' post.id %}" method="post">
+                    {% csrf_token %}
+                    <h3>Escribe un comentario</h3>
+                    {{ comment_form.as_p }}
+                    <button type="submit">Comentar</button>
+                </form>
+            {% else %}
+                <p><a href="{% url 'account_login' %}">Inicia sesión</a> para comentar</p>
+            {% endif %}
+        </div>
+
+        <!-- 2. LISTA DE COMENTARIOS (solo raíz) -->
+        <h3>Comentarios ({{ post.comments.count }})</h3>
+        {% for comment in comments %}
+            {% include 'posts/components/comment.html' with comment=comment depth=0 post=post %}
+        {% endfor %}
+        
+    </div>
+
+
+
+
 {% endblock %}

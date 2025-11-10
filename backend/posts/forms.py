@@ -1,7 +1,6 @@
 # posts/forms.py
 from django import forms
-from .models import Post
-from .models import Community
+from .models import Post, Community, Comment
 
 
 class CommunityForm(forms.ModelForm):
@@ -101,3 +100,21 @@ class PostForm(forms.ModelForm):
         if len(body) > 50000:
             raise forms.ValidationError("El contenido no puede exceder 10,000 caracteres")
         return body
+
+class CommentForm(forms.ModelForm):
+    """
+    FORM: Formulario para crear/editar comentarios
+    """
+    content = forms.CharField(
+        widget=forms.Textarea(attrs={
+            'class': 'form-control',
+            'rows': 3,
+            'placeholder': 'Escribe tu comentario...',
+        }),
+        max_length=10000,
+        label='Comentario'
+    )
+    
+    class Meta:
+        model = Comment
+        fields = ['content']

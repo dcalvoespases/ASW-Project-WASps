@@ -22,3 +22,4 @@ rsa==4.9.1
 sqlparse==0.5.3
 urllib3==2.5.0
 whitenoise==6.11.0
+django-storages==1.14.6
