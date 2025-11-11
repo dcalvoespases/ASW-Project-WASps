@@ -13,6 +13,9 @@ urlpatterns = [
     # ===== RUTAS DE TU APP PRINCIPAL =====
     path('', include('posts.urls')),
 
+    # ===== RUTAS DE COMENTARIOS =====
+    path('comments/', include('comments.urls')),
+
 ]
 
 if settings.DEBUG:
