@@ -5,14 +5,15 @@
 <div class="comment comment-depth-{{ depth }}">
     <div class="comment-meta">
         <div class="comment-author-section">
-            <a href="{% url 'author_profile' username=comment.user.username %}" style="text-decoration: none; color: inherit;">
+            <a href="{% url 'accounts:author_profile' username=comment.user.username %}" style="text-decoration: none; color: inherit;">
                 <span class="comment-author"><strong>{{ comment.user.username }}</strong></span><span class="server">@wasps</span>
             </a>
         </div>
 
-        a
+        
         <span class = "comment-community">
             {% if comment.post.community %}
+            a
                 <img src="{{ comment.post.community.avatar_url_or_default }}" alt="Avatar" class="community-avatar">
                 <a href="{% url 'community_show' comment.post.community.slug %}" class="post-community-link">
                     {{ comment.post.community.name }}

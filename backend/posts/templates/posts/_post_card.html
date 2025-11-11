@@ -6,23 +6,16 @@
             <!-- Metadatos del post (usuario y fecha) -->
             <div class="post-meta">
                 <span class="post-author">
-                    <a href="{% url 'author_profile' username=post.user.username %}" style="text-decoration: none; color: inherit;">
-                        <strong>{{ post.user.username }}</strong>
-                        </a>
-                </span>
-                a
-                {% if post.community %}
-                <a href="{% url 'community_show' post.community.slug %}" class="post-community-link">
-                    <strong>c/{{ post.community.name }}</strong>
-                </a>
-                ·
-                {% endif %}
-
-                <span class="post-author">
                     <a href="{% url 'accounts:author_profile' username=post.user.username %}" style="text-decoration: none; color: inherit;">
                         <strong>{{ post.user.username }}</strong>
                         </a>
                 </span>
+                {% if post.community %}
+                a
+                <a href="{% url 'community_show' post.community.slug %}" class="post-community-link">
+                    <strong>c/{{ post.community.name }}</strong>
+                </a>
+                {% endif %}
                 ·
                 <span class="post-timestamp" data-tooltip="Creado: {{ post.created_at|date:'l, d \d\e F \d\e Y \a \l\a\s H:i:s' }} GMT+02:00">
                     hace {{ post.created_at|timesince }}
