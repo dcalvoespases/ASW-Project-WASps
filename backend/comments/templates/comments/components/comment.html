@@ -58,7 +58,7 @@
     {% if comment.get_replies %}
     <div class="replies-section">
         {% for reply in comment.get_replies %}
-            {% include 'posts/components/comment.html' with comment=reply depth=depth|add:2 post=post %}
+            {% include 'comments/components/comment.html' with comment=reply depth=depth|add:2 post=post %}
         {% endfor %}
     </div>
     {% endif %}

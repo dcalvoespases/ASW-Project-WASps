@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     'django.contrib.sites',
     'posts',
     'accounts',
+    'comments',
     
     'allauth',
     'allauth.account',
