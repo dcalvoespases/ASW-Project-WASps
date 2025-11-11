@@ -69,7 +69,11 @@ def toggle_save_comment(request, comment_id):
         comment.saved_by.add(request.user)
         messages.success(request, 'Comentario guardado')
     
-    return redirect('posts_show', post_id=post.id)
+    # Mantener comportamiento consistente con otras acciones (vote/delete):
+    # intentar redirigir a `next` (campo oculto), luego al HTTP_REFERER, y
+    # como fallback al detalle del post.
+    next_url = request.POST.get('next') or request.META.get('HTTP_REFERER') or reverse('posts_show', kwargs={'post_id': post.id})
+    return redirect(next_url)   
 
 
 @login_required
