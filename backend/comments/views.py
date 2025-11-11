@@ -7,7 +7,7 @@ from django.urls import reverse
 from .models import Comment
 from .forms import CommentForm
 from posts.models import Post
-
+from django.http import JsonResponse
 
 # Create your views here.
 # Comments
@@ -69,7 +69,11 @@ def toggle_save_comment(request, comment_id):
         comment.saved_by.add(request.user)
         messages.success(request, 'Comentario guardado')
     
-    return redirect('posts_show', post_id=post.id)
+    # Mantener comportamiento consistente con otras acciones (vote/delete):
+    # intentar redirigir a `next` (campo oculto), luego al HTTP_REFERER, y
+    # como fallback al detalle del post.
+    next_url = request.POST.get('next') or request.META.get('HTTP_REFERER') or reverse('posts_show', kwargs={'post_id': post.id})
+    return redirect(next_url)   
 
 
 @login_required
@@ -86,3 +90,52 @@ def delete_comment(request, comment_id):
     
     next_url = request.POST.get('next') or request.META.get('HTTP_REFERER') or reverse('posts_index')
     return redirect(next_url)
+
+@login_required
+def comment_goto_post(request, comment_id):
+    """
+    Redirige al post raíz del comentario.
+    GET /comments/<id>/post/
+    """
+    comment = get_object_or_404(Comment, id=comment_id)
+    return redirect('posts_show', post_id=comment.post_id)
+
+
+def comment_detail_api(request, comment_id):
+    """
+    Devuelve JSON con:
+    - #130: parent post ID
+    - #135: detalles del autor
+    - #151: detalles de la comunidad
+    GET /comments/<id>/json
+    """
+    comment = get_object_or_404(Comment, id=comment_id)
+    
+    # #135: Autor
+    author_data = {
+        "id": comment.user.id,
+        "username": comment.user.username,
+        "profile_url": reverse('author_profile', kwargs={'username': comment.user.username})
+    }
+    
+    # #151: Comunidad (puede ser None si el post no tiene comunidad)
+    community_data = None
+    if comment.post.community:
+        community_data = {
+            "id": comment.post.community.id,
+            "name": comment.post.community.name,
+            "slug": comment.post.community.slug,
+            "url": reverse('community_show', kwargs={'slug': comment.post.community.slug})
+        }
+    
+    # #130: Ensambla todo el payload
+    payload = {
+        "id": comment.id,
+        "post_id": comment.post_id,  # Tasca #130
+        "author": author_data,        # Tasca #135
+        "community": community_data,  # Tasca #151
+        "content": comment.content,
+        "created_at": comment.created_at.isoformat(),
+    }
+    
+    return JsonResponse(payload)

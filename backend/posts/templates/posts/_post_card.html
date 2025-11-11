@@ -5,19 +5,17 @@
         <div class="post-main">
             <!-- Metadatos del post (usuario y fecha) -->
             <div class="post-meta">
-
-                {% if post.community %}
-                <a href="{% url 'community_show' post.community.slug %}" class="post-community-link">
-                    <strong>c/{{ post.community.name }}</strong>
-                </a>
-                ·
-                {% endif %}
-
                 <span class="post-author">
                     <a href="{% url 'accounts:author_profile' username=post.user.username %}" style="text-decoration: none; color: inherit;">
                         <strong>{{ post.user.username }}</strong>
                         </a>
                 </span>
+                {% if post.community %}
+                a
+                <a href="{% url 'community_show' post.community.slug %}" class="post-community-link">
+                    <strong>c/{{ post.community.name }}</strong>
+                </a>
+                {% endif %}
                 ·
                 <span class="post-timestamp" data-tooltip="Creado: {{ post.created_at|date:'l, d \d\e F \d\e Y \a \l\a\s H:i:s' }} GMT+02:00">
                     hace {{ post.created_at|timesince }}
@@ -85,8 +83,8 @@
         <!-- Comentarios (placeholder - sin funcionalidad aún) -->
         <button class="comments-button" title="Comentarios">
             <img src="{% static 'posts/images/comment_icon.png' %}" alt="Comentarios" width="24" height="20">
-            <span class="comments-count">{{ post.comments.count }}</span>
         </button>
+        <span class="comments-count">{{ post.comments.count }}</span>
 
         <!-- Compartir (placeholder - sin funcionalidad aún) -->
         <button class="share-button" title="Compartir">

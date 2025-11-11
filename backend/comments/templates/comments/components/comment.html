@@ -1,10 +1,28 @@
 {% load static %}
+<link rel="stylesheet" href="{% static 'comments/comments.css' %}">
 
 <!-- Componente recursivo para mostrar comentarios jerárquicamente -->
 <div class="comment comment-depth-{{ depth }}">
-    <div class="comment-header">
-        <strong><a href="{% url 'accounts:author_profile' username=comment.user.username %}">{{ comment.user.username }}</a></strong>
-        <small class="comment-time">{{ comment.created_at|timesince }} atrás</small>
+    <div class="comment-meta">
+        <div class="comment-author-section">
+            <a href="{% url 'accounts:author_profile' username=comment.user.username %}" style="text-decoration: none; color: inherit;">
+                <span class="comment-author"><strong>{{ comment.user.username }}</strong></span><span class="server">@wasps</span>
+            </a>
+        </div>
+
+        
+        <span class = "comment-community">
+            {% if comment.post.community %}
+            a
+                <img src="{{ comment.post.community.avatar_url_or_default }}" alt="Avatar" class="community-avatar">
+                <a href="{% url 'community_show' comment.post.community.slug %}" class="post-community-link">
+                    {{ comment.post.community.name }}
+                </a>
+            {% endif %}
+        </span>
+        <span class="comment-timestamp" data-tooltip="Creado: {{ comment.created_at|date:'l, d \d\e F \d\e Y \a \l\a\s H:i:s' }} GMT+02:00">
+            hace {{ comment.created_at|timesince }}
+        </span>
     </div>
     
     <div class="comment-body">
