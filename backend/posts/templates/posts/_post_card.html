@@ -5,7 +5,12 @@
         <div class="post-main">
             <!-- Metadatos del post (usuario y fecha) -->
             <div class="post-meta">
-
+                <span class="post-author">
+                    <a href="{% url 'author_profile' username=post.user.username %}" style="text-decoration: none; color: inherit;">
+                        <strong>{{ post.user.username }}</strong>
+                        </a>
+                </span>
+                a
                 {% if post.community %}
                 <a href="{% url 'community_show' post.community.slug %}" class="post-community-link">
                     <strong>c/{{ post.community.name }}</strong>
@@ -85,8 +90,8 @@
         <!-- Comentarios (placeholder - sin funcionalidad aún) -->
         <button class="comments-button" title="Comentarios">
             <img src="{% static 'posts/images/comment_icon.png' %}" alt="Comentarios" width="24" height="20">
-            <span class="comments-count">{{ post.comments.count }}</span>
         </button>
+        <span class="comments-count">{{ post.comments.count }}</span>
 
         <!-- Compartir (placeholder - sin funcionalidad aún) -->
         <button class="share-button" title="Compartir">

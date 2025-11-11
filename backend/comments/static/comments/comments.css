@@ -63,6 +63,7 @@ tipografía, etc.) que estos estilos de comentarios necesitan.
   --color-secondary: var(--color-surface-hover);
   /* Y un amarillo transparente para hovers más fuertes */
   --color-secondary-hover: rgba(var(--color-primary-rgb), 0.2);
+  --color-complementary: #aca3f1;
 
   /* Texto */
   --color-text: var(--color-text-primary);
@@ -437,6 +438,29 @@ tipografía, etc.) que estos estilos de comentarios necesitan.
   margin: 0;
 }
 
+.comment-meta { font-size:12px; color: var(--color-text-secondary); display:flex; gap:6px; }
+.comment-author-section { white-space: nowrap; text-decoration: none; color: inherit;}
+.comment-author { color: var(--color-wasp-yellow); }
+.server { color: var(--color-text-secondary); }
+.comment-community { color: var(--color-complementary); }
+.comment-post_title { color: var(--color-complementary); }
+.community-avatar {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-right: 2px;
+  display: inline-block;
+  vertical-align: middle;
+  margin-bottom: 4px;
+}
+.comment-timestamp { margin-left: auto; position: relative; cursor: help; color: var(--color-text-secondary); border-bottom: 1px dotted var(--color-text-secondary); transition: all 0.2s; }
+.comment-timestamp:hover { color: var(--color-wasp-yellow); border-bottom-color: var(--color-wasp-yellow); }
+.comment-timestamp::before { content: attr(data-tooltip); position:absolute; bottom:120%; left:50%; transform: translateX(-50%); background: linear-gradient(135deg,#1A1A1B 0%, #0D0D0D 100%); color:#E0E0E0; padding:8px 12px; border-radius:6px; border:1px solid var(--color-wasp-yellow); box-shadow: 0 4px 12px rgba(245,184,0,0.3); font-size:11px; font-weight:500; white-space: nowrap; line-height:1.4; opacity:0; visibility:hidden; transition: all 0.3s ease; z-index:1000; }
+.comment-timestamp::after { content:''; position:absolute; bottom:110%; left:50%; transform: translateX(-50%); border:6px solid transparent; border-top-color: var(--color-wasp-yellow); opacity:0; visibility:hidden; transition: all 0.3s ease; z-index:1000; }
+.comment-timestamp:hover::before, .comment-timestamp:hover::after { opacity:1; visibility:visible; }
+
+
 /* Responsivo - Mobile portrait */
 @media (max-width: 480px) {
   .comments-section {
@@ -540,3 +564,4 @@ tipografía, etc.) que estos estilos de comentarios necesitan.
     margin-left: var(--space-24);
   }
 }
+
