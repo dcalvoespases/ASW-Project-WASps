@@ -23,7 +23,7 @@
             {% csrf_token %}
             <input type="hidden" name="vote_type" value="up">
             <button type="submit" class="vote-btn vote-up" title="Upvote">
-                <img src="{% static 'posts/images/wasp_up.png' %}" alt="▲" class="vote-icon-small">
+                <img src="{% static 'posts/images/wasp_up.png' %}" alt="▲" width="24" height="24">
                 <span class="vote-count">{{ comment.upvotes.count }}</span>
             </button>
         </form>
@@ -31,7 +31,7 @@
             {% csrf_token %}
             <input type="hidden" name="vote_type" value="down">
             <button type="submit" class="vote-btn vote-down" title="Downvote">
-                <img src="{% static 'posts/images/wasp_down.png' %}" alt="▼" class="vote-icon-small">
+                <img src="{% static 'posts/images/wasp_down.png' %}" alt="▼" width="24" height="24">
                 <span class="vote-count">{{ comment.downvotes.count }}</span>
             </button>
         </form>
