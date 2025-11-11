@@ -35,4 +35,7 @@ urlpatterns = [
     # /accounts/google/login/ - Iniciar login con Google
     # /accounts/google/login/callback/ - Callback después de autenticación
     # Estas son manejadas automáticamente por allauth (ver urls.py principal)
+    
+    # ==== RUTA PARA VIASUALIZAR LA INFO DE UN PERFIL (AUTHOR O PROPIO)
+    path('users/<str:username>/', views.author_profile, name='author_profile'),
 ]
