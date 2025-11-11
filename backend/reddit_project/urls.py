@@ -7,7 +7,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
 
     # ===== RUTAS DE AUTENTICACIÓN =====
-    path('accounts/', include('accounts.urls')),
+    path('accounts/', include(('accounts.urls', 'accounts'))),
     path('accounts/', include('allauth.urls')),
 
     # ===== RUTAS DE TU APP PRINCIPAL =====

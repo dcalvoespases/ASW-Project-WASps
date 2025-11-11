@@ -4,7 +4,7 @@
 <!-- Componente recursivo para mostrar comentarios jerárquicamente -->
 <div class="comment comment-depth-{{ depth }}">
     <span class="post-author">
-        <a href="{% url 'author_profile' username=comment.user.username %}" style="text-decoration: none; color: inherit;">
+        <a href="{% url 'accounts:author_profile' username=comment.user.username %}" style="text-decoration: none; color: inherit;">
             <strong>{{ comment.user.username }}</strong>
         </a>
     </span>

@@ -14,7 +14,7 @@
                 {% endif %}
 
                 <span class="post-author">
-                    <a href="{% url 'author_profile' username=post.user.username %}" style="text-decoration: none; color: inherit;">
+                    <a href="{% url 'accounts:author_profile' username=post.user.username %}" style="text-decoration: none; color: inherit;">
                         <strong>{{ post.user.username }}</strong>
                         </a>
                 </span>
