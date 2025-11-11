@@ -35,7 +35,7 @@
     </div>
 
     <!-- Pestañas de contenido del perfil -->
-    <form method="get" action="{% url 'author_profile' username=author.username %}" class="profile-tabs">
+    <form method="get" action="{% url 'accounts:author_profile' username=author.username %}" class="profile-tabs">
         <button type="button" disabled class="btn" title="Funcionalidad en desarrollo">
             Comentarios
         <button
