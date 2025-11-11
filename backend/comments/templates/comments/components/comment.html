@@ -3,7 +3,7 @@
 <!-- Componente recursivo para mostrar comentarios jerárquicamente -->
 <div class="comment comment-depth-{{ depth }}">
     <div class="comment-header">
-        <strong><a href="{% url 'author_profile' username=comment.user.username %}">{{ comment.user.username }}</a></strong>
+        <strong><a href="{% url 'accounts:author_profile' username=comment.user.username %}">{{ comment.user.username }}</a></strong>
         <small class="comment-time">{{ comment.created_at|timesince }} atrás</small>
     </div>
     
