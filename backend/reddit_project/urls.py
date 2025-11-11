@@ -14,7 +14,7 @@ urlpatterns = [
     path('', include('posts.urls')),
 
     # ===== RUTAS DE COMENTARIOS =====
-    path('comments/', include('comments.urls')),
+    path('', include('comments.urls')),
 
 ]
 
