@@ -1,11 +1,17 @@
+
 {% load static %}
 
 <!-- Componente recursivo para mostrar comentarios jerárquicamente -->
 <div class="comment comment-depth-{{ depth }}">
-    <div class="comment-header">
-        <strong><a href="{% url 'author_profile' username=comment.user.username %}">{{ comment.user.username }}</a></strong>
-        <small class="comment-time">{{ comment.created_at|timesince }} atrás</small>
-    </div>
+    <span class="post-author">
+        <a href="{% url 'author_profile' username=comment.user.username %}" style="text-decoration: none; color: inherit;">
+            <strong>{{ comment.user.username }}</strong>
+        </a>
+    </span>
+    ·
+    <span class="post-timestamp" data-tooltip="Creado: {{ comment.created_at|date:'l, d \d\e F \d\e Y \a \l\a\s H:i:s' }} GMT+02:00">
+        hace {{ comment.created_at|timesince }}
+    </span>
     
     <div class="comment-body">
         <p>{{ comment.content }}</p>
