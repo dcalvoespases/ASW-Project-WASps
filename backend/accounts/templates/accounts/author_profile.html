@@ -5,7 +5,7 @@
 
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'posts/posts.css' %}">
-<link rel="stylesheet" href="{% static 'posts/author_profile.css' %}">
+<link rel="stylesheet" href="{% static 'accounts/author_profile.css' %}">
 {% endblock %}
 
 {% block content %}
@@ -36,18 +36,18 @@
 
     <!-- Pestañas de contenido del perfil -->
     <form method="get" action="{% url 'accounts:author_profile' username=author.username %}" class="profile-tabs">
-        <button type="button" disabled class="btn" title="Funcionalidad en desarrollo">
+        <button
+            type="submit"
+            name="tab"
+            value="comentarios"
+            class="btn {% if tab == 'comentarios' %}btn-primary{% else %}btn-secondary{% endif %}">
             Comentarios
+        </button>
         <button
             type="submit"
             name="tab"
             value="publicaciones"
-            class="btn {% if tab == 'publicaciones' %}active{% endif %}"
-            {% if tab == 'publicaciones' %}
-                style="background-color: #F5B800; color: #1c1e21;"
-            {% else %}
-                style="background-color: #f5f5f5; color: #6b6b6b;"
-            {% endif %}>
+            class="btn {% if tab == 'publicaciones' %}btn-primary{% else %}btn-secondary{% endif %}">
             Publicaciones
         </button>
         {% if user.is_authenticated and user == author %}
@@ -55,22 +55,29 @@
             type="submit"
             name="tab"
             value="guardados"
-            class="btn {% if tab == 'guardados' %}active{% endif %}"
-            {% if tab == 'guardados' %}
-                style="background-color: #F5B800; color: #1c1e21;"
-            {% else %}
-                style="background-color: #f5f5f5; color: #6b6b6b;"
-            {% endif %}>
+            class="btn {% if tab == 'guardados' %}btn-primary{% else %}btn-secondary{% endif %}">
             Guardados
         </button>
         {% endif %}
     </form>
 
     <!-- Contenedor para el contenido (posts, comentarios, etc.) -->
+
     <div class="posts-list-container">
+        {# Comentarios publicados por el usuario #}
+        {% if tab == 'comentarios' %}
+            {% if user_comments %}
+                <div class="user-comments-list">
+                    {% for comment in user_comments %}
+                        {% include 'comments/_comment_card.html' with comment=comment depth=0 %}
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p>{{ author.username }} todavía no ha publicado comentarios.</p>
+            {% endif %}
 
         {# Publicaciones (por defecto) #}
-        {% if tab == 'publicaciones' %}
+        {% elif tab == 'publicaciones' %}
             {% if posts %}
                 {% for post in posts %}
                     {% include 'posts/_post_card.html' with post=post %}
@@ -86,8 +93,16 @@
                     {% for post in saved_posts %}
                         {% include 'posts/_post_card.html' with post=post %}
                     {% endfor %}
-                {% else %}
-                    <p>No tienes posts guardados.</p>
+                {% endif %}
+                {% if saved_comments %}
+                    <div class="saved-comments-list">
+                        {% for comment in saved_comments %}
+                            {% include 'comments/_comment_card.html' with comment=comment depth=0 %}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                {% if not saved_posts and not saved_comments %}
+                    <p>No tienes posts ni comentarios guardados.</p>
                 {% endif %}
             {% else %}
                 {# Seguridad extra: si alguien fuerza tab=guardados pero no es el propietario #}

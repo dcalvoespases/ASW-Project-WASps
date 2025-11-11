@@ -14,6 +14,7 @@ from urllib.parse import urlencode
 from .forms import ProfileUpdateForm
 from .models import CustomUser
 from posts.models import Post 
+from comments.models import Comment
 
 
 # ===== CONTROLLER: AuthCtrl =====
@@ -265,16 +266,25 @@ def author_profile(request, username):
     tab = request.GET.get('tab', 'publicaciones')
 
     saved_posts = Post.objects.none()
-    
+    saved_comments = Comment.objects.none()
+    user_comments = Comment.objects.none()
+
     # Si el autor es el mismo que el usuario autenticado y la pestaña es 'guardados'
     if request.user.is_authenticated and request.user == author and tab == 'guardados': 
         # Obtener publicaciones guardadas por el autor
         saved_posts = Post.objects.filter(saved_by=author).select_related('user', 'community').order_by('-created_at')
+        saved_comments = Comment.objects.filter(saved_by=author).select_related('user', 'post').order_by('-created_at')
+
+    # Si la pestaña es 'comentarios', obtener todos los comentarios publicados por el usuario
+    if tab == 'comentarios':
+        user_comments = Comment.objects.filter(user=author).select_related('user', 'post').order_by('-created_at')
 
     context = {
         'author': author,  # Pasar el objeto 'author' completo
         'posts': posts,
         'saved_posts': saved_posts,
+        'saved_comments': saved_comments,
+        'user_comments': user_comments,
         'page_title': f'Perfil de {author.username}',
         'tab': tab
     }

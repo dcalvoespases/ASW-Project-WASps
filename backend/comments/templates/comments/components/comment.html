@@ -40,10 +40,14 @@
         </form>
         
         <!-- Guardar -->
+        {% if request.user.is_authenticated %}
         <form method="post" action="{% url 'save_comment' comment.id %}" style="display:inline;">
             {% csrf_token %}
-            <button type="submit" class="btn-action btn-save">Guardar</button>
+            <button type="submit" class="save-button{% if request.user in comment.saved_by.all %} saved{% endif %}" title="Guardar">
+                <img src="{% static 'posts/images/save_icon.png' %}" alt="Guardar" width="24" height="24">
+            </button>
         </form>
+        {% endif %}
         
         <!-- Eliminar (solo autor) -->
         {% if comment.user == request.user %}

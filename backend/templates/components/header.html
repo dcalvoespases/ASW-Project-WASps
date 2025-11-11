@@ -19,7 +19,7 @@
         <a href="{% url 'community_new' %}" class="btn btn-primary">Crear Comunidad</a>
 
         {% else %}
-        <a href="{% url 'accounts_login' %}" class="btn btn-primary">Inicia sesión</a>
+    <a href="{% url 'accounts:accounts_login' %}" class="btn btn-primary">Inicia sesión</a>
         {% endif %}
     </div>
 </header>
