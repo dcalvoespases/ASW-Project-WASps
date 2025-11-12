@@ -79,6 +79,12 @@
         {% for post in posts %}
             {% include 'posts/_post_card.html' with post=post %}
         {% endfor %}
+        {% if posts|length == 0 and scope == 'subscribed' %}
+            <div class="no-posts">
+                <p>No hay posts de comunidades a las que estés suscrito.</p>
+                <p>¡Suscríbete a alguna comunidad para ver sus publicaciones aquí!</p>
+            </div>
+        {% endif %}
     {% elif view == 'comments' %}
         {% if comments|length == 0 %}
             <div class="no-posts">
