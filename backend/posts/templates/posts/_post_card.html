@@ -7,7 +7,7 @@
             <div class="post-meta" style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
                 <div style="display: flex; align-items: center; gap: 6px;">
                     <span class="post-author-section" style="white-space:nowrap; text-decoration:none; color:inherit;">
-                        <a href="{% url 'accounts:author_profile' username=post.user.username %}" style="text-decoration: none; color: inherit;">
+                        <a href="{% url 'accounts:profile' username=post.user.username %}" style="text-decoration: none; color: inherit;">
                             <span class="post-author"><strong>{{ post.user.username }}</strong></span><span class="server">@wasps</span>
                         </a>
                     </span>

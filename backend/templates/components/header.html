@@ -27,8 +27,8 @@
             <details class="user-menu">
                 <summary class="user-menu-summary">{{ user.username }} ▾</summary>
                 <div class="user-menu-dropdown">
-                    <a href="{% url 'accounts:author_profile' username=user.username %}">👤 Perfil</a>
-                    <a href="{% url 'accounts:accounts_profile' %}">⚙️ Configuración</a>
+                    <a href="{% url 'accounts:profile' username=user.username %}">👤 Perfil</a>
+                    <a href="{% url 'accounts:accounts_profile' username=user.username %}">⚙️ Configuración</a>
                     <form method="post" action="{% url 'accounts:accounts_logout' %}">
                         {% csrf_token %}
                         <button type="submit">↪️ Cerrar sesión</button>

@@ -145,7 +145,7 @@ def comment_detail_api(request, comment_id):
     author_data = {
         "id": comment.user.id,
         "username": comment.user.username,
-        "profile_url": reverse('author_profile', kwargs={'username': comment.user.username})
+        "profile_url": reverse('profile', kwargs={'username': comment.user.username})
     }
     
     # #151: Comunidad (puede ser None si el post no tiene comunidad)
