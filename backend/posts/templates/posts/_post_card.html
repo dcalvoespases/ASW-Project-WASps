@@ -14,7 +14,7 @@
                     <span style="margin: 0 6px;">·</span>
                     {% if post.community %}
                         <img src="{{ post.community.avatar_url_or_default }}" alt="Avatar" class="community-avatar" style="width:20px; height:20px; border-radius:50%; object-fit:cover; margin-right:2px; vertical-align:middle; margin-bottom:4px;">
-                        <a href="{% url 'community_show' post.community.slug %}" class="post-community-link">
+                        <a href="{% url 'community_show' post.community.slug %}" class="post-community-link" style="color: var(--color-complementary); font-weight: bold;">
                             <strong>{{ post.community.name }}</strong>
                         </a>
                     {% endif %}
@@ -100,9 +100,9 @@
         <small style="margin-left: 10px;"><a href="{% url 'admin:login' %}">Inicia sesión</a> para votar</small>
         {% endif %}
         <!-- Comentarios (placeholder - sin funcionalidad aún) -->
-        <button class="comments-button" title="Comentarios">
+        <button class="comments-button" title="Comentarios" style="display: inline-flex; align-items: center; gap: 4px;">
             <img src="{% static 'posts/images/comment_icon.png' %}" alt="Comentarios" width="24" height="20">
-            <span class="comments-count">{{ post.comments.count }}</span>
+            <span class="comments-count" style="margin-left: 2px;">{{ post.comments.count }}</span>
         </button>
 
         <!-- Compartir (placeholder - sin funcionalidad aún) -->
