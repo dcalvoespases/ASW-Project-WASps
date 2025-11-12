@@ -36,24 +36,27 @@ def index(request):
     view = request.GET.get('view', 'posts')
     
     if view == 'comments':
-        # Comentarios raíz (evita duplicar hijos en listados globales)
-        comments = Comment.objects.select_related('user').all()
-
-        if sort == 'nuevo':
-            comments = comments.order_by('-created_at')
-        elif sort == 'antiguo':
-            comments = comments.order_by('created_at')
-        elif sort == 'popular':
-            comments = comments.annotate(
-                up_count=Coalesce(Count('upvotes', distinct=True), V(0), output_field=IntegerField()),
-                down_count=Coalesce(Count('downvotes', distinct=True), V(0), output_field=IntegerField()),
-            ).annotate(
-                score_calc=F('up_count') - F('down_count')
-            ).order_by('-score_calc', '-created_at')
-        elif sort == 'comentarios':
-            comments = comments.order_by('-created_at')  # No aplica aquí
+        # Si el scope es 'subscribed', no mostrar comentarios (no hay lógica de filtrado por comunidades suscritas)
+        if scope == 'subscribed':
+            comments = Comment.objects.none()
         else:
-            comments = comments.order_by('-created_at')
+            comments = Comment.objects.select_related('user').all()
+
+            if sort == 'nuevo':
+                comments = comments.order_by('-created_at')
+            elif sort == 'antiguo':
+                comments = comments.order_by('created_at')
+            elif sort == 'popular':
+                comments = comments.annotate(
+                    up_count=Coalesce(Count('upvotes', distinct=True), V(0), output_field=IntegerField()),
+                    down_count=Coalesce(Count('downvotes', distinct=True), V(0), output_field=IntegerField()),
+                ).annotate(
+                    score_calc=F('up_count') - F('down_count')
+                ).order_by('-score_calc', '-created_at')
+            elif sort == 'comentarios':
+                comments = comments.order_by('-created_at')  # No aplica aquí
+            else:
+                comments = comments.order_by('-created_at')
 
         return render(request, 'posts/index.html', {
             'view': 'comments',
@@ -63,11 +66,19 @@ def index(request):
             'reply_to': request.GET.get('reply_to')
         })
 
-    qs = Post.objects.select_related('user').all()
-    qs = qs.prefetch_related('comments')
 
-    if scope == 'local' and request.user.is_authenticated:
+    qs = Post.objects.select_related('user').all()
+
+    # Filtro por comunidades suscritas
+    if scope == 'subscribed' and request.user.is_authenticated:
+        user = request.user
+        community_ids = user.subscribed_communities.values_list('id', flat=True)
+        qs = qs.filter(community_id__in=community_ids)
+    elif scope == 'local' and request.user.is_authenticated:
         qs = qs
+
+    # Prefetch comments solo después del filtrado
+    qs = qs.prefetch_related('comments')
 
     if sort == 'nuevo':
         qs = qs.order_by('-created_at')

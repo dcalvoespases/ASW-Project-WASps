@@ -47,7 +47,7 @@
                 <button type="submit" name="scope" value="local" class="btn {% if scope == 'local' %}active{% endif %}">
                     Local
                 </button>
-                <button type="button" disabled class="btn" title="Funcionalidad en desarrollo">
+                <button type="submit" name="scope" value="subscribed" class="btn {% if scope == 'subscribed' %}active{% endif %}">
                     Suscritos
                 </button>
             </div>
@@ -80,9 +80,15 @@
             {% include 'posts/_post_card.html' with post=post %}
         {% endfor %}
     {% elif view == 'comments' %}
-        {% for comment in comments %}
-            {% include 'comments/_comment_card.html' with comment=comment %}
-        {% endfor %}
+        {% if comments|length == 0 %}
+            <div class="no-posts">
+                <p>No hay mensajes disponibles.</p>
+            </div>
+        {% else %}
+            {% for comment in comments %}
+                {% include 'comments/_comment_card.html' with comment=comment %}
+            {% endfor %}
+        {% endif %}
     {% else %}
         <!-- Mensaje cuando no hay posts -->
         <div class="no-posts">
