@@ -91,3 +91,180 @@
   .post-title { font-size: 16px; }
   .post-timestamp::before { font-size: 10px; padding: 6px 10px; white-space: normal; max-width: 250px; }
 }
+/* =================================== */
+/* === Estilos para Tabla de Comunidades === */
+/* =================================== */
+
+.community-table-container {
+    background-color: var(--card-bg-color, #222);
+    border: 1px solid var(--border-color, #444);
+    border-radius: 8px;
+    overflow: hidden; /* Para que los bordes redondeados afecten a la tabla */
+}
+
+.community-table {
+    width: 100%;
+    border-collapse: collapse; /* Bordes limpios */
+    table-layout: fixed; /* ⭐️ NUEVO: Fuerza a la tabla a obedecer los anchos */
+}
+
+.community-table thead {
+    background-color: var(--card-bg-light, #2a2a2a);
+}
+
+.community-table th {
+    text-align: left;
+    padding: 12px 16px;
+    font-size: 0.8rem;
+    color: var(--text-color-secondary, #aaa);
+    text-transform: uppercase;
+    font-weight: 600;
+    border-bottom: 1px solid var(--border-color, #444);
+}
+
+.community-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-color-dark, #333);
+    vertical-align: middle;
+    /* Evita que el texto largo rompa la tabla */
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Evita la última línea de borde */
+.community-table tr:last-child td {
+    border-bottom: none;
+}
+
+/* --- Celdas Específicas (AQUÍ ESTÁ EL CAMBIO) --- */
+
+/* Celda Nombre: tomará la mayoría del espacio */
+.th-nombre,
+.td-nombre {
+    width: 50%; /* Ajusta este % como veas */
+}
+
+/* Celda Suscriptores */
+.th-suscriptores,
+.td-suscriptores {
+    width: 20%; /* ⭐️ AÑADIDO: Ancho fijo */
+    text-align: left;
+}
+
+/* Celda Publicaciones */
+.th-publicaciones,
+.td-publicaciones {
+    width: 20%; /* ⭐️ AÑADIDO: Ancho fijo */
+    text-align: left;
+}
+
+/* Celda Acción */
+.th-accion,
+.td-accion {
+    width: 10%; /* ⭐️ AÑADIDO: Ancho fijo */
+    min-width: 110px; /* Ancho mínimo para el botón */
+    text-align: right;
+}
+
+/* --- Estilos de contenido (igual que antes) --- */
+
+.td-nombre {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.td-nombre a {
+    text-decoration: none;
+    color: var(--text-color-primary, #fff);
+    /* Permite que el nombre y displayname se muestren */
+    white-space: normal;
+    overflow: visible;
+}
+.td-nombre a:hover {
+    text-decoration: underline;
+}
+.community-table-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0; /* Evita que el avatar se encoja */
+}
+.community-table-displayname {
+    display: block; /* Para que aparezca debajo */
+    font-size: 0.85rem;
+    color: var(--text-color-secondary, #aaa);
+}
+
+/* Celdas de números */
+.td-suscriptores, .td-publicaciones {
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+/* Clase de botón pequeño para la tabla */
+.btn-small {
+    padding: 6px 12px;
+    font-size: 0.85rem;
+    min-width: 90px; /* Ancho fijo para botones */
+    text-align: center;
+}
+
+/* =================================== */
+/* === Avatar en Cabecera de Comunidad === */
+/* =================================== */
+
+/* Contenedor de la cabecera (para alinear avatar y título) */
+.page-header {
+    display: flex;
+    align-items: center;
+    gap: 12px; /* Espacio entre el avatar y el título */
+}
+
+/* Hacemos que el H1 (que contiene el avatar y el texto)
+  también sea flex para alinear sus hijos.
+*/
+.page-header h1 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0; /* Limpia márgenes por defecto */
+}
+
+/* ESTA ES LA REGLA CLAVE
+  Aquí definimos el tamaño del avatar en esta página
+*/
+.community-avatar-small {
+    width: 48px;  /* Un tamaño mediano, más grande que 32px */
+    height: 48px; /* Igual que el width */
+    border-radius: 50%;
+    object-fit: cover; /* La propiedad clave para evitar que se estire */
+    border: 2px solid var(--border-color, #444); /* Un borde opcional */
+}
+
+/* === ESTILOS PARA EL BANNER DE COMUNIDAD === */
+
+.community-banner-container {
+    width: 100%;
+    height: 180px; /* Puedes ajustar esta altura */
+    background-color: #333; /* Color de fondo mientras carga */
+    border-radius: 8px;
+    overflow: hidden; /* Para que la imagen respete el borde redondeado */
+    margin-bottom: -50px; /* TRUCO: Hace que el avatar se solape por encima */
+    position: relative;
+    z-index: 0;
+}
+
+.community-banner-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* Importante: evita que la imagen se estire */
+}
+
+/* Ajuste para que el 'page-header' se ponga sobre el banner */
+.page-header {
+    position: relative;
+    z-index: 1;
+    padding-left: 20px;
+}

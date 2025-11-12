@@ -9,9 +9,17 @@
         </a>
     </div>
 
-    {% if user.is_authenticated %}
-        <a href="{% url 'posts_new' %}" class="create-post-btn">+ Create Post</a>
-    {% else %}
-        <a href="{% url 'accounts_login' %}" class="create-post-btn">Inicia sesión</a>
-    {% endif %}
+    <div class="header-nav-actions">
+
+        <a href="{% url 'community_list' %}" class="btn btn-secondary">Comunidades</a>
+
+        {% if user.is_authenticated %}
+        <a href="{% url 'posts_new' %}" class="btn btn-primary">+ Crear Post</a>
+
+        <a href="{% url 'community_new' %}" class="btn btn-primary">Crear Comunidad</a>
+
+        {% else %}
+    <a href="{% url 'accounts:accounts_login' %}" class="btn btn-primary">Inicia sesión</a>
+        {% endif %}
+    </div>
 </header>

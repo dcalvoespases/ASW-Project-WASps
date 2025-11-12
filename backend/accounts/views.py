@@ -1,6 +1,6 @@
 # backend/accounts/views.py
 
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import logout, login
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
@@ -13,6 +13,8 @@ from google.auth.transport import requests as google_requests
 from urllib.parse import urlencode
 from .forms import ProfileUpdateForm
 from .models import CustomUser
+from posts.models import Post 
+from comments.models import Comment
 
 
 # ===== CONTROLLER: AuthCtrl =====
@@ -241,3 +243,51 @@ def profile_view(request):
         'title': 'Mi Perfil'
     }
     return render(request, 'accounts/profile.html', context)
+
+
+@login_required
+def author_profile(request, username): 
+    """
+    CONTROLLER ACTION: author_profile
+    GET /users/<username>/ - Muestra la página de perfil de un autor y sus posts.
+    
+    Responsabilidades:
+    - Mostrar información del autor
+    - Listar publicaciones del autor
+    - Permitir navegación entre pestañas de publicaciones/guardados
+    """
+    # Buscar al autor por nombre de usuario (lanzar 404 si no existe)
+    author = get_object_or_404(CustomUser, username=username)
+
+    # Filtrar publicaciones del autor, ordenadas por fecha de creación
+    posts = Post.objects.filter(user=author).order_by('-created_at')
+
+    # Pestaña seleccionada (por defecto, 'publicaciones')
+    tab = request.GET.get('tab', 'publicaciones')
+
+    saved_posts = Post.objects.none()
+    saved_comments = Comment.objects.none()
+    user_comments = Comment.objects.none()
+
+    # Si el autor es el mismo que el usuario autenticado y la pestaña es 'guardados'
+    if request.user.is_authenticated and request.user == author and tab == 'guardados': 
+        # Obtener publicaciones guardadas por el autor
+        saved_posts = Post.objects.filter(saved_by=author).select_related('user', 'community').order_by('-created_at')
+        saved_comments = Comment.objects.filter(saved_by=author).select_related('user', 'post').order_by('-created_at')
+
+    # Si la pestaña es 'comentarios', obtener todos los comentarios publicados por el usuario
+    if tab == 'comentarios':
+        user_comments = Comment.objects.filter(user=author).select_related('user', 'post').order_by('-created_at')
+
+    context = {
+        'author': author,  # Pasar el objeto 'author' completo
+        'posts': posts,
+        'saved_posts': saved_posts,
+        'saved_comments': saved_comments,
+        'user_comments': user_comments,
+        'page_title': f'Perfil de {author.username}',
+        'tab': tab
+    }
+
+    # Renderizar la plantilla con el contexto
+    return render(request, 'accounts/author_profile.html', context)

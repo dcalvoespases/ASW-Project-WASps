@@ -3,124 +3,93 @@
 
 {% block title %}WASps - Home{% endblock %}
 
+
 {% block content %}
+    {% if messages %}
+        <div class="messages-container">
+            <ul class="messages">
+                {% for message in messages %}
+                    <li class="alert alert-{{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    {% if community and community.banner_url %}
+    <div class="community-banner-container">
+        <img src="{{ community.banner_url.url }}"
+            alt="{{ community.name }} Banner"
+            class="community-banner-image">
+    </div>
+    {% endif %}
+
+    <!-- Título de la página y botones de comunidad -->
+    <div class="page-header">
+        <h1>
+            {% if community %}
+            <img src="{{ community.avatar_url_or_default }}" alt="Avatar" class="community-avatar-small">
+            c/{{ community.name }}
+            {% endif %}
+        </h1>
+    </div>
+
+    <div class="filters-bar">
+        <!-- Publicaciones / Comentarios-->
+        <form method="get" action="{% url 'posts_index' %}" class="view-form">
+            <input type="hidden" name="scope" value="{{ scope }}">
+            <input type="hidden" name="sort" value="{{ sort }}">
+
+            <div class="scope-buttons">
+                <button type="submit" name="view" value="posts" class="btn {% if view == 'posts' or not view %}active{% endif %}">
+                    Publicaciones
+                </button>
+                <button type="submit" name="view" value="comments" class="btn {% if view == 'comments' %}active{% endif %}">
+                    Comentarios
+                </button>
+            </div>
+        </form>
+        <!-- Grupo de ámbito: Local / Suscritos -->
+        <form method="get" action="{% url 'posts_index' %}" class="scope-form">
+            <input type="hidden" name="sort" value="{{ sort }}">
+            <div class="scope-buttons">
+                <button type="submit" name="scope" value="local" class="btn {% if scope == 'local' %}active{% endif %}">
+                    Local
+                </button>
+                <button type="button" disabled class="btn" title="Funcionalidad en desarrollo">
+                    Suscritos
+                </button>
+            </div>
+        </form>
+
+        <!-- Selector de ordenación -->
+        <form method="get" action="{% url 'posts_index' %}" class="sort-form">
+            <input type="hidden" name="scope" value="{{ scope }}">
+            <input type="hidden" name="view" value="{{ view }}">
+            <div class="sort-selector">
+                <label for="sort">Ordenar:</label>
+                <select id="sort" name="sort" onchange="this.form.submit()">
+                    <option value="nuevo" {% if sort == 'nuevo' %}selected{% endif %}>Nuevo</option>
+                    <option value="antiguo" {% if sort == 'antiguo' %}selected{% endif %}>Antiguo</option>
+                    <option value="commentarios" {% if sort == 'commentarios' %}selected{% endif %}>Más Comentarios</option>
+                    <option value="popular" {% if sort == 'popular' %}selected{% endif %}>El mejor de todos los tiempos</option>
+                </select>
+            </div>
+        </form>
+    </div>
+
+
+
+
     <!-- ===== VISTA: Lista de Posts ===== -->
     <!-- Esta VIEW solo presenta datos. La lógica está en el CONTROLLER (views.py) -->
     
-    {% if posts %}
+    {% if view == 'posts' %}
         {% for post in posts %}
-            <div class="post-card">
-                <div class="post-content">
-                    <!-- Post details -->
-                    <div class="post-main">
-                        <!-- Metadatos del post (usuario y fecha) -->
-                        <div class="post-meta">
-                            <span class="post-author">
-                                <strong>{{ post.user.username }}</strong>
-                            </span>
-                            ·
-                            <span class="post-timestamp" data-tooltip="Creado: {{ post.created_at|date:'l, d \d\e F \d\e Y \a \l\a\s H:i:s' }} GMT+02:00">
-                                hace {{ post.created_at|timesince }}
-                            </span>
-                        </div>
-
-                        <!-- Título del post (enlace al detalle) -->
-                        <div class="post-header">
-                            <h3 class="post-title">
-                                <a href="{% url 'posts_show' post.id %}">
-                                    {{ post.title }}
-                                </a>
-                            </h3>
-                        </div>
-
-                        <!-- URL del post (si existe) -->
-                        {% if post.url %}
-                            <a href="{{ post.url }}" class="post-link" target="_blank">
-                                🔗 {{ post.url }}
-                            </a>
-                        {% endif %}
-
-                        <!-- Cuerpo del post -->
-                        {% if post.body %}
-                            <div class="post-body">
-                                <p>{{ post.body|truncatewords:50 }}</p>
-                            </div>
-                        {% endif %}
-                    </div>
-                </div>
-
-                <!-- Acciones del post (interacción) -->
-                <div class="post-footer">
-                    <!-- Votos (con funcionalidad) -->
-                    {% if user.is_authenticated %}
-                    <!-- Formulario para el botón de UPVOTE -->
-                    <form action="{% url 'posts_upvote' post.id %}" method="post" class="vote-form">
-                        {% csrf_token %}
-                        <button type="submit" class="vote-button upvote {% if user in post.upvotes.all %}voted{% endif %}" title="Upvote">
-                            <img src="{% static 'posts/images/wasp_up.png' %}" alt="Upvote WASp" width="24" height="24">
-                        </button>
-                    </form>
-                    
-                    <!-- Contador de Puntuación -->
-                    <span class="vote-count">{{ post.total_votes }}</span>
-                    
-                    <!-- Formulario para el botón de DOWNVOTE -->
-                    <form action="{% url 'posts_downvote' post.id %}" method="post" class="vote-form">
-                        {% csrf_token %}
-                        <button type="submit" class="vote-button downvote {% if user in post.downvotes.all %}voted{% endif %}" title="Downvote">
-                            <img src="{% static 'posts/images/wasp_down.png' %}" alt="Downvote WASp" width="24" height="24">
-                        </button>
-                    </form>
-                    {% else %}
-                    <!-- Si el usuario no está logueado, muestra los iconos sin funcionalidad -->
-                    <button class="vote-button upvote" disabled>
-                        <img src="{% static 'posts/images/wasp_up.png' %}" alt="Upvote WASp" width="24" height="24">
-                    </button>
-                    <span class="vote-count">{{ post.total_votes }}</span>
-                    <button class="vote-button downvote" disabled>
-                        <img src="{% static 'posts/images/wasp_down.png' %}" alt="Downvote WASp" width="24" height="24">
-                    </button>
-                    <small style="margin-left: 10px;"><a href="{% url 'admin:login' %}">Inicia sesión</a> para votar</small>
-                    {% endif %}
-                    <!-- Votos (placeholder - sin funcionalidad aún) -->
-                    
-                    <!-- Comentarios (placeholder - sin funcionalidad aún) -->
-                    <button class="comments-button" title="Comentarios">
-                        <img src="{% static 'posts/images/comment_icon.png' %}" alt="Comentarios" width="24" height="20">
-                        <span class="comments-count">0</span>
-                    </button>
-
-                    <!-- Compartir (placeholder - sin funcionalidad aún) -->
-                    <button class="share-button" title="Compartir">
-                        <img src="{% static 'posts/images/share_icon.png' %}" alt="Compartir" width="24" height="24">
-                    </button>
-
-                    {% if user.is_authenticated %}
-                    <!-- Formulario para el botón de GUARDAR -->
-                    <form action="{% url 'posts_save' post.id %}" method="post" style="display: inline;">
-                        {% csrf_token %}
-                        <button type="submit" class="save-button {% if user in post.saved_by.all %}saved{% endif %}" title="Guardar">
-                            <img src="{% static 'posts/images/save_icon.png' %}" alt="Guardar" width="24" height="24">
-                        </button>
-                    </form>
-                    {% endif %}
-
-                    <!-- Editar y Eliminar (solo para posts propios) -->
-                    <div class="post-admin-actions">
-                        {% if user == post.user %}
-                            <a href="{% url 'posts_edit' post.id %}" class="btn-edit" title="Editar post">
-                                <img src="{% static 'posts/images/edit_icon.png' %}" alt="Editar" width="24" height="24">
-                            </a>
-                            <form action="{% url 'posts_destroy' post.id %}" method="POST" style="display: inline;">
-                                {% csrf_token %}
-                                <button type="submit" class="btn-delete" title="Eliminar post" onclick="return confirm('¿Estás seguro de que quieres eliminar este post?')">
-                                    <img src="{% static 'posts/images/paperbin_icon.png' %}" alt="Eliminar" width="30" height="30">
-                                </button>
-                            </form>
-                        {% endif %}
-                    </div>
-                </div>
-            </div>
+            {% include 'posts/_post_card.html' with post=post %}
+        {% endfor %}
+    {% elif view == 'comments' %}
+        {% for comment in comments %}
+            {% include 'comments/_comment_card.html' with comment=comment %}
         {% endfor %}
     {% else %}
         <!-- Mensaje cuando no hay posts -->

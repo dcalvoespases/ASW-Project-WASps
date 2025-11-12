@@ -1,0 +1,125 @@
+{% extends "posts/base.html" %}
+{% load static %}
+
+{% block head_title %}{{ page_title }}{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'posts/posts.css' %}">
+<link rel="stylesheet" href="{% static 'accounts/author_profile.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+
+    <!-- Cabecera del Perfil -->
+    <div class="profile-header">
+        <img src="{{ author.banner_url }}" alt="Banner de {{ author.username }}" class="profile-banner" onerror="this.style.display='none';">
+        <div class="profile-avatar-container">
+            <img src="{{ author.avatar_url }}" alt="Avatar de {{ author.username }}" class="profile-avatar" onerror="this.style.display='none';">
+            <div class="profile-info">
+                <h1 class="profile-username">{{ author.name }}</h1>
+                <p class="profile-nickname">@{{ author.username }}</p>
+                
+                <!-- ESTE ES EL PROBLEMA -->
+                <div class="profile-metadata"> 
+                    <p class="join-date">
+                        Se unió hace {{author.date_joined|timesince}}
+                    </p>
+                </div>
+
+                <div class="profile-bio">
+                    <p>{{ author.bio|linebreaksbr }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pestañas de contenido del perfil -->
+    <form method="get" action="{% url 'accounts:author_profile' username=author.username %}" class="profile-tabs">
+        <button
+            type="submit"
+            name="tab"
+            value="comentarios"
+            class="btn {% if tab == 'comentarios' %}btn-primary{% else %}btn-secondary{% endif %}">
+            Comentarios
+        </button>
+        <button
+            type="submit"
+            name="tab"
+            value="publicaciones"
+            class="btn {% if tab == 'publicaciones' %}btn-primary{% else %}btn-secondary{% endif %}">
+            Publicaciones
+        </button>
+        {% if user.is_authenticated and user == author %}
+        <button
+            type="submit"
+            name="tab"
+            value="guardados"
+            class="btn {% if tab == 'guardados' %}btn-primary{% else %}btn-secondary{% endif %}">
+            Guardados
+        </button>
+        {% endif %}
+    </form>
+
+    <!-- Contenedor para el contenido (posts, comentarios, etc.) -->
+
+    <div class="posts-list-container">
+        {# Comentarios publicados por el usuario #}
+        {% if tab == 'comentarios' %}
+            {% if user_comments %}
+                <div class="user-comments-list">
+                    {% for comment in user_comments %}
+                        {% include 'comments/_comment_card.html' with comment=comment depth=0 %}
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p>{{ author.username }} todavía no ha publicado comentarios.</p>
+            {% endif %}
+
+        {# Publicaciones (por defecto) #}
+        {% elif tab == 'publicaciones' %}
+            {% if posts %}
+                {% for post in posts %}
+                    {% include 'posts/_post_card.html' with post=post %}
+                {% endfor %}
+            {% else %}
+                <p>{{ author.username }} todavía no ha publicado nada.</p>
+            {% endif %}
+
+        {# Guardados (visible y seleccionable solo para el propietario) #}
+        {% elif tab == 'guardados' %}
+            {% if user.is_authenticated and user == author %}
+                {% if saved_posts %}
+                    {% for post in saved_posts %}
+                        {% include 'posts/_post_card.html' with post=post %}
+                    {% endfor %}
+                {% endif %}
+                {% if saved_comments %}
+                    <div class="saved-comments-list">
+                        {% for comment in saved_comments %}
+                            {% include 'comments/_comment_card.html' with comment=comment depth=0 %}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                {% if not saved_posts and not saved_comments %}
+                    <p>No tienes posts ni comentarios guardados.</p>
+                {% endif %}
+            {% else %}
+                {# Seguridad extra: si alguien fuerza tab=guardados pero no es el propietario #}
+                <p>No tienes permiso para ver los guardados de este usuario.</p>
+            {% endif %}
+
+        {% else %}
+            {# Fallback: mostrar publicaciones por defecto #}
+            {% if posts %}
+                {% for post in posts %}
+                    {% include 'posts/_post_card.html' with post=post %}
+                {% endfor %}
+            {% else %}
+                <p>{{ author.username }} todavía no ha publicado nada.</p>
+            {% endif %}
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

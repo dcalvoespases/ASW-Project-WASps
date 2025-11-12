@@ -10,7 +10,7 @@
             ¿Estás seguro de que quieres cerrar sesión?
         </p>
 
-        <form method="POST" action="{% url 'accounts_logout' %}" style="display: inline-block;">
+    <form method="POST" action="{% url 'accounts:accounts_logout' %}" style="display: inline-block;">
             {% csrf_token %}
             <button type="submit" class="btn-primary" style="width: auto; padding: 12px 30px; margin-right: 10px;">
                 Sí, Cerrar Sesión
