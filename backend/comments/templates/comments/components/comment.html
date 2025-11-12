@@ -2,7 +2,7 @@
 <link rel="stylesheet" href="{% static 'comments/comments.css' %}">
 
 <!-- Componente recursivo para mostrar comentarios jerárquicamente -->
-<div class="comment comment-depth-{{ depth }}">
+<div id="comment-{{ comment.id }}" class="comment comment-depth-{{ depth }}">
     <div class="comment-meta">
         <div class="comment-author-section">
             <a href="{% url 'accounts:author_profile' username=comment.user.username %}" style="text-decoration: none; color: inherit;">
@@ -20,6 +20,19 @@
                 </a>
             {% endif %}
         </span>
+        <span style="margin-left: auto;"></span>
+        {% if comment.upvotes.count > 0 %}
+            <span class="comment-upvotes" title="Upvotes: {{ comment.upvotes.count }}">
+                ▲ {{ comment.upvotes.count }}
+            </span>
+        {% endif %}
+        {% if comment.downvotes.count > 0 %}
+            <span class="comment-downvotes" title="Downvotes: {{ comment.downvotes.count }}">
+                ▼ {{ comment.downvotes.count }}
+            </span>
+            <strong>·</strong>
+        {% endif %}
+
         <span class="comment-timestamp" data-tooltip="Creado: {{ comment.created_at|date:'l, d \d\e F \d\e Y \a \l\a\s H:i:s' }} GMT+02:00">
             hace {{ comment.created_at|timesince }}
         </span>
@@ -34,29 +47,21 @@
         <form method="post" action="{% url 'vote_comment' comment.id %}" style="display:inline;">
             {% csrf_token %}
             <input type="hidden" name="vote_type" value="up">
-            <button type="submit" class="vote-btn vote-up" title="Upvote">
-                <img src="{% static 'posts/images/wasp_up.png' %}" alt="▲" class="vote-icon-small">
-                <span class="vote-count">{{ comment.upvotes.count }}</span>
+            <input type="hidden" name="next" value="{{ request.get_full_path }}#comment-{{ comment.id }}">
+            <button type="submit" class="vote-btn upvote {% if user in comment.upvotes.all %}voted{% endif %}" title="Upvote">
+                <img src="{% static 'posts/images/wasp_up.png' %}" alt="▲" width="20" height="20">
             </button>
         </form>
         
         <form method="post" action="{% url 'vote_comment' comment.id %}" style="display:inline;">
             {% csrf_token %}
             <input type="hidden" name="vote_type" value="down">
-            <button type="submit" class="vote-btn vote-down" title="Downvote">
-                <img src="{% static 'posts/images/wasp_down.png' %}" alt="▼" class="vote-icon-small">
-                <span class="vote-count">{{ comment.downvotes.count }}</span>
+            <input type="hidden" name="next" value="{{ request.get_full_path }}#comment-{{ comment.id }}">
+            <button type="submit" class="vote-btn downvote {% if user in comment.downvotes.all %}unvoted{% endif %}" title="Downvote">
+                <img src="{% static 'posts/images/wasp_down.png' %}" alt="▼" width="20" height="20">
             </button>
         </form>
-        
-        <!-- Responder (botón que muestra formulario mediante POST) -->
-        <form method="post" action="{% url 'add_comment' post.id %}" class="reply-form-toggle">
-            {% csrf_token %}
-            <input type="hidden" name="parent_id" value="{{ comment.id }}">
-            <textarea name="content" rows="2" placeholder="Escribe tu respuesta..." class="reply-textarea"></textarea>
-            <button type="submit" class="btn-reply">Responder</button>
-        </form>
-        
+
         <!-- Guardar -->
         {% if request.user.is_authenticated %}
         <form method="post" action="{% url 'save_comment' comment.id %}" style="display:inline;">
@@ -67,11 +72,43 @@
         </form>
         {% endif %}
         
+        {# Sin JS: convertimos el toggle en navegación GET que vuelve renderizando el formulario en el servidor. #}
+        {% if reply_to|stringformat:"s" == comment.id|stringformat:"s" %}
+            <div id="reply-form-{{ comment.id }}" class="inline-reply-form" style="margin-top:.5rem;">
+                <form method="post" action="{% url 'add_comment' post.id %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="parent_id" value="{{ comment.id }}">
+                    {# Ensure we redirect to the post show view anchored to the comment so the inline form is closed after submit #}
+                    <input type="hidden" name="next" value="{% url 'posts_show' post.id %}?view=comments#comment-{{ comment.id }}">
+                    <textarea name="content" rows="3" placeholder="Escribe tu respuesta..." class="reply-textarea"></textarea>
+                    <div class="actions-row" style="margin-top:.25rem;">
+                        <button type="submit" class="btn-reply">Responder</button>
+                        <a href="{% url 'posts_show' post.id %}?view=comments#comment-{{ comment.id }}" class="btn-reply-cancel">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        {% else %}
+            <a href="{% url 'posts_show' post.id %}?view=comments&reply_to={{ comment.id }}#comment-{{ comment.id }}" class="btn-reply-link">Responder</a>
+        {% endif %}
+
+
+        <span style="margin-left: auto;"></span>
+        {% if comment.user == request.user %}
+        <form method="post" action="{% url 'edit_comment' comment.id %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn-action btn-edit" title="Editar comentario">
+                <img src="{% static 'posts/images/edit_icon.png' %}" alt="Editar" width="24" height="24">
+            </button>
+        </form>
+        {% endif %}
+        
         <!-- Eliminar (solo autor) -->
         {% if comment.user == request.user %}
-        <form method="post" action="{% url 'delete_comment' comment.id %}" style="display:inline;">
+        <form method="post" action="{% url 'delete_comment' comment.id %}" style=display:inline;">
             {% csrf_token %}
-            <button type="submit" class="btn-action btn-delete">Eliminar</button>
+            <button type="submit" class="btn-action btn-delete" title="Eliminar comentario">
+                <img src="{% static 'posts/images/paperbin_icon.png' %}" alt="Eliminar" width="30" height="30">
+            </button>
         </form>
         {% endif %}
     </div>

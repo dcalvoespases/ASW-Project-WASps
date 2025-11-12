@@ -19,9 +19,14 @@
     <!-- 2. LISTA DE COMENTARIOS (solo raíz) -->
     <h3>Comentarios ({{ post.comments.count }})</h3>
     {% for comment in comments %}
-        {% include 'comments/components/comment.html' with comment=comment depth=0 post=post %}
-    {% empty %}
-        <div class="no-comments">No hay comentarios todavía.</div>
+        {% if edit_comment_id == comment.id %}
+            {% include 'comments/edit_comment.html' with comment=comment post=post %}
+        {% else %}
+            {# Pasamos reply_to desde la querystring para que cada componente sepa si debe mostrar el formulario #}
+            {% include 'comments/components/comment.html' with comment=comment depth=0 post=post reply_to=request.GET.reply_to %}
+        {% endif %}
+        {% empty %}
+            <div class="no-comments">No hay comentarios todavía.</div>
     {% endfor %}
 
 </div>

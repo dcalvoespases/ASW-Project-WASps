@@ -60,6 +60,7 @@ def index(request):
             'comments': comments,
             'scope': scope,
             'sort': sort,
+            'reply_to': request.GET.get('reply_to')
         })
 
     qs = Post.objects.select_related('user').all()
@@ -111,6 +112,8 @@ def show(request, post_id):
         'comments': comments,
         'comment_form': comment_form,
     }
+    # Pass reply_to so comment components on the post page can render the inline reply form
+    context['reply_to'] = request.GET.get('reply_to')
     return render(request, 'posts/show.html', context)
 
 

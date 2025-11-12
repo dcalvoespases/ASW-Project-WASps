@@ -212,6 +212,13 @@ tipografía, etc.) que estos estilos de comentarios necesitan.
   background-color: var(--color-secondary); /* Re-mapeado a surface-hover */
 }
 
+.comment:target::before{
+  content: "";
+  display: block;
+  height: 62px; /* Altura del header + padding */
+  margin-top: -62px; /* Negativo de la altura */
+}
+
 /* Profundidad visual para comentarios anidados */
 .comment-depth-0 {
   margin-left: 0;
@@ -276,16 +283,7 @@ tipografía, etc.) que estos estilos de comentarios necesitan.
   margin: 0;
 }
 
-/* Acciones del comentario */
-.comment-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-8);
-  padding-top: var(--space-12);
-  border-top: 1px solid var(--color-border);
-  font-size: var(--font-size-sm);
-}
+
 
 /* Botones de votos */
 .vote-btn {
@@ -301,9 +299,12 @@ tipografía, etc.) que estos estilos de comentarios necesitan.
   border-radius: var(--radius-sm);
 }
 
-.vote-btn:hover {
-  background-color: var(--color-secondary);
-  color: var(--color-primary);
+.vote-btn.upvote:hover {
+  opacity:1; background-color: var(--color-vote-up-strong); transform: scale(1.05);
+}
+
+.vote-btn.downvote:hover {
+  opacity:1; background-color: var(--color-vote-down-strong); transform: scale(1.05);
 }
 
 .vote-btn:focus-visible {
@@ -312,10 +313,26 @@ tipografía, etc.) que estos estilos de comentarios necesitan.
 }
 
 .vote-btn.voted {
-  /* Re-mapeado a amarillo transparente */
-  background-color: var(--color-secondary-hover);
-  border: 1px solid var(--color-primary);
-  color: var(--color-primary);
+  background-color: var(--color-vote-up);
+  border: 1px solid var(--color-vote-up);
+  
+}
+
+.vote-btn.unvoted {
+  background-color: var(--color-vote-down);
+  border: 1px solid var(--color-vote-down);
+}
+
+.vote-btn.voted:hover,
+.vote-btn.voted:focus-visible {
+  background-color: var(--color-vote-up-strong);
+  border-color: var(--color-vote-up-strong);
+}
+
+.vote-btn.unvoted:hover,
+.vote-btn.unvoted:focus-visible {
+  background-color: var(--color-vote-down-strong);
+  border-color: var(--color-vote-down-strong);
 }
 
 .vote-icon-small {
@@ -383,9 +400,57 @@ tipografía, etc.) que estos estilos de comentarios necesitan.
   box-shadow: var(--focus-ring);
 }
 
+/* Inline reply form (server-rendered) */
+.inline-reply-form {
+  margin-top: var(--space-8);
+  /* aumentar padding para que la caja se vea más grande y cómoda */
+  padding: var(--space-16);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+  /* Ensure it stretches inside flex rows */
+  flex: 1 1 100%;
+  flex-basis: 100%;
+  align-self: stretch;
+  order: 99;
+  max-width: none; /* no limit from parent */
+}
+
+.btn-reply-link {
+  display: inline-block;
+  padding: 4px 8px;
+  color: var(--color-primary);
+  background: transparent;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  font-size: var(--font-size-sm);
+  transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
+}
+.btn-reply-link:hover {
+  background-color: var(--color-secondary-hover);
+  color: var(--color-primary-hover);
+}
+
+.btn-reply-cancel {
+  display: inline-block;
+  margin-left: var(--space-8);
+  padding: 6px 10px;
+  background: none;
+  border: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+}
+.btn-reply-cancel:hover {
+  background-color: var(--color-secondary);
+}
+
+
+
 /* Botones de acción */
 .btn-action {
-  padding: var(--space-4) var(--space-12);
+  padding: var(--space-2) var(--space-12);
   background: none;
   border: none;
   color: var(--color-text-secondary);
@@ -419,6 +484,15 @@ tipografía, etc.) que estos estilos de comentarios necesitan.
   color: var(--color-error);
 }
 
+.btn-edit {
+  color: var(--color-wasp-yellow); /* Usa la variable de error */
+}
+
+.btn-edit:hover {
+  background-color: var(--color-secondary);
+}
+
+
 /* Sección de respuestas */
 .replies-section {
   margin-top: var(--space-12);
@@ -435,10 +509,39 @@ tipografía, etc.) que estos estilos de comentarios necesitan.
 }
 
 .no-comments p {
-  margin: 0;
+  min-height: 0; /* Set min-height to 0 to avoid flexbox min-height issues */
 }
 
-.comment-meta { font-size:12px; color: var(--color-text-secondary); display:flex; gap:6px; }
+/* Acciones del comentario */
+.comment-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  padding-top: var(--space-12);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--font-size-sm);
+}
+
+/* Make the inner form a flex column so the textarea (a descendant) can flex to fill
+   the available height inside .inline-reply-form. Important: set min-height:0 on
+   children to allow flex items to shrink properly in some browsers. */
+.inline-reply-form > form {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  gap: var(--space-8);
+  min-height: 0; /* allow children to shrink/grow inside this flex context */
+}
+
+.inline-reply-form > form .reply-textarea {
+  /* ensure textarea fills the form's available vertical space */
+  flex: 1 1 auto;
+  min-height: 0; /* allow flex to control height */
+}
+
+
+.comment-meta { font-size:14px; color: var(--color-text-secondary); display:flex; gap:6px; }
 .comment-author-section { white-space: nowrap; text-decoration: none; color: inherit;}
 .comment-author { color: var(--color-wasp-yellow); }
 .server { color: var(--color-text-secondary); }
@@ -454,11 +557,20 @@ tipografía, etc.) que estos estilos de comentarios necesitan.
   vertical-align: middle;
   margin-bottom: 4px;
 }
-.comment-timestamp { margin-left: auto; position: relative; cursor: help; color: var(--color-text-secondary); border-bottom: 1px dotted var(--color-text-secondary); transition: all 0.2s; }
-.comment-timestamp:hover { color: var(--color-wasp-yellow); border-bottom-color: var(--color-wasp-yellow); }
-.comment-timestamp::before { content: attr(data-tooltip); position:absolute; bottom:120%; left:50%; transform: translateX(-50%); background: linear-gradient(135deg,#1A1A1B 0%, #0D0D0D 100%); color:#E0E0E0; padding:8px 12px; border-radius:6px; border:1px solid var(--color-wasp-yellow); box-shadow: 0 4px 12px rgba(245,184,0,0.3); font-size:11px; font-weight:500; white-space: nowrap; line-height:1.4; opacity:0; visibility:hidden; transition: all 0.3s ease; z-index:1000; }
-.comment-timestamp::after { content:''; position:absolute; bottom:110%; left:50%; transform: translateX(-50%); border:6px solid transparent; border-top-color: var(--color-wasp-yellow); opacity:0; visibility:hidden; transition: all 0.3s ease; z-index:1000; }
-.comment-timestamp:hover::before, .comment-timestamp:hover::after { opacity:1; visibility:visible; }
+.comment-timestamp { position: relative; cursor: help; color: var(--color-text-secondary);}
+
+
+
+.comment-upvotes {
+  color: #1f7a1f;
+}
+
+.comment-downvotes {
+  color: #b63131;
+}
+
+.vote-section { display:flex; flex-direction:column; align-items:center; width:40px; padding:8px 4px; background-color: transparent; }
+.save-button { background:none; border:none; cursor:pointer; padding:4px; border-radius:4px; transition: all 0.2s; opacity:1; }
 
 
 /* Responsivo - Mobile portrait */
@@ -506,6 +618,40 @@ tipografía, etc.) que estos estilos de comentarios necesitan.
     width: 100%;
   }
 
+
+/* Make inline reply form occupy full available width inside the comment */
+.inline-reply-form {
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  flex: 1 1 100%;
+  flex-basis: 100%;
+  align-self: stretch;
+  order: 99;
+}
+
+.inline-reply-form .reply-textarea {
+  width: 100%;
+  /* Caja más alta por defecto en escritorio */
+  min-height: 140px;
+  font-size: var(--font-size-base);
+  padding: var(--space-10);
+  line-height: 1.5;
+}
+
+.inline-reply-form .btn-reply,
+.inline-reply-form .btn-reply-cancel {
+  padding: var(--space-6) var(--space-12);
+}
+
+.inline-reply-form .actions-row {
+  display: flex;
+  gap: var(--space-8);
+  justify-content: flex-end;
+  align-items: center;
+}
   .comment-depth-2 {
     margin-left: var(--space-8);
   }
@@ -546,6 +692,7 @@ tipografía, etc.) que estos estilos de comentarios necesitan.
 
   .reply-textarea {
     width: 100%;
+    min-height: 100px; /* móvil: un poco más pequeña pero cómoda */
   }
 
   .btn-reply {

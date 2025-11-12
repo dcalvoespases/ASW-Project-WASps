@@ -19,3 +19,17 @@ class CommentForm(forms.ModelForm):
     class Meta:
         model = Comment
         fields = ['content']
+
+class EditCommentForm(forms.ModelForm):
+    content = forms.CharField(
+        widget=forms.Textarea(attrs={
+            'class': 'edit-comment-textarea',
+            'rows': 4,
+            'placeholder': 'Edita tu comentario...',
+        }),
+        max_length=10000,
+        label='',
+    )
+    class Meta:
+        model = Comment
+        fields = ['content']
