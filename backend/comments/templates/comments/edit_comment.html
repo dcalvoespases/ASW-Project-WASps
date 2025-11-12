@@ -1,0 +1,12 @@
+
+{% load static %}
+<link rel="stylesheet" href="{% static 'comments/comments.css' %}">
+
+<form action="{% url 'edit_comment' comment.id %}" method="post" class="comment-edit-form">
+    {% csrf_token %}
+    {{ edit_form.as_p }}
+    <div class="comment-actions" style="display:flex; gap:8px;">
+        <button type="submit" name="save" class="btn btn-primary">Guardar</button>
+        <button type="submit" name="cancel" class="btn btn-secondary" formnovalidate>Cancelar</button>
+    </div>
+</form>

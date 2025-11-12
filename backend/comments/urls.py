@@ -25,4 +25,6 @@ urlpatterns = [
     
     # Tascas #130, #135, #151: Endpoint JSON con detalles completos
     path('comments/<int:comment_id>/json', views.comment_detail_api, name='comment_detail_api'),
+
+    path('comments/<int:comment_id>/edit/', views.edit_comment, name='edit_comment'),
 ]

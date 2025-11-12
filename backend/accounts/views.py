@@ -289,5 +289,9 @@ def author_profile(request, username):
         'tab': tab
     }
 
+    # Pasar reply_to desde la querystring para que los includes de comentarios
+    # puedan renderizar el formulario inline cuando se solicite (sin JS).
+    context['reply_to'] = request.GET.get('reply_to')
+
     # Renderizar la plantilla con el contexto
     return render(request, 'accounts/author_profile.html', context)

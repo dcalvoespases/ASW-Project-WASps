@@ -1,4 +1,5 @@
 /* Global layout components: header, footer */
+
 .header {
   display: flex;
   align-items: center;

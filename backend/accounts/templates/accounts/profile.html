@@ -23,7 +23,7 @@
     </div>
 
     <!-- VISTA (Template): Formulario de edición de perfil -->
-    <form method="POST" action="{% url 'accounts_profile' %}">
+    <form method="POST" action="{% url 'accounts:accounts_profile' %}">
         {% csrf_token %}
         
         <!-- Email field (readonly) -->
@@ -99,6 +99,6 @@
 {% endblock %}
 
 {% block footer %}
-    <p><a href="{% url 'accounts_logout' %}">Cerrar Sesión</a></p>
+    <p><a href="{% url 'accounts:accounts_logout' %}">Cerrar Sesión</a></p>
     <p><a href="{% url 'posts_index' %}">← Volver al inicio</a></p>
 {% endblock %}
