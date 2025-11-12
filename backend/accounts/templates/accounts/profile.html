@@ -24,27 +24,27 @@
                     {{ author.username|slice:":1"|upper }}
                 </div>
             {% endif %}
-            <div class="profile-info">
-                <div class="profile-info-header">
-                    <div>
-                        <h1 class="profile-username">{{ author.get_display_name }}</h1>
-                        <p class="profile-nickname">@{{ author.username }}</p>
-                    </div>
+        </div>
+        <div class="profile-info">
+            <div class="profile-info-header">
+                <div>
+                    <h1 class="profile-username">{{ author.get_display_name }}</h1>
+                    <p class="profile-nickname">@{{ author.username }}</p>
                 </div>
-                {% if author.bio %}
-                    <p class="profile-bio">{{ author.bio }}</p>
-                {% endif %}
-                <div class="profile-metadata"> 
-                    <p class="join-date">Se unió hace {{ days_since_joined }} días</p>
-                    <p class="profile-signup-date" style="display: flex; align-items: center; gap: 6px; color: #ccc; font-size: 1rem; margin-top: 2px;">
-                        <span style="font-size: 1.2em;">&#x1F382;</span>
-                        Fecha de inscripción: {{ author.date_joined|date:"j \\d\\e F \\d\\e Y" }}
-                    </p>
-                    <p class="profile-counts">
-                        <span><strong>{{ author.post_count }}</strong> Posts</span> · 
-                        <span><strong>{{ author.comment_count }}</strong> Comments</span>
-                    </p>
-                </div>
+            </div>
+            {% if author.bio %}
+                <p class="profile-bio">{{ author.bio }}</p>
+            {% endif %}
+            <div class="profile-metadata"> 
+                <p class="join-date">Se unió hace {{ days_since_joined }} días</p>
+                <p class="profile-signup-date" style="display: flex; align-items: center; gap: 6px; color: #ccc; font-size: 1rem; margin-top: 2px;">
+                    <span style="font-size: 1.2em;">&#x1F382;</span>
+                    Fecha de inscripción: {{ author.date_joined|date:"j \\d\\e F \\d\\e Y" }}
+                </p>
+                <p class="profile-counts">
+                    <span><strong>{{ author.post_count }}</strong> Posts</span> · 
+                    <span><strong>{{ author.comment_count }}</strong> Comments</span>
+                </p>
             </div>
         </div>
     </div>
