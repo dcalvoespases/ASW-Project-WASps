@@ -8,6 +8,7 @@ from django.views.decorators.http import require_http_methods
 from django.views.decorators.csrf import csrf_exempt
 from django.http import JsonResponse
 from django.conf import settings
+from django.core.files.storage import default_storage
 from datetime import datetime, timezone
 from google.oauth2 import id_token
 from google.auth.transport import requests as google_requests
@@ -213,24 +214,48 @@ def logout_view(request):
 
 
 @login_required
+@login_required
 def profile_view(request):
     """
-    CONTROLLER ACTION: profile
-    GET /accounts/profile/ - Muestra perfil del usuario
+    CONTROLLER ACTION: profile_edit
+    GET /accounts/profile/ - Muestra formulario de edición de perfil
     POST /accounts/profile/ - Actualiza perfil del usuario
     
     Responsabilidades:
-    - Mostrar datos del usuario actual
-    - Permitir edición de perfil
-    - Mostrar información de autenticación (Google OAuth)
+    - Permitir edición de nombre, biografía, avatar y banner
+    - Manejar subida de archivos de avatar y banner
+    - Guardar archivos en storage y obtener URLs
+    - Validar y guardar cambios
+    - Redirigir al perfil del usuario después de guardar
     """
     if request.method == 'POST':
-        form = ProfileUpdateForm(request.POST, instance=request.user)
+        form = ProfileUpdateForm(request.POST, request.FILES, instance=request.user)
         
         if form.is_valid():
-            form.save()
-            messages.success(request, 'Tu perfil ha sido actualizado exitosamente.')
-            return redirect('accounts_profile')
+            user = form.save(commit=False)
+            
+            # Manejar avatar file upload
+            avatar_file = form.cleaned_data.get('avatar_file')
+            if avatar_file:
+                # Guardar archivo en storage
+                file_name = f"users/avatars/{request.user.username}_{avatar_file.name}"
+                file_path = default_storage.save(file_name, avatar_file)
+                # Obtener URL del archivo guardado
+                user.avatar_url = default_storage.url(file_path)
+            
+            # Manejar banner file upload
+            banner_file = form.cleaned_data.get('banner_file')
+            if banner_file:
+                # Guardar archivo en storage
+                file_name = f"users/banners/{request.user.username}_{banner_file.name}"
+                file_path = default_storage.save(file_name, banner_file)
+                # Obtener URL del archivo guardado
+                user.banner_url = default_storage.url(file_path)
+            
+            user.save()
+            messages.success(request, '✓ Tu perfil ha sido actualizado exitosamente.')
+            # Redirigir al perfil público del usuario
+            return redirect('accounts:author_profile', username=request.user.username)
         else:
             messages.error(request, 'Por favor corrige los errores en el formulario.')
     
@@ -241,9 +266,9 @@ def profile_view(request):
     context = {
         'form': form,
         'user': request.user,
-        'title': 'Mi Perfil'
+        'title': 'Editar Perfil'
     }
-    return render(request, 'accounts/profile.html', context)
+    return render(request, 'accounts/profile_edit.html', context)
 
 
 @login_required
@@ -260,12 +285,12 @@ def author_profile(request, username):
     # Buscar al autor por nombre de usuario (lanzar 404 si no existe)
     author = get_object_or_404(CustomUser, username=username)
 
-    # Filtrar publicaciones del autor, ordenadas por fecha de creación
-    posts = Post.objects.filter(user=author).order_by('-created_at')
-
     # Pestaña seleccionada (por defecto, 'publicaciones')
     tab = request.GET.get('tab', 'publicaciones')
 
+    # Optimizar consultas con select_related para evitar N+1 queries
+    posts = Post.objects.filter(user=author).select_related('user').order_by('-created_at')
+    
     saved_posts = Post.objects.none()
     saved_comments = Comment.objects.none()
     user_comments = Comment.objects.none()
@@ -280,9 +305,6 @@ def author_profile(request, username):
     if tab == 'comentarios':
         user_comments = Comment.objects.filter(user=author).select_related('user', 'post').order_by('-created_at')
 
-    now = datetime.now(timezone.utc)
-    days_since_joined = (now - author.date_joined).days
-
     context = {
         'author': author,
         'posts': posts,
@@ -291,15 +313,8 @@ def author_profile(request, username):
         'user_comments': user_comments,
         'page_title': f'Perfil de {author.username}',
         'tab': tab,
-        'days_since_joined': days_since_joined
+        'days_since_joined': author.days_since_joined(),  # Método del modelo
+        'reply_to': request.GET.get('reply_to')  # Pasar reply_to para formularios inline
     }
-
-    # Pasar reply_to desde la querystring para que los includes de comentarios
-    # puedan renderizar el formulario inline cuando se solicite (sin JS).
-    context['reply_to'] = request.GET.get('reply_to')
-
-    # Pasar reply_to desde la querystring para que los includes de comentarios
-    # puedan renderizar el formulario inline cuando se solicite (sin JS).
-    context['reply_to'] = request.GET.get('reply_to')
 
     return render(request, 'accounts/author_profile.html', context)

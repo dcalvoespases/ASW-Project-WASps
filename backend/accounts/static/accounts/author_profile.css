@@ -11,28 +11,94 @@
     background-color: #333;
 }
 
+/* Base común: tamaño, forma y sombra */
 .profile-avatar {
     width: 120px;
     height: 120px;
     border-radius: 50% !important;
-    object-fit: cover;
     box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+    background-color: transparent; /* sin fondo sólido */
 }
-.profile-info { margin-left: 0; margin-bottom: 10px; }
+
+/* Modificador para IMG: recorte a círculo con cover */
+.profile-avatar--img {
+    object-fit: cover;
+    display: block;
+}
+
+/* Modificador para fallback con inicial */
+.profile-avatar--fallback {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: transparent;
+    border: 2px solid #fff;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+    font-weight: 800;
+    line-height: 1;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.6);
+}
+
+.profile-info { 
+    margin-left: 0; 
+    margin-bottom: 10px; 
+}
+
+.profile-info-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 10px;
+}
+
 .profile-username {
     font-size: 2rem;
     font-weight: bold;
     color: #fff;
     text-shadow: 1px 1px 3px rgba(0,0,0,0.7);
+    margin: 0;
 }
-.profile-bio { margin-top: 60px; padding: 0 2rem; color: #555; }
+
+.profile-bio { 
+    margin-top: 10px; 
+    padding: 0; 
+    color: #e0e0e0;
+    font-size: 15px;
+    line-height: 1.5;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.6);
+}
+
 .profile-nickname {
     font-size: 1rem;
     font-weight: 400;
-    color: #e0e0e0; /* Un gris claro para que no destaque tanto */
+    color: #e0e0e0;
     text-shadow: 1px 1px 2px rgba(0,0,0,0.6);
-    margin-top: -5px; /* Un pequeño ajuste para que esté más cerca del nombre principal */
+    margin-top: 2px;
+    margin-bottom: 0;
 }
+
+.btn-edit-profile {
+    padding: 8px 16px;
+    background: rgba(255, 255, 255, 0.9);
+    color: #14171a;
+    border-radius: 9999px;
+    font-weight: 600;
+    font-size: 14px;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    display: inline-block;
+}
+
+.btn-edit-profile:hover {
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+
 .posts-section-title {
     margin-top: 2rem;
     margin-bottom: 1rem;
@@ -65,5 +131,5 @@
     color: #F5B800;
     text-shadow: 1px 1px 2px rgba(0,0,0,0.6);
     margin-top: 5px;
-    display: block; /* Para que ocupe su propia línea */
+    display: block;
 }

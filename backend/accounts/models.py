@@ -185,7 +185,7 @@ class CustomUser(AbstractUser):
     )
     
     avatar_url = models.URLField(
-        max_length=500, 
+        max_length=500,
         blank=True,
         help_text="URL de la imagen de perfil. Puede ser sincronizada desde Google o subida por el usuario."
     )
@@ -247,6 +247,17 @@ class CustomUser(AbstractUser):
         # Cuando implementes comentarios, descomentar:
         # return self.comment_set.count()
         return 0  # Por ahora retorna 0 hasta implementar comentarios
+    
+    def days_since_joined(self):
+        """
+        Calcula los días transcurridos desde que el usuario se unió.
+        
+        Returns:
+            int: Número de días desde date_joined
+        """
+        from datetime import datetime, timezone
+        now = datetime.now(timezone.utc)
+        return (now - self.date_joined).days
     
     def update_google_info(self, google_id):
         """
