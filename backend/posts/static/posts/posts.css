@@ -1,3 +1,53 @@
+/* Indicador de voto junto a la fecha */
+.vote-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 1px;
+    margin-right: 2px;
+}
+.vote-value {
+    font-weight: bold;
+    font-size: 16px;
+}
+.vote-value.up {
+    color: #1f7a1f !important;
+}
+.vote-value.down {
+    color: #b63131 !important;
+}
+.triangle-up.voted {
+    color: #1f7a1f !important;
+    font-size: 18px;
+    margin-left: 2px;
+}
+.triangle-down.voted {
+    color: #b63131 !important;
+    font-size: 18px;
+    margin-left: 2px;
+}
+/* Triángulos de votos en posts */
+.triangle-up {
+    color: #bbb;
+    font-size: 14px;
+    margin-right: 2px;
+    vertical-align: middle;
+    transition: color 0.2s;
+}
+.triangle-up.voted {
+    color: #1f7a1f !important;
+    font-size: 14px;
+}
+.triangle-down {
+    color: #bbb;
+    font-size: 14px;
+    margin-left: 2px;
+    vertical-align: middle;
+    transition: color 0.2s;
+}
+.triangle-down.voted {
+    color: #b63131 !important;
+    font-size: 14px;
+}
 /* === VOTE & SAVE COLORS FOR POSTS (igual que comments) === */
 .post-upvote:focus-visible {
     background-color: var(--color-vote-up-strong);
@@ -49,7 +99,26 @@
 .page-title { color: var(--color-wasp-yellow-light); font-size: 18px; font-weight: 500; margin-bottom: 20px; padding-left: 12px; }
 
 /* Cards */
-.post-card { background-color: var(--color-surface); border: 1px solid var(--color-border); border-left: 3px solid var(--color-wasp-yellow-dark); border-radius: 4px; margin-bottom: 10px; overflow: hidden; transition: all 0.2s; }
+.post-card {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-left: 3px solid var(--color-wasp-yellow-dark);
+    border-radius: var(--radius-lg);
+    margin-bottom: 10px;
+    overflow: hidden;
+    transition: all 0.2s;
+}
+.post-author {
+    color: var(--color-wasp-yellow);
+    font-size: 14px;
+}
+.post-author:hover {
+    color: var(--color-wasp-yellow-light);
+}
+.server {
+    color: var(--color-text-secondary);
+    font-size: 14px;
+}
 .post-card:hover { border-left-color: var(--color-wasp-yellow); border-color: var(--color-wasp-yellow-dark); background-color: var(--color-surface-hover); }
 
 /* Layout */
@@ -67,16 +136,31 @@
 .post-header { display:flex; align-items:center; margin-bottom:8px; font-size:12px; color: var(--color-text-secondary); }
 .post-community { font-weight:700; color: var(--color-wasp-gold); margin-right:4px; }
 .post-meta { font-size:12px; color: var(--color-text-secondary); }
-.post-author { color: var(--color-text-secondary); }
-.post-author:hover { color: var(--color-wasp-yellow); }
+.post-author {
+    color: var(--color-wasp-yellow);
+        font-size: 14px;
+}
+.post-author:hover {
+    color: var(--color-wasp-yellow-light);
+}
 .post-time { color: var(--color-text-secondary); }
 
 /* Timestamp tooltip */
-.post-timestamp { position: relative; cursor: help; color: var(--color-text-secondary); border-bottom: 1px dotted var(--color-text-secondary); transition: all 0.2s; }
-.post-timestamp:hover { color: var(--color-wasp-yellow); border-bottom-color: var(--color-wasp-yellow); }
-.post-timestamp::before { content: attr(data-tooltip); position:absolute; bottom:120%; left:50%; transform: translateX(-50%); background: linear-gradient(135deg,#1A1A1B 0%, #0D0D0D 100%); color:#E0E0E0; padding:8px 12px; border-radius:6px; border:1px solid var(--color-wasp-yellow); box-shadow: 0 4px 12px rgba(245,184,0,0.3); font-size:11px; font-weight:500; white-space: nowrap; line-height:1.4; opacity:0; visibility:hidden; transition: all 0.3s ease; z-index:1000; }
-.post-timestamp::after { content:''; position:absolute; bottom:110%; left:50%; transform: translateX(-50%); border:6px solid transparent; border-top-color: var(--color-wasp-yellow); opacity:0; visibility:hidden; transition: all 0.3s ease; z-index:1000; }
-.post-timestamp:hover::before, .post-timestamp:hover::after { opacity:1; visibility:visible; }
+.post-timestamp {
+    color: var(--color-text-secondary);
+    border-bottom: none;
+    cursor: default;
+    transition: none;
+}
+.post-timestamp:hover {
+    color: var(--color-text-secondary);
+    border-bottom: none;
+}
+.post-timestamp::before,
+.post-timestamp::after {
+    display: none !important;
+    content: none !important;
+}
 
 /* Title & links */
 .post-title { font-size:18px; font-weight:500; color:#E0E0E0; line-height:1.4; }
@@ -90,7 +174,17 @@
 .post-thumbnail { width:96px; height:72px; object-fit:cover; border-radius:4px; margin-right:8px; border:1px solid var(--color-wasp-yellow-dark); }
 
 /* Footer */
-.post-footer { display:flex; align-items:center; gap:8px; margin-top:8px; margin-left:10px; padding-right:10px; }
+.post-footer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    margin-left: 10px;
+    padding-right: 10px;
+    padding-bottom: var(--space-12);
+    border-top: 1px solid var(--color-border);
+    padding-top: var(--space-1);
+}
 .post-admin-actions { margin-left:auto; display:flex; align-items:center; gap:8px; }
 .btn-edit, .btn-delete { background:none; border:none; cursor:pointer; padding:4px; border-radius:4px; transition: all 0.2s; display:flex; align-items:center; }
 .btn-edit:hover, .btn-delete:hover { background-color: rgba(245,184,0,0.12); }
