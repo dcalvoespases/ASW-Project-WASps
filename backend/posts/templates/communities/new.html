@@ -12,17 +12,7 @@
             <p>Inicia una nueva colmena para tu afición</p>
         </div>
 
-        {% if messages %}
-        <div class="messages-container" style="padding: 10px; margin-bottom: 15px;">
-            <ul class="messages" style="list-style: none; padding: 0; margin: 0;">
-                {% for message in messages %}
-                <li class="alert alert-{{ message.tags }}" style="background-color: #a03; color: white; padding: 10px; border-radius: 4px; font-weight: bold;">
-                    {{ message }}
-                </li>
-                {% endfor %}
-            </ul>
-        </div>
-        {% endif %}
+        {# Messages are rendered globally via templates/components/messages.html included in base.html #}
         {% if form.non_field_errors %}
         <div class="error-message">
             <strong>Errores en el formulario:</strong>

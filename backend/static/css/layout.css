@@ -16,6 +16,20 @@
 .header-logo-img { height: 38px; width: auto; object-fit: contain; }
 .header-title { color: var(--color-wasp-yellow); font-size: 32px; font-weight: 900; letter-spacing: 2px; text-shadow: 0 0 20px rgba(245,184,0,0.3); }
 
+/* Header actions and user menu */
+.header-actions { display: flex; align-items: center; gap: 10px; margin-left: 16px; }
+.header-right { display: flex; align-items: center; gap: 12px; }
+
+.user-menu { position: relative; }
+.user-menu > summary { list-style: none; cursor: pointer; padding: 6px 10px; border: 1px solid #2e2e2e; border-radius: 8px; background: #1f1f1f; color: #eaeaea; font-weight: 500; }
+.user-menu > summary::-webkit-details-marker { display: none; }
+.user-menu[open] > summary { background: #252525; }
+
+.user-menu-dropdown { position: absolute; right: 0; margin-top: 8px; background: #141414; border: 1px solid #2b2b2b; border-radius: 10px; min-width: 220px; padding: 8px 0; box-shadow: 0 10px 24px rgba(0,0,0,0.45); z-index: 200; }
+.user-menu-dropdown a, .user-menu-dropdown button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 14px; background: transparent; border: 0; color: #eaeaea; text-decoration: none; text-align: left; font: inherit; cursor: pointer; }
+.user-menu-dropdown a:hover, .user-menu-dropdown button:hover { background: #1f1f1f; }
+.user-menu-dropdown form { margin: 0; }
+
 .footer { text-align: center; padding: 24px 0; font-size: 14px; color: var(--color-text-secondary); }
 
 /* Message list */

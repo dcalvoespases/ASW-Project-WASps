@@ -5,15 +5,7 @@
 
 
 {% block content %}
-    {% if messages %}
-        <div class="messages-container">
-            <ul class="messages">
-                {% for message in messages %}
-                    <li class="alert alert-{{ message.tags }}">{{ message }}</li>
-                {% endfor %}
-            </ul>
-        </div>
-    {% endif %}
+    {# Messages are rendered globally via templates/components/messages.html included in base.html #}
 
     {% if community and community.banner_url %}
     <div class="community-banner-container">

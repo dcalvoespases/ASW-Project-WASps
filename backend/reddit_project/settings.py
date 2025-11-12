@@ -83,6 +83,7 @@ ACCOUNT_DEFAULT_HTTP_PROTOCOL = 'https' if not DEBUG else 'http'
 SOCIALACCOUNT_AUTO_SIGNUP = True
 SOCIALACCOUNT_EMAIL_VERIFICATION = 'none'
 SOCIALACCOUNT_ONLY = True  # Solo permitir login con OAuth (sin email/password)
+SOCIALACCOUNT_LOGIN_ON_GET = True  # Ir directamente a Google sin página intermedia
 
 # Adapter personalizado para manejar la creación de usuarios desde Google
 SOCIALACCOUNT_ADAPTER = 'accounts.adapters.CustomSocialAccountAdapter'
