@@ -3,9 +3,9 @@
 
 {% block head_title %}{{ page_title }}{% endblock %}
 
-{% block extra_head %}
-<link rel="stylesheet" href="{% static 'posts/posts.css' %}">
-<link rel="stylesheet" href="{% static 'accounts/author_profile.css' %}">
+{% block extra_css %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'accounts/author_profile.css' %}">
 {% endblock %}
 
 {% block content %}
@@ -13,22 +13,26 @@
 
     <!-- Cabecera del Perfil -->
     <div class="profile-header">
-        <img src="{{ author.banner_url }}" alt="Banner de {{ author.username }}" class="profile-banner" onerror="this.style.display='none';">
+        {% if author.banner_url %}
+            <img src="{{ author.banner_url }}" alt="Banner de {{ author.username }}" class="profile-banner">
+        {% endif %}
         <div class="profile-avatar-container">
-            <img src="{{ author.avatar_url }}" alt="Avatar de {{ author.username }}" class="profile-avatar" onerror="this.style.display='none';">
+            {% if author.avatar_url %}
+                <img src="{{ author.avatar_url }}" alt="Avatar de {{ author.username }}" class="profile-avatar">
+            {% endif %}
             <div class="profile-info">
-                <h1 class="profile-username">{{ author.name }}</h1>
+                <h1 class="profile-username">{{ author.get_display_name }}</h1>
                 <p class="profile-nickname">@{{ author.username }}</p>
-                
-                <!-- ESTE ES EL PROBLEMA -->
                 <div class="profile-metadata"> 
-                    <p class="join-date">
-                        Se unió hace {{author.date_joined|timesince}}
+                    <p class="join-date">Se unió hace {{ days_since_joined }} días</p>
+                    <p class="profile-signup-date" style="display: flex; align-items: center; gap: 6px; color: #ccc; font-size: 1rem; margin-top: 2px;">
+                        <span style="font-size: 1.2em;">&#x1F382;</span>
+                        Fecha de inscripción: {{ author.date_joined|date:"j \\d\\e F \\d\\e Y" }}
                     </p>
-                </div>
-
-                <div class="profile-bio">
-                    <p>{{ author.bio|linebreaksbr }}</p>
+                    <p class="profile-counts">
+                        <span><strong>{{ author.post_count }}</strong> Posts</span> · 
+                        <span><strong>{{ author.comment_count }}</strong> Comments</span>
+                    </p>
                 </div>
             </div>
         </div>

@@ -8,6 +8,7 @@ from django.views.decorators.http import require_http_methods
 from django.views.decorators.csrf import csrf_exempt
 from django.http import JsonResponse
 from django.conf import settings
+from datetime import datetime, timezone
 from google.oauth2 import id_token
 from google.auth.transport import requests as google_requests
 from urllib.parse import urlencode
@@ -279,19 +280,26 @@ def author_profile(request, username):
     if tab == 'comentarios':
         user_comments = Comment.objects.filter(user=author).select_related('user', 'post').order_by('-created_at')
 
+    now = datetime.now(timezone.utc)
+    days_since_joined = (now - author.date_joined).days
+
     context = {
-        'author': author,  # Pasar el objeto 'author' completo
+        'author': author,
         'posts': posts,
         'saved_posts': saved_posts,
         'saved_comments': saved_comments,
         'user_comments': user_comments,
         'page_title': f'Perfil de {author.username}',
-        'tab': tab
+        'tab': tab,
+        'days_since_joined': days_since_joined
     }
 
     # Pasar reply_to desde la querystring para que los includes de comentarios
     # puedan renderizar el formulario inline cuando se solicite (sin JS).
     context['reply_to'] = request.GET.get('reply_to')
 
-    # Renderizar la plantilla con el contexto
+    # Pasar reply_to desde la querystring para que los includes de comentarios
+    # puedan renderizar el formulario inline cuando se solicite (sin JS).
+    context['reply_to'] = request.GET.get('reply_to')
+
     return render(request, 'accounts/author_profile.html', context)

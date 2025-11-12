@@ -232,7 +232,7 @@ class CustomUser(AbstractUser):
         Returns:
             int: Número de posts
         """
-        return self.post_set.count()
+        return self.posts.count()
     
     @property
     def comment_count(self):
