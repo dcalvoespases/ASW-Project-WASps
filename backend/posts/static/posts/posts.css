@@ -1,3 +1,48 @@
+/* === VOTE & SAVE COLORS FOR POSTS (igual que comments) === */
+.post-upvote:focus-visible {
+    background-color: var(--color-vote-up-strong);
+    border-color: var(--color-vote-up-strong);
+}
+
+/* --- Al final del archivo para máxima prioridad --- */
+.post-upvote.voted, .vote-button.post-upvote.voted {
+    background-color: var(--color-vote-up) !important;
+    border: 1px solid var(--color-vote-up) !important;
+    color: #1f7a1f !important;
+}
+.post-downvote.voted, .vote-button.post-downvote.voted {
+    background-color: var(--color-vote-down) !important;
+    border: 1px solid var(--color-vote-down) !important;
+    color: #b63131 !important;
+}
+
+.post-downvote {
+    color: #b63131;
+}
+.post-downvote.voted {
+    background-color: var(--color-vote-down);
+    border: 1px solid var(--color-vote-down);
+}
+.post-downvote:hover,
+.post-downvote:focus-visible {
+    background-color: var(--color-vote-down-strong);
+    border-color: var(--color-vote-down-strong);
+}
+
+.post-save {
+    color: #F5B800;
+}
+.post-save.saved {
+    background-color: var(--color-wasp-yellow);
+    border: 1px solid var(--color-wasp-yellow);
+    color: #0A0A0A;
+}
+.post-save:hover,
+.post-save:focus-visible {
+    background-color: var(--color-wasp-yellow-dark);
+    border-color: var(--color-wasp-yellow-dark);
+    color: #fff;
+}
 /* Post-specific styles */
 
 /* Page title */
