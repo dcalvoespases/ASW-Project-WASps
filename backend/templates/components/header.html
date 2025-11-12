@@ -7,19 +7,40 @@
         <a href="{% url 'posts_index' %}">
             <span class="header-title">WASps</span>
         </a>
+
+        <!-- Acciones principales junto al logo/título -->
+        <nav class="header-actions">
+                <a href="{% url 'community_list' %}"
+                    class="btn btn-secondary">Comunidades</a>
+
+            <a href="{% if user.is_authenticated %}{% url 'posts_new' %}{% else %}{% url 'google_login' %}{% endif %}"
+               class="btn btn-primary">+ Crear Post</a>
+
+            <a href="{% if user.is_authenticated %}{% url 'community_new' %}{% else %}{% url 'google_login' %}{% endif %}"
+               class="btn btn-primary">Crear Comunidad</a>
+        </nav>
     </div>
 
-    <div class="header-nav-actions">
-
-        <a href="{% url 'community_list' %}" class="btn btn-secondary">Comunidades</a>
-
+    <!-- Lado derecho: menú de usuario -->
+    <div class="header-right">
         {% if user.is_authenticated %}
+            <details class="user-menu">
+                <summary class="user-menu-summary">{{ user.username }} ▾</summary>
+                <div class="user-menu-dropdown">
+                    <a href="{% url 'accounts:author_profile' username=user.username %}">👤 Perfil</a>
+                    <a href="{% url 'accounts:accounts_profile' %}">⚙️ Configuración</a>
+                    <form method="post" action="{% url 'accounts:accounts_logout' %}">
+                        {% csrf_token %}
+                        <button type="submit">↪️ Cerrar sesión</button>
+                    </form>
+                </div>
+            </details>
         <a href="{% url 'posts_new' %}" class="btn btn-primary">+ Crear Post</a>
 
         <a href="{% url 'community_new' %}" class="btn btn-primary">+ Crear Comunidad</a>
 
         {% else %}
-    <a href="{% url 'accounts:accounts_login' %}" class="btn btn-primary">Inicia sesión</a>
+            <a href="{% url 'google_login' %}" class="btn btn-primary">Inicia sesión</a>
         {% endif %}
     </div>
 </header>
