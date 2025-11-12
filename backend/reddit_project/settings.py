@@ -283,10 +283,8 @@ AWS_QUERYSTRING_AUTH = True
 AWS_S3_OBJECT_PARAMETERS = {"CacheControl": "max-age=86400"}
 AWS_S3_FILE_OVERWRITE = False
 
-# URL base de media en S3 (Opción A: público)
 MEDIA_URL = f"https://{AWS_STORAGE_BUCKET_NAME}.s3.{AWS_S3_REGION_NAME}.amazonaws.com/"
 
-# Django 5: configurar storages aquí
 STORAGES = {
     "default": {
         "BACKEND": "reddit_project.storages.MediaRootS3Boto3Storage",
@@ -295,52 +293,3 @@ STORAGES = {
         "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
     },
 }
-
-# # ==============================================
-# # CONFIGURACIÓN DE AWS S3 (CREDENTIALS TEMPORALES)
-# # ==============================================
-#
-# # 1. Backend de Almacenamiento
-# DEFAULT_FILE_STORAGE = 'storages.backends.s3.S3Storage'
-#
-# # 2. Credenciales Temporales de AWS Academy
-# # ¡IMPORTANTE! NUNCA subir estas claves a Git. Deben cargarse desde variables de entorno.
-# import os
-#
-# # Obtén los valores del Learner Lab:
-# AWS_ACCESS_KEY_ID = os.environ.get('AWS_ACCESS_KEY_ID', 'TU_ACCESS_KEY_ID_TEMPORAL')
-# AWS_SECRET_ACCESS_KEY = os.environ.get('AWS_SECRET_ACCESS_KEY', 'TU_SECRET_KEY_TEMPORAL')
-# # ESTO ES CRUCIAL: El token de sesión temporal
-# AWS_S3_SECURITY_TOKEN = os.environ.get('AWS_SESSION_TOKEN', 'TU_SESSION_TOKEN_TEMPORAL')
-#
-# # 3. Configuración del Bucket
-# AWS_STORAGE_BUCKET_NAME = 'wasps-project-media-files'
-# AWS_S3_REGION_NAME = 'us-east-1'
-#
-# # 4. Configuración de URLs y Permisos
-# # Para archivos que son públicos (avatares, imágenes de posts)
-# AWS_QUERYSTRING_AUTH = False
-# AWS_DEFAULT_ACL = 'public-read'
-#
-# # Opcional: Define una subcarpeta dentro del bucket
-# AWS_LOCATION = 'media'
-#
-# # 5. URL Base para el acceso público
-# MEDIA_URL = f'https://{AWS_STORAGE_BUCKET_NAME}.s3.{AWS_S3_REGION_NAME}.amazonaws.com/media/'
-
-
-
-
-
-
-# ==============================================
-# CONFIGURACIÓN DE ALMACENAMIENTO LOCAL (PARA DEBUG)
-# ==============================================
-# Usa el almacenamiento de archivos por defecto de Django
-#DEFAULT_FILE_STORAGE = 'django.core.files.storage.FileSystemStorage'
-
-# Define dónde se guardarán los archivos (en una carpeta 'media' en la raíz)
-#MEDIA_ROOT = BASE_DIR / 'media'
-
-# Define la URL pública para esos archivos
-#MEDIA_URL = '/media/'
