@@ -1,0 +1,74 @@
+{% extends 'posts/base.html' %}
+{% load static %}
+
+{% block title %}Editar Perfil - WASps{% endblock %}
+
+{% block content %}
+
+<div class="create-post-container">
+    <form method="POST" action="{% url 'accounts:accounts_profile' username=user.username %}" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
+            {{ form.name }}
+            {% if form.name.errors %}
+            <div class="error-message">
+                {{ form.name.errors }}
+            </div>
+            {% endif %}
+            <p class="form-help-text">{{ form.name.help_text }}</p>
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.bio.id_for_label }}">{{ form.bio.label }}</label>
+            {{ form.bio }}
+            {% if form.bio.errors %}
+            <div class="error-message">
+                {{ form.bio.errors }}
+            </div>
+            {% endif %}
+            <p class="form-help-text">Máximo 500 caracteres</p>
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.avatar_file.id_for_label }}">{{ form.avatar_file.label }}</label>
+            {% if user.avatar_url %}
+            <div class="current-image-preview">
+                <img src="{{ user.avatar_url }}" alt="Avatar actual" class="avatar-preview-small">
+                <span class="preview-label">Avatar actual</span>
+            </div>
+            {% endif %}
+            {{ form.avatar_file }}
+            {% if form.avatar_file.errors %}
+            <div class="error-message">
+                {{ form.avatar_file.errors }}
+            </div>
+            {% endif %}
+            <p class="form-help-text">{{ form.avatar_file.help_text }}</p>
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.banner_file.id_for_label }}">{{ form.banner_file.label }}</label>
+            {% if user.banner_url %}
+            <div class="current-image-preview">
+                <img src="{{ user.banner_url }}" alt="Banner actual" class="banner-preview-small">
+                <span class="preview-label">Banner actual</span>
+            </div>
+            {% endif %}
+            {{ form.banner_file }}
+            {% if form.banner_file.errors %}
+            <div class="error-message">
+                {{ form.banner_file.errors }}
+            </div>
+            {% endif %}
+            <p class="form-help-text">{{ form.banner_file.help_text }}</p>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">💾 Guardar cambios</button>
+            <a href="{% url 'accounts:profile' username=user.username %}" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
