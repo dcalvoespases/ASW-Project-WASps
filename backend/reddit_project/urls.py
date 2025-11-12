@@ -16,6 +16,9 @@ urlpatterns = [
     # ===== RUTAS DE COMENTARIOS =====
     path('', include('comments.urls')),
 
+     # ===== RUTAS DE COMUNIDADES =====
+    path('', include('communities.urls')),
+
 ]
 
 if settings.DEBUG:

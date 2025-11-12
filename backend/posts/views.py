@@ -4,7 +4,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_http_methods, require_POST
 from django.contrib import messages
-from .models import Post, Community
+from .models import Post
 #from django.contrib.auth.models import User
 import json
 from django.views.decorators.csrf import csrf_exempt
@@ -12,7 +12,7 @@ from django.views.decorators.http import require_http_methods
 from django.db.models import Count, F
 from django.db.models.functions import Coalesce
 from django.contrib import messages
-from .forms import PostForm, CommunityForm
+from .forms import PostForm
 from django.contrib.auth import get_user_model
 from django.db.models import Count, F, IntegerField, Value as V
 from comments.models import Comment
@@ -169,143 +169,6 @@ def create(request):
             'form': form
         }
         return render(request, 'posts/new.html', context)
-
-
-def community_list(request):
-    """
-    GET /communities/
-    Muestra la página de "Lista de Comunidades" con filtros
-    """
-    scope = request.GET.get('scope', 'local')
-    sort = request.GET.get('sort', 'miembros') # Ordenar por más miembros por defecto
-
-    # Anotamos (calculamos) el número de suscriptores y posts
-    qs = Community.objects.annotate(
-        subscriber_count=Count('subscribers', distinct=True),
-        post_count=Count('posts', distinct=True)
-    )
-
-    # 1. Filtrar por ÁMBITO (scope)
-    if scope == 'suscritos' and request.user.is_authenticated:
-        qs = qs.filter(subscribers=request.user)
-    else:
-        # Si no está logueado o es 'local', mostramos todo
-        scope = 'local'
-
-    # 2. Filtrar por ORDEN (sort)
-    if sort == 'nuevo':
-        qs = qs.order_by('-created_at')
-    elif sort == 'alfabetico':
-        qs = qs.order_by('name')
-    elif sort == 'publicaciones':
-        qs = qs.order_by('-post_count', 'name')
-    else:
-        # 'miembros' es el orden por defecto
-        sort = 'miembros'
-        qs = qs.order_by('-subscriber_count', 'name')
-
-    context = {
-        'communities': qs,
-        'scope': scope,
-        'sort': sort,
-        'page_title': 'Explorar Comunidades' # Título para la plantilla
-    }
-    return render(request, 'communities/list.html', context)
-
-
-def community_show(request, slug):
-    """
-    GET /c/<slug>/
-    Muestra la página de "Ver una Comunidad" y sus posts
-    """
-    community = get_object_or_404(Community, slug=slug)
-    posts = Post.objects.filter(community=community).order_by('-created_at')
-
-    context = {
-        'community': community,
-        'posts': posts,
-        'page_title': f'c/{community.name}' # Título dinámico
-    }
-    return render(request, 'posts/index.html', context)
-
-
-@login_required
-def community_new(request):
-    """
-    GET /communities/new/
-    Muestra el formulario para crear una comunidad
-    """
-    form = CommunityForm()
-    context = {'form': form}
-    # Usamos la plantilla que creaste en 'communities/'
-    return render(request, 'communities/new.html', context)
-
-
-# posts/views.py
-
-@login_required
-@require_POST
-def community_create(request):
-
-    # --- DEBUG DE LA PETICIÓN (NIVEL 1) ---
-    print("="*50)
-    print("Petición POST recibida en community_create")
-    print(f"Datos de request.POST: {request.POST}")
-    print(f"Datos de request.FILES: {request.FILES}") # <-- ¡LA LÍNEA MÁS IMPORTANTE!
-    print("="*50)
-
-    form = CommunityForm(request.POST, request.FILES)
-
-    if form.is_valid():
-        print("--- DEBUG: Formulario válido. ---")
-
-        community = form.save(commit=False)
-
-        # --- DEBUG DEL MODELO (NIVEL 2) ---
-        print(f"--- DEBUG: Avatar en el modelo (antes de .save()): {community.avatar_url}")
-        print(f"--- DEBUG: Banner en el modelo (antes de .save()): {community.banner_url}")
-
-        try:
-            community.owner = request.user
-            community.save()
-            print("--- DEBUG: community.save() tuvo éxito! ---")
-
-            community.subscribers.add(request.user)
-            messages.success(request, f"Comunidad 'c/{community.slug}' creada exitosamente")
-            return redirect('community_show', slug=community.slug)
-
-        except Exception as e:
-            print("="*80)
-            print("¡ERROR DE SUBIDA DE GOOGLE CLOUD CAPTURADO!")
-            print(f"El error real es: {e}")
-            print("="*80)
-            raise e
-
-    else:
-        # --- DEBUG DE FORMULARIO INVÁLIDO ---
-        print("--- DEBUG: El formulario NO es válido. ---")
-        print(f"--- Errores del formulario: {form.errors.as_json()} ---")
-
-        context = {'form': form}
-        return render(request, 'communities/new.html', context, status=422)
-
-@login_required
-@require_POST
-def community_subscribe(request, slug):
-    community = get_object_or_404(Community, slug=slug)
-    community.subscribers.add(request.user)
-    messages.success(request, f"Te has suscrito a c/{community.name}")
-    return redirect('community_list') # Vuelve a la lista
-
-
-@login_required
-@require_POST
-def community_unsubscribe(request, slug):
-    community = get_object_or_404(Community, slug=slug)
-    community.subscribers.remove(request.user)
-    messages.success(request, f"Has dejado de seguir a c/{community.name}")
-    return redirect('community_list') # Vuelve a la lista
-
 
 
 def edit(request, post_id):

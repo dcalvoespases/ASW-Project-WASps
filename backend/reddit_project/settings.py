@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     'posts',
     'accounts',
     'comments',
+    'communities',
     
     'allauth',
     'allauth.account',
@@ -207,9 +208,6 @@ STATICFILES_DIRS = [
 ]
 
 
-# WhiteNoise configuration for serving static files in production
-STATICFILES_STORAGE = "whitenoise.storage.CompressedStaticFilesStorage"
-
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
@@ -277,50 +275,71 @@ LOGGING = {
     },
 }
 
-# ==============================================
-# CONFIGURACIÓN DE GOOGLE CLOUD STORAGE (MEDIA)
-# ==============================================
-# from google.oauth2 import service_account
+AWS_STORAGE_BUCKET_NAME = "wasps-project-media-files"
+AWS_S3_REGION_NAME = "us-east-1"
+AWS_DEFAULT_ACL = None
+AWS_QUERYSTRING_AUTH = True
+AWS_S3_OBJECT_PARAMETERS = {"CacheControl": "max-age=86400"}
+AWS_S3_FILE_OVERWRITE = False
+
+# URL base de media en S3 (Opción A: público)
+MEDIA_URL = f"https://{AWS_STORAGE_BUCKET_NAME}.s3.{AWS_S3_REGION_NAME}.amazonaws.com/"
+
+# Django 5: configurar storages aquí
+STORAGES = {
+    "default": {
+        "BACKEND": "reddit_project.storages.MediaRootS3Boto3Storage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+    },
+}
+
+# # ==============================================
+# # CONFIGURACIÓN DE AWS S3 (CREDENTIALS TEMPORALES)
+# # ==============================================
 #
-# # 1. Carga las credenciales desde el archivo .json
-# #    Asegúrate de que 'gcloud-service-key.json' esté en la carpeta raíz (junto a manage.py)
-# try:
-#     GOOGLE_APPLICATION_CREDENTIALS_PATH = BASE_DIR / 'gcloud-service-key.json'
+# # 1. Backend de Almacenamiento
+# DEFAULT_FILE_STORAGE = 'storages.backends.s3.S3Storage'
 #
-#     # ESTA ES LA LÍNEA CLAVE: Asigna las credenciales cargadas a la CONFIGURACIÓN
-#     # que 'django-storages' SÍ entiende.
-#     GS_CREDENTIALS = service_account.Credentials.from_service_account_file(
-#         str(GOOGLE_APPLICATION_CREDENTIALS_PATH)
-#     )
-# except FileNotFoundError:
-#     print("="*80)
-#     print("ADVERTENCIA: El archivo 'gcloud-service-key.json' no se encontró.")
-#     print("La subida de archivos a Google Cloud fallará.")
-#     print("="*80)
-#     GS_CREDENTIALS = None
+# # 2. Credenciales Temporales de AWS Academy
+# # ¡IMPORTANTE! NUNCA subir estas claves a Git. Deben cargarse desde variables de entorno.
+# import os
 #
-# # 2. Asigna el backend de almacenamiento
-# DEFAULT_FILE_STORAGE = 'storages.backends.gcloud.GoogleCloudStorage'
+# # Obtén los valores del Learner Lab:
+# AWS_ACCESS_KEY_ID = os.environ.get('AWS_ACCESS_KEY_ID', 'TU_ACCESS_KEY_ID_TEMPORAL')
+# AWS_SECRET_ACCESS_KEY = os.environ.get('AWS_SECRET_ACCESS_KEY', 'TU_SECRET_KEY_TEMPORAL')
+# # ESTO ES CRUCIAL: El token de sesión temporal
+# AWS_S3_SECURITY_TOKEN = os.environ.get('AWS_SESSION_TOKEN', 'TU_SESSION_TOKEN_TEMPORAL')
 #
-# # 3. Asigna el bucket y el ID de proyecto
-# GS_BUCKET_NAME = 'wasps-project-media-bucket-2025'
+# # 3. Configuración del Bucket
+# AWS_STORAGE_BUCKET_NAME = 'wasps-project-media-files'
+# AWS_S3_REGION_NAME = 'us-east-1'
 #
-# # 4. ¡IMPORTANTE! Reemplaza 'wasps-project' con tu ID de proyecto real.
-# #    Lo puedes ver en la página de inicio de la consola de Google Cloud.
-# GS_PROJECT_ID = 'wasps-project'  # <-- REVISA Y CAMBIA ESTO
+# # 4. Configuración de URLs y Permisos
+# # Para archivos que son públicos (avatares, imágenes de posts)
+# AWS_QUERYSTRING_AUTH = False
+# AWS_DEFAULT_ACL = 'public-read'
 #
-# # 5. Configura la URL de medios y los permisos de lectura
-# MEDIA_URL = f"https://storage.googleapis.com/{GS_BUCKET_NAME}/"
-# GS_QUERYSTRING_AUTH = False # Hace que las URLs sean limpias y públicas (requiere permisos 'allUsers')
+# # Opcional: Define una subcarpeta dentro del bucket
+# AWS_LOCATION = 'media'
+#
+# # 5. URL Base para el acceso público
+# MEDIA_URL = f'https://{AWS_STORAGE_BUCKET_NAME}.s3.{AWS_S3_REGION_NAME}.amazonaws.com/media/'
+
+
+
+
+
 
 # ==============================================
 # CONFIGURACIÓN DE ALMACENAMIENTO LOCAL (PARA DEBUG)
 # ==============================================
 # Usa el almacenamiento de archivos por defecto de Django
-DEFAULT_FILE_STORAGE = 'django.core.files.storage.FileSystemStorage'
+#DEFAULT_FILE_STORAGE = 'django.core.files.storage.FileSystemStorage'
 
 # Define dónde se guardarán los archivos (en una carpeta 'media' en la raíz)
-MEDIA_ROOT = BASE_DIR / 'media'
+#MEDIA_ROOT = BASE_DIR / 'media'
 
 # Define la URL pública para esos archivos
-MEDIA_URL = '/media/'
+#MEDIA_URL = '/media/'
