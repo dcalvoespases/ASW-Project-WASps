@@ -8,75 +8,7 @@ from django.contrib.staticfiles.storage import staticfiles_storage
 from django.templatetags.static import static
 from django.core.files.storage import default_storage
 from django.conf import settings
-
-
-class Community(models.Model):
-    name = models.CharField(
-        max_length=50,
-        unique=True,
-        help_text="El ID único de la comunidad (p.ej. 'tecnologia'). Sin espacios, solo letras, números y guiones bajos.",
-        validators=[
-            RegexValidator(
-                regex=r'^[a-zA-Z0-9_]+$', # Solo letras, números, _
-                message="El ID solo puede contener letras, números y guiones bajos (_)."
-            )
-        ]
-    )
-
-
-    slug = models.SlugField(max_length=50, unique=True, blank=True, editable=False)
-
-    display_name = models.CharField(max_length=100, blank=True, help_text="El nombre público de la comunidad (p.ej. 'Tecnología y Gadgets')")
-    description = models.TextField(blank=True, default='')
-
-    avatar_url = models.ImageField(
-        upload_to='communities/avatars/',
-        blank=True,
-        null=True,
-        help_text="Sube un avatar para la comunidad (opcional)"
-    )
-    banner_url = models.ImageField(
-        upload_to='communities/banners/',
-        blank=True,
-        null=True,
-        help_text="Sube un banner para la comunidad (opcional)"
-    )
-
-    created_at = models.DateTimeField(auto_now_add=True)
-    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name='owned_communities')
-    subscribers = models.ManyToManyField(settings.AUTH_USER_MODEL, related_name='subscribed_communities', blank=True)
-
-    class Meta:
-        ordering = ['name']
-        verbose_name_plural = "Communities"
-
-    @property
-    def avatar_url_or_default(self):
-        if self.avatar_url and default_storage.exists(self.avatar_url.name):
-            return self.avatar_url.url
-        return static('img/default_avatar.png')
-
-    def save(self, *args, **kwargs):
-        self.slug = slugify(self.name)
-        if not self.display_name:
-            self.display_name = self.name
-        super().save(*args, **kwargs)
-
-    def count_subscribers(self):
-        return self.subscribers.count()
-
-    def count_posts(self):
-        # 'posts' ve del 'related_name' al model Post
-        return self.posts.count()
-
-    def count_comments(self):
-        # Encara no tenim comentaris
-        return 0
-
-
-    def __str__(self):
-        return self.display_name
-
+from communities.models import Community
 
 class Post(models.Model):
     """
