@@ -4,7 +4,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_http_methods, require_POST
 from django.contrib import messages
-from .models import Post, Community
+from .models import Post
 #from django.contrib.auth.models import User
 import json
 from django.views.decorators.csrf import csrf_exempt
@@ -12,7 +12,7 @@ from django.views.decorators.http import require_http_methods
 from django.db.models import Count, F
 from django.db.models.functions import Coalesce
 from django.contrib import messages
-from .forms import PostForm, CommunityForm
+from .forms import PostForm
 from django.contrib.auth import get_user_model
 from django.db.models import Count, F, IntegerField, Value as V
 from comments.models import Comment
@@ -23,22 +23,60 @@ CustomUser = get_user_model()
 
 # ===== CONTROLLER: PostCtrl =====
 
-def index(request):
+def sort_posts_queryset(qs, sort):
     """
-    CONTROLLER ACTION: index
-    GET /posts/ o GET /
-    Muestra todos los posts con los filtros de ámbito y orden
+    Aplica la lógica de ordenación de posts según 'sort'
     """
+    if sort == 'nuevo':
+        qs = qs.order_by('-created_at')
+    elif sort == 'antiguo':
+        qs = qs.order_by('created_at')
+    elif sort == 'popular':
+        qs = qs.annotate(
+            up_count=Count('upvotes', distinct=True),
+            down_count=Count('downvotes', distinct=True),
+        ).annotate(
+            score=Coalesce(F('up_count'), 0) - Coalesce(F('down_count'), 0)
+        ).order_by('-score', '-created_at')
+    elif sort == 'comentarios':
+        qs = qs.annotate(
+            comment_count=Count('comments', distinct=True)
+        ).order_by('-comment_count', '-created_at')
+    else:
+        qs = qs.order_by('-created_at')
+    return qs
 
-    # Renderizar la vista con los datos
+
+def sort_comments_queryset(qs, sort):
+    """
+    Aplica la lógica de ordenación de comments según 'sort'
+    """
+    if sort == 'nuevo':
+        qs = qs.order_by('-created_at')
+    elif sort == 'antiguo':
+        qs = qs.order_by('created_at')
+    elif sort == 'popular':
+        qs = qs.annotate(
+            up_count=Coalesce(Count('upvotes', distinct=True), V(0), output_field=IntegerField()),
+            down_count=Coalesce(Count('downvotes', distinct=True), V(0), output_field=IntegerField()),
+        ).annotate(
+            score_calc=F('up_count') - F('down_count')
+        ).order_by('-score_calc', '-created_at')
+    elif sort == 'comentarios':
+        # no aplica mucho para comments, pero lo dejamos por compatibilidad
+        qs = qs.order_by('-created_at')
+    else:
+        qs = qs.order_by('-created_at')
+    return qs
+
+def index(request):
     scope = request.GET.get('scope', 'local')
     sort = request.GET.get('sort', 'nuevo')
     view = request.GET.get('view', 'posts')
-    
-    if view == 'comments':
-        # Comentarios raíz (evita duplicar hijos en listados globales)
-        comments = Comment.objects.select_related('user').all()
 
+    if view == 'comments':
+        comments = Comment.objects.select_related('user').all()
+        comments = sort_comments_queryset(comments, sort)
         if sort == 'nuevo':
             comments = comments.order_by('-created_at')
         elif sort == 'antiguo':
@@ -55,19 +93,50 @@ def index(request):
         else:
             comments = comments.order_by('-created_at')
 
-        return render(request, 'posts/index.html', {
+        ctx = {
             'view': 'comments',
             'comments': comments,
             'scope': scope,
             'sort': sort,
-        })
+            'reply_to': request.GET.get('reply_to'),
+            'edit_comment_id': request.GET.get('edit_comment_id')
+        }
+        # provide a cleaned query string (without reply_to/edit_comment_id)
+        from urllib.parse import urlencode
+        qdict = request.GET.copy()
+        qdict.pop('reply_to', None)
+        qdict.pop('edit_comment_id', None)
+        ctx['clean_query'] = qdict.urlencode()
+        edit_id = request.GET.get('edit_comment_id')
+        if edit_id:
+            try:
+                ec = Comment.objects.select_related('post').get(id=edit_id)
+                if request.user.is_authenticated and request.user == ec.user:
+                    from comments.forms import EditCommentForm
+                    ctx['edit_form'] = EditCommentForm(instance=ec)
+            except Comment.DoesNotExist:
+                pass
+        return render(request, 'posts/index.html', ctx)
+
+    qs = Post.objects.select_related('user').all().prefetch_related('comments')
 
     qs = Post.objects.select_related('user').all()
+
+    # Filtro por comunidades suscritas
+    if scope == 'subscribed' and request.user.is_authenticated:
+        user = request.user
+        community_ids = user.subscribed_communities.values_list('id', flat=True)
+        qs = qs.filter(community_id__in=community_ids)
+    elif scope == 'local' and request.user.is_authenticated:
+        qs = qs
+
+    # Prefetch comments solo después del filtrado
     qs = qs.prefetch_related('comments')
 
     if scope == 'local' and request.user.is_authenticated:
-        qs = qs
+        qs = qs  # aquí podrías filtrar por algo "local", pero ahora mismo no haces nada
 
+    qs = sort_posts_queryset(qs, sort)
     if sort == 'nuevo':
         qs = qs.order_by('-created_at')
     elif sort == 'antiguo':
@@ -94,6 +163,23 @@ def index(request):
     }
     return render(request, 'posts/index.html', context)
 
+def search(request):
+    q = (request.GET.get('q') or '').strip()
+
+    posts = []
+    comments = []
+
+    if q:
+        posts = Post.objects.filter(title__icontains=q)
+        comments = Comment.objects.filter(content__icontains=q)
+
+    context = {
+        'q': q,
+        'posts': posts,
+        'comments': comments,
+    }
+    return render(request, 'search/results.html', context)
+
 
 def show(request, post_id):
     """
@@ -102,7 +188,55 @@ def show(request, post_id):
     Muestra un post específico
     """
     post = get_object_or_404(Post, id=post_id)
-    comments = post.comments.filter(parent__isnull=True).select_related('user').prefetch_related('replies').order_by('-created_at')
+    # support comment sorting via ?sort=nuevo|antiguo|popular|comentarios
+    sort = request.GET.get('sort', 'nuevo')
+    comments = post.comments.filter(parent__isnull=True).select_related('user').prefetch_related('replies')
+    if sort == 'nuevo':
+        comments = comments.order_by('-created_at')
+    elif sort == 'antiguo':
+        comments = comments.order_by('created_at')
+    elif sort == 'popular':
+        comments = comments.annotate(
+            up_count=Coalesce(Count('upvotes', distinct=True), V(0), output_field=IntegerField()),
+            down_count=Coalesce(Count('downvotes', distinct=True), V(0), output_field=IntegerField()),
+        ).annotate(
+            score_calc=F('up_count') - F('down_count')
+        ).order_by('-score_calc', '-created_at')
+    elif sort == 'comentarios':
+        # For "Mas Comentarios" we want to order by total number of descendant replies
+        # We'll fetch all comments for the post and compute descendant counts in Python
+        all_comments = list(post.comments.select_related('user'))
+        # build children map
+        from collections import defaultdict
+        children = defaultdict(list)
+        id_map = {}
+        for c in all_comments:
+            id_map[c.id] = c
+            parent_id = c.parent_id
+            children[parent_id].append(c.id)
+
+        # memoized recursion to count descendants
+        descendant_cache = {}
+
+        def count_descendants(cid):
+            if cid in descendant_cache:
+                return descendant_cache[cid]
+            total = 0
+            for child_id in children.get(cid, []):
+                total += 1 + count_descendants(child_id)
+            descendant_cache[cid] = total
+            return total
+
+        # compute and attach attribute for sorting
+        for c in all_comments:
+            setattr(c, 'descendant_count', count_descendants(c.id))
+
+        # produce a flattened list sorted by descendant_count desc, then recent
+        comments = sorted(all_comments, key=lambda c: (-getattr(c, 'descendant_count', 0), -c.created_at.timestamp()))
+        # tell template we are returning a flattened, sorted comment list
+        flat_comments_mode = True
+    else:
+        comments = comments.order_by('-created_at')
 
     comment_form = CommentForm()
 
@@ -111,6 +245,142 @@ def show(request, post_id):
         'comments': comments,
         'comment_form': comment_form,
     }
+    # Provide a cleaned query string (without reply_to/edit_comment_id) so
+    # templates can build cancel/next links that don't leave reply/edit flags.
+    from urllib.parse import urlencode
+    qdict = request.GET.copy()
+    qdict.pop('reply_to', None)
+    qdict.pop('edit_comment_id', None)
+    clean_q = qdict.urlencode()
+    context['clean_query'] = clean_q
+    # Pass reply_to so comment components on the post page can render the inline reply form
+    context['reply_to'] = request.GET.get('reply_to')
+    context['sort'] = sort
+    # only set flat mode when computed above
+    if 'flat_comments_mode' in locals():
+        context['flat_comments_mode'] = flat_comments_mode
+    # If an edit was requested via query param, prepare edit form for that comment
+    edit_id = request.GET.get('edit_comment_id')
+    if edit_id:
+        try:
+            edit_comment = Comment.objects.select_related('post').get(id=edit_id)
+            if request.user.is_authenticated and request.user == edit_comment.user:
+                from comments.forms import EditCommentForm
+                context['edit_form'] = EditCommentForm(instance=edit_comment)
+                context['edit_comment_id'] = edit_comment.id
+        except Comment.DoesNotExist:
+            pass
+    else:
+        # Check for a session-based pending edit flag set by the edit endpoint
+        if request.user.is_authenticated:
+            session_key = f'pending_edit_comment_{request.user.id}'
+            pending = request.session.pop(session_key, None)
+            if pending:
+                try:
+                    edit_comment = Comment.objects.select_related('post').get(id=pending)
+                    if request.user == edit_comment.user:
+                        from comments.forms import EditCommentForm
+                        context['edit_form'] = EditCommentForm(instance=edit_comment)
+                        context['edit_comment_id'] = edit_comment.id
+                except Comment.DoesNotExist:
+                    pass
+    return render(request, 'posts/show.html', context)
+
+
+def comments_show(request, post_id):
+    """
+    Dedicated view that shows a post with its comments expanded.
+    This avoids relying on querystring handling and ensures redirects
+    that want the comments view land on a stable route.
+    """
+    post = get_object_or_404(Post, id=post_id)
+    sort = request.GET.get('sort', 'nuevo')
+
+    # Reuse the same comment-loading logic as `show` but ensure we consider
+    # comment-focused rendering (flat mode for 'comentarios', etc.).
+    comments_qs = post.comments.filter(parent__isnull=True).select_related('user').prefetch_related('replies')
+    if sort == 'nuevo':
+        comments = comments_qs.order_by('-created_at')
+    elif sort == 'antiguo':
+        comments = comments_qs.order_by('created_at')
+    elif sort == 'popular':
+        comments = comments_qs.annotate(
+            up_count=Coalesce(Count('upvotes', distinct=True), V(0), output_field=IntegerField()),
+            down_count=Coalesce(Count('downvotes', distinct=True), V(0), output_field=IntegerField()),
+        ).annotate(
+            score_calc=F('up_count') - F('down_count')
+        ).order_by('-score_calc', '-created_at')
+    elif sort == 'comentarios':
+        # compute descendant counts for all comments in the post and return a flattened list
+        all_comments = list(post.comments.select_related('user'))
+        from collections import defaultdict
+        children = defaultdict(list)
+        for c in all_comments:
+            children[c.parent_id].append(c.id)
+
+        descendant_cache = {}
+
+        def count_descendants(cid):
+            if cid in descendant_cache:
+                return descendant_cache[cid]
+            total = 0
+            for child_id in children.get(cid, []):
+                total += 1 + count_descendants(child_id)
+            descendant_cache[cid] = total
+            return total
+
+        for c in all_comments:
+            setattr(c, 'descendant_count', count_descendants(c.id))
+
+        comments = sorted(all_comments, key=lambda c: (-getattr(c, 'descendant_count', 0), -c.created_at.timestamp()))
+        flat_comments_mode = True
+    else:
+        comments = comments_qs.order_by('-created_at')
+
+    comment_form = CommentForm()
+
+    context = {
+        'post': post,
+        'comments': comments,
+        'comment_form': comment_form,
+        'reply_to': request.GET.get('reply_to'),
+        'sort': sort,
+        'view': 'comments'
+    }
+    from urllib.parse import urlencode
+    qdict = request.GET.copy()
+    qdict.pop('reply_to', None)
+    qdict.pop('edit_comment_id', None)
+    context['clean_query'] = qdict.urlencode()
+    if 'flat_comments_mode' in locals():
+        context['flat_comments_mode'] = flat_comments_mode
+
+    # support inline edit if requested
+    edit_id = request.GET.get('edit_comment_id')
+    if edit_id:
+        try:
+            edit_comment = Comment.objects.select_related('post').get(id=edit_id)
+            if request.user.is_authenticated and request.user == edit_comment.user:
+                from comments.forms import EditCommentForm
+                context['edit_form'] = EditCommentForm(instance=edit_comment)
+                context['edit_comment_id'] = edit_comment.id
+        except Comment.DoesNotExist:
+            pass
+    else:
+        # session-based pending edit (from comments.edit_comment GET flow)
+        if request.user.is_authenticated:
+            session_key = f'pending_edit_comment_{request.user.id}'
+            pending = request.session.pop(session_key, None)
+            if pending:
+                try:
+                    edit_comment = Comment.objects.select_related('post').get(id=pending)
+                    if request.user == edit_comment.user:
+                        from comments.forms import EditCommentForm
+                        context['edit_form'] = EditCommentForm(instance=edit_comment)
+                        context['edit_comment_id'] = edit_comment.id
+                except Comment.DoesNotExist:
+                    pass
+
     return render(request, 'posts/show.html', context)
 
 
@@ -138,7 +408,7 @@ def create(request):
     Crea un nuevo post desde el formulario
     Implementa patrón POST-REDIRECT-GET (PRG)
     """
-    form = PostForm(request.POST)
+    form = PostForm(request.POST, request.FILES)
     
     if form.is_valid():
         # Usuario autenticado (Google OAuth)
@@ -151,7 +421,8 @@ def create(request):
                 user=user,
                 community=form.cleaned_data['community'],
                 url=form.cleaned_data.get('url'),
-                body=form.cleaned_data.get('body')
+                body=form.cleaned_data.get('body'),
+                image=form.cleaned_data.get('image'),
             )
             
             messages.success(request, "Post creado exitosamente")
@@ -169,143 +440,6 @@ def create(request):
             'form': form
         }
         return render(request, 'posts/new.html', context)
-
-
-def community_list(request):
-    """
-    GET /communities/
-    Muestra la página de "Lista de Comunidades" con filtros
-    """
-    scope = request.GET.get('scope', 'local')
-    sort = request.GET.get('sort', 'miembros') # Ordenar por más miembros por defecto
-
-    # Anotamos (calculamos) el número de suscriptores y posts
-    qs = Community.objects.annotate(
-        subscriber_count=Count('subscribers', distinct=True),
-        post_count=Count('posts', distinct=True)
-    )
-
-    # 1. Filtrar por ÁMBITO (scope)
-    if scope == 'suscritos' and request.user.is_authenticated:
-        qs = qs.filter(subscribers=request.user)
-    else:
-        # Si no está logueado o es 'local', mostramos todo
-        scope = 'local'
-
-    # 2. Filtrar por ORDEN (sort)
-    if sort == 'nuevo':
-        qs = qs.order_by('-created_at')
-    elif sort == 'alfabetico':
-        qs = qs.order_by('name')
-    elif sort == 'publicaciones':
-        qs = qs.order_by('-post_count', 'name')
-    else:
-        # 'miembros' es el orden por defecto
-        sort = 'miembros'
-        qs = qs.order_by('-subscriber_count', 'name')
-
-    context = {
-        'communities': qs,
-        'scope': scope,
-        'sort': sort,
-        'page_title': 'Explorar Comunidades' # Título para la plantilla
-    }
-    return render(request, 'communities/list.html', context)
-
-
-def community_show(request, slug):
-    """
-    GET /c/<slug>/
-    Muestra la página de "Ver una Comunidad" y sus posts
-    """
-    community = get_object_or_404(Community, slug=slug)
-    posts = Post.objects.filter(community=community).order_by('-created_at')
-
-    context = {
-        'community': community,
-        'posts': posts,
-        'page_title': f'c/{community.name}' # Título dinámico
-    }
-    return render(request, 'posts/index.html', context)
-
-
-@login_required
-def community_new(request):
-    """
-    GET /communities/new/
-    Muestra el formulario para crear una comunidad
-    """
-    form = CommunityForm()
-    context = {'form': form}
-    # Usamos la plantilla que creaste en 'communities/'
-    return render(request, 'communities/new.html', context)
-
-
-# posts/views.py
-
-@login_required
-@require_POST
-def community_create(request):
-
-    # --- DEBUG DE LA PETICIÓN (NIVEL 1) ---
-    print("="*50)
-    print("Petición POST recibida en community_create")
-    print(f"Datos de request.POST: {request.POST}")
-    print(f"Datos de request.FILES: {request.FILES}") # <-- ¡LA LÍNEA MÁS IMPORTANTE!
-    print("="*50)
-
-    form = CommunityForm(request.POST, request.FILES)
-
-    if form.is_valid():
-        print("--- DEBUG: Formulario válido. ---")
-
-        community = form.save(commit=False)
-
-        # --- DEBUG DEL MODELO (NIVEL 2) ---
-        print(f"--- DEBUG: Avatar en el modelo (antes de .save()): {community.avatar_url}")
-        print(f"--- DEBUG: Banner en el modelo (antes de .save()): {community.banner_url}")
-
-        try:
-            community.owner = request.user
-            community.save()
-            print("--- DEBUG: community.save() tuvo éxito! ---")
-
-            community.subscribers.add(request.user)
-            messages.success(request, f"Comunidad 'c/{community.slug}' creada exitosamente")
-            return redirect('community_show', slug=community.slug)
-
-        except Exception as e:
-            print("="*80)
-            print("¡ERROR DE SUBIDA DE GOOGLE CLOUD CAPTURADO!")
-            print(f"El error real es: {e}")
-            print("="*80)
-            raise e
-
-    else:
-        # --- DEBUG DE FORMULARIO INVÁLIDO ---
-        print("--- DEBUG: El formulario NO es válido. ---")
-        print(f"--- Errores del formulario: {form.errors.as_json()} ---")
-
-        context = {'form': form}
-        return render(request, 'communities/new.html', context, status=422)
-
-@login_required
-@require_POST
-def community_subscribe(request, slug):
-    community = get_object_or_404(Community, slug=slug)
-    community.subscribers.add(request.user)
-    messages.success(request, f"Te has suscrito a c/{community.name}")
-    return redirect('community_list') # Vuelve a la lista
-
-
-@login_required
-@require_POST
-def community_unsubscribe(request, slug):
-    community = get_object_or_404(Community, slug=slug)
-    community.subscribers.remove(request.user)
-    messages.success(request, f"Has dejado de seguir a c/{community.name}")
-    return redirect('community_list') # Vuelve a la lista
-
 
 
 def edit(request, post_id):
@@ -342,7 +476,8 @@ def update(request, post_id):
                 title=form.cleaned_data['title'],
                 community=form.cleaned_data['community'],
                 url=form.cleaned_data.get('url'),
-                body=form.cleaned_data.get('body')
+                body=form.cleaned_data.get('body'),
+                image=form.cleaned_data.get('image'),
             )
 
             messages.success(request, "Post actualizado exitosamente")

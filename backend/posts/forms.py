@@ -1,36 +1,6 @@
 # posts/forms.py
 from django import forms
-from .models import Post, Community
-
-
-class CommunityForm(forms.ModelForm):
-    class Meta:
-        model = Community
-        fields = [
-            'name',
-            'display_name',
-            'description',
-            'avatar_url',
-            'banner_url',
-        ]
-        labels = {
-            'name': "ID de la Comunidad (obligatorio)",
-            'display_name': "Nombre Público (opcional)",
-            'description': "Descripción (opcional)",
-            'avatar_url': "Avatar (opcional)",
-            'banner_url': "Banner (opcional)",
-        }
-        help_texts = {
-            'name': "El identificador único para tu comunidad (p.ej. 'tecnologia'). Sin espacios ni caracteres especiales.",
-            'display_name': "El nombre que todos veran (p.ej. 'Tecnologia y Gadgets'). Si se deja en blanco, se utilizara el ID.",
-        }
-
-        widgets = {
-            'name': forms.TextInput(attrs={'class': 'form-input'}),
-            'display_name': forms.TextInput(attrs={'class': 'form-input'}),
-            'description': forms.Textarea(attrs={'class': 'form-textarea', 'rows': 3}),
-
-        }
+from .models import Post
 
 class PostForm(forms.ModelForm):
     """
@@ -39,7 +9,7 @@ class PostForm(forms.ModelForm):
     
     class Meta:
         model = Post
-        fields = ['community', 'title', 'url', 'body']
+        fields = ['community', 'title', 'url', 'body', 'image']
         widgets = {
             'community': forms.Select(attrs={'class': 'form-select'}),
             'title': forms.TextInput(attrs={
@@ -56,12 +26,16 @@ class PostForm(forms.ModelForm):
                 'placeholder': 'Contenido del post (opcional)',
                 'rows': 5,
             }),
+            'image': forms.ClearableFileInput(attrs={
+                 'class': 'form-control',
+            }),
         }
         labels = {
             'community': "Selecciona una Comunidad",
             'title': 'Título',
             'url': 'URL',
             'body': 'Contenido',
+            'image': 'Imagen (opcional)',
         }
     
     def clean_title(self):

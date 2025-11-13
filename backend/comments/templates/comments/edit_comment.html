@@ -1,0 +1,12 @@
+
+{% load static %}
+
+<form action="{% url 'edit_comment' comment.id %}" method="post" class="comment-edit-form">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next|default:request.get_full_path }}">
+    {{ edit_form.as_p }}
+    <div class="comment-actions" style="display:flex; gap:8px;">
+        <button type="submit" name="save" class="btn-reply">Guardar</button>
+        <button type="submit" name="cancel" class="btn-reply-cancel" formnovalidate>Cancelar</button>
+    </div>
+</form>

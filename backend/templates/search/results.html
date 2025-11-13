@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="search-container">
+
+    <h1 class="search-title">Buscador</h1>
+
+    <!-- Barra de búsqueda -->
+    <form action="{% url 'search' %}" method="get" class="search-bar">
+        <input type="search" name="q" placeholder="Buscar publicaciones y comentarios..."
+               value="{{ q|default:'' }}">
+        <button type="submit">Buscar</button>
+    </form>
+
+    {% if q %}
+    <h2>Resultados para: "{{ q }}"</h2>
+
+    <!-- ================================ -->
+    <!-- PUBLICACIONES -->
+    <!-- ================================ -->
+    <section class="search-section">
+        <h3>Publicaciones</h3>
+
+        {% if posts %}
+        <ul class="result-list">
+            {% for post in posts %}
+            <li class="result-item">
+                <a href="{{ post.get_absolute_url }}">
+                    {{ post.title }}
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="result-placeholder">No se han encontrado publicaciones.</p>
+        {% endif %}
+    </section>
+
+    <section class="search-section">
+        <h3>Comentarios</h3>
+
+        {% if comments %}
+        <ul class="result-list">
+            {% for comment in comments %}
+            <li class="result-item">
+                <p class="result-comment-text">
+                    {{ comment.content|truncatechars:200 }}
+                </p>
+
+                {% if comment.post %}
+                <small>
+                    En la publicación:
+                    <a href="{{ comment.post.get_absolute_url }}">
+                        {{ comment.post.title }}
+                    </a>
+                </small>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="result-placeholder">No se han encontrado comentarios.</p>
+        {% endif %}
+    </section>
+
+    {% if not posts and not comments %}
+    <p class="result-placeholder"><strong>No se han encontrado resultados.</strong></p>
+    {% endif %}
+
+    {% else %}
+    <p>Escribe algo en el buscador y pulsa “Buscar”.</p>
+    {% endif %}
+
+</div>
+{% endblock %}

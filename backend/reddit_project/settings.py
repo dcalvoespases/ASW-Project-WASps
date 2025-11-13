@@ -34,6 +34,8 @@ DEBUG = os.environ.get('DEBUG', 'False') == 'True'
 
 ALLOWED_HOSTS = [RAILWAY_URL, 'localhost', '127.0.0.1']
 
+PORT = os.environ.get('PORT', 8000)
+
 CSRF_TRUSTED_ORIGINS = [
     f'https://{RAILWAY_URL}'
 ]
@@ -51,6 +53,7 @@ INSTALLED_APPS = [
     'posts',
     'accounts',
     'comments',
+    'communities',
     
     'allauth',
     'allauth.account',
@@ -83,6 +86,7 @@ ACCOUNT_DEFAULT_HTTP_PROTOCOL = 'https' if not DEBUG else 'http'
 SOCIALACCOUNT_AUTO_SIGNUP = True
 SOCIALACCOUNT_EMAIL_VERIFICATION = 'none'
 SOCIALACCOUNT_ONLY = True  # Solo permitir login con OAuth (sin email/password)
+SOCIALACCOUNT_LOGIN_ON_GET = True  # Ir directamente a Google sin página intermedia
 
 # Adapter personalizado para manejar la creación de usuarios desde Google
 SOCIALACCOUNT_ADAPTER = 'accounts.adapters.CustomSocialAccountAdapter'
@@ -207,9 +211,6 @@ STATICFILES_DIRS = [
 ]
 
 
-# WhiteNoise configuration for serving static files in production
-STATICFILES_STORAGE = "whitenoise.storage.CompressedStaticFilesStorage"
-
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
@@ -277,50 +278,20 @@ LOGGING = {
     },
 }
 
-# ==============================================
-# CONFIGURACIÓN DE GOOGLE CLOUD STORAGE (MEDIA)
-# ==============================================
-# from google.oauth2 import service_account
-#
-# # 1. Carga las credenciales desde el archivo .json
-# #    Asegúrate de que 'gcloud-service-key.json' esté en la carpeta raíz (junto a manage.py)
-# try:
-#     GOOGLE_APPLICATION_CREDENTIALS_PATH = BASE_DIR / 'gcloud-service-key.json'
-#
-#     # ESTA ES LA LÍNEA CLAVE: Asigna las credenciales cargadas a la CONFIGURACIÓN
-#     # que 'django-storages' SÍ entiende.
-#     GS_CREDENTIALS = service_account.Credentials.from_service_account_file(
-#         str(GOOGLE_APPLICATION_CREDENTIALS_PATH)
-#     )
-# except FileNotFoundError:
-#     print("="*80)
-#     print("ADVERTENCIA: El archivo 'gcloud-service-key.json' no se encontró.")
-#     print("La subida de archivos a Google Cloud fallará.")
-#     print("="*80)
-#     GS_CREDENTIALS = None
-#
-# # 2. Asigna el backend de almacenamiento
-# DEFAULT_FILE_STORAGE = 'storages.backends.gcloud.GoogleCloudStorage'
-#
-# # 3. Asigna el bucket y el ID de proyecto
-# GS_BUCKET_NAME = 'wasps-project-media-bucket-2025'
-#
-# # 4. ¡IMPORTANTE! Reemplaza 'wasps-project' con tu ID de proyecto real.
-# #    Lo puedes ver en la página de inicio de la consola de Google Cloud.
-# GS_PROJECT_ID = 'wasps-project'  # <-- REVISA Y CAMBIA ESTO
-#
-# # 5. Configura la URL de medios y los permisos de lectura
-# MEDIA_URL = f"https://storage.googleapis.com/{GS_BUCKET_NAME}/"
-# GS_QUERYSTRING_AUTH = False # Hace que las URLs sean limpias y públicas (requiere permisos 'allUsers')
+AWS_STORAGE_BUCKET_NAME = "wasps-project-media-files"
+AWS_S3_REGION_NAME = "us-east-1"
+AWS_DEFAULT_ACL = None
+AWS_QUERYSTRING_AUTH = True
+AWS_S3_OBJECT_PARAMETERS = {"CacheControl": "max-age=86400"}
+AWS_S3_FILE_OVERWRITE = True
 
-# ==============================================
-# CONFIGURACIÓN DE ALMACENAMIENTO LOCAL (PARA DEBUG)
-# ==============================================
-# Usa el almacenamiento de archivos por defecto de Django
-DEFAULT_FILE_STORAGE = 'django.core.files.storage.FileSystemStorage'
+MEDIA_URL = f"https://{AWS_STORAGE_BUCKET_NAME}.s3.{AWS_S3_REGION_NAME}.amazonaws.com/"
 
-# Define dónde se guardarán los archivos (en una carpeta 'media' en la raíz)
-MEDIA_ROOT = BASE_DIR / 'media'
-
-# Define la URL pública para esos archivos
-MEDIA_URL = '/media/'
+STORAGES = {
+    "default": {
+        "BACKEND": "reddit_project.storages.MediaRootS3Boto3Storage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+    },
+}
