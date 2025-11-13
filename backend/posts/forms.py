@@ -9,7 +9,7 @@ class PostForm(forms.ModelForm):
             'class': 'form-file-input',
             'accept': 'image/*',
         }),
-        label='Imagen (opcional)',
+        label='Imagen',
         help_text='Sube una imagen para tu post.'
     )
 

@@ -21,7 +21,7 @@ urlpatterns = [
      # ===== RUTAS DE COMUNIDADES =====
     path('', include('communities.urls')),
 
-    # ===== FAVICON (avoid 404 on /favicon.ico) =====
+    # ===== FAVICON  =====
     path(
         'favicon.ico',
         RedirectView.as_view(

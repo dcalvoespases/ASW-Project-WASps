@@ -1,78 +1,79 @@
-{% extends "base.html" %}
+{% extends 'posts/base.html' %}
+{% load static %}
+
+{% block title %} Buscador {% endblock %}
 
 {% block content %}
 
-<div class="create-post-container">
-    <div class="create-post-card">
-        <div class="create-post-header">
-            <h1>Buscador</h1>
+<div class="search-container">
 
-            <!-- Barra de búsqueda grande y centrada -->
-            <form action="{% url 'search' %}" method="get" class="search-bar">
-                <input type="search"
-                       name="q"
-                       placeholder="Buscar publicaciones y comentarios..."
-                       value="{{ q|default:'' }}">
-                <button type="submit" class="btn btn-secondary">Buscar</button>
-            </form>
-        </div>
+    <!-- Título -->
+    <h1 class="search-title">Buscador</h1>
 
+    <!-- Barra de búsqueda -->
+    <form action="{% url 'search' %}" method="get" class="search-bar">
+        <input
+                type="search"
+                name="q"
+                placeholder="Buscar publicaciones y comentarios…"
+                value="{{ request.GET.q }}"
+        >
+        <button type="submit">Buscar</button>
+    </form>
 
-        {% if q %}
-        <h2 class="search-subtitle">Resultados para: "{{ q }}"</h2>
+    <!-- Mensaje si no se ha buscado nada -->
+    {% if not query %}
+    <p class="search-subtitle">
+        Escribe algo en el buscador y pulsa “Buscar”.
+    </p>
+    {% endif %}
 
-        <!-- PUBLICACIONES -->
-        <section class="search-section">
-            <h3>Publicaciones</h3>
-            {% if posts %}
-            <ul class="result-list">
-                {% for post in posts %}
-                <li class="result-item">
-                    <a href="{% url 'posts_show' post.id %}">
-                        {{ post.title }}
-                    </a>
-                </li>
-                {% endfor %}
-            </ul>
-            {% else %}
-            <p class="result-placeholder">No se han encontrado publicaciones.</p>
-            {% endif %}
-        </section>
+    {% if query %}
+    <!-- Resultados: POSTS -->
+    <div class="search-section">
+        <h3>Publicaciones</h3>
 
-        <!-- COMENTARIOS -->
-        <section class="search-section">
-            <h3>Comentarios</h3>
-            {% if comments %}
-            <ul class="result-list">
-                {% for comment in comments %}
-                <li class="result-item">
-                    <p class="result-comment-text">
-                        {{ comment.content|truncatechars:200 }}
-                    </p>
-                    {% if comment.post %}
-                    <small>
-                        En la publicación:
-                        <a href="{% url 'posts_show' comment.post.id %}">
-                            {{ comment.post.title }}
-                        </a>
-                    </small>
-                    {% endif %}
-                </li>
-                {% endfor %}
-            </ul>
-            {% else %}
-            <p class="result-placeholder">No se han encontrado comentarios.</p>
-            {% endif %}
-        </section>
-
-        {% if not posts and not comments %}
-        <p class="result-placeholder"><strong>No se han encontrado resultados.</strong></p>
-        {% endif %}
-
+        {% if posts %}
+        <ul class="result-list">
+            {% for post in posts %}
+            <li class="result-item">
+                <a href="{% url 'posts_show' post.id %}">
+                    {{ post.title }}
+                </a>
+                <div class="result-comment-text">
+                    en c/{{ post.community.name }} — por {{ post.user.username }}
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
         {% else %}
-        <p class="result-placeholder">Escribe algo en el buscador y pulsa “Buscar”.</p>
+        <p class="result-placeholder">No hay publicaciones que coincidan con tu búsqueda.</p>
         {% endif %}
-
     </div>
+
+    <!-- Resultados: COMENTARIOS -->
+    <div class="search-section">
+        <h3>Comentarios</h3>
+
+        {% if comments %}
+        <ul class="result-list">
+            {% for comment in comments %}
+            <li class="result-item">
+                <div class="result-comment-text">
+                    «{{ comment.body|truncatewords:20 }}»
+                </div>
+                <a href="{% url 'posts_show' comment.post.id %}#comment-{{ comment.id }}">
+                    Ver comentario →
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="result-placeholder">No hay comentarios que coincidan con tu búsqueda.</p>
+        {% endif %}
+    </div>
+    {% endif %}
+
 </div>
+
 {% endblock %}

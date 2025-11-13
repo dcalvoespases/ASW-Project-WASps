@@ -19,6 +19,7 @@ from django.db.models import Count, F, IntegerField, Value as V
 from comments.models import Comment
 from comments.utils import compute_descendant_counts
 from comments.forms import CommentForm
+from django.db.models import Q
 
 CustomUser = get_user_model()
 
@@ -139,7 +140,6 @@ def index(request):
 
     qs = Post.objects.select_related('user').all()
 
-    # Filtro por comunidades suscritas
     if scope == 'subscribed' and request.user.is_authenticated:
         user = request.user
         community_ids = user.subscribed_communities.values_list('id', flat=True)
@@ -147,7 +147,6 @@ def index(request):
     elif scope == 'local' and request.user.is_authenticated:
         qs = qs
 
-    # Prefetch comments solo después del filtrado
     qs = qs.prefetch_related('comments')
 
     if scope == 'local' and request.user.is_authenticated:
@@ -181,17 +180,26 @@ def index(request):
     return render(request, 'posts/index.html', context)
 
 def search(request):
-    q = (request.GET.get('q') or '').strip()
+    # texto que viene del input name="q"
+    query = (request.GET.get('q') or '').strip()
 
-    posts = []
-    comments = []
+    posts = Post.objects.none()
+    comments = Comment.objects.none()
 
-    if q:
-        posts = Post.objects.filter(title__icontains=q)
-        comments = Comment.objects.filter(content__icontains=q)
+    if query:
+        # Buscar en título y cuerpo del post
+        posts = Post.objects.filter(
+            Q(title__icontains=query) |
+            Q(body__icontains=query)
+        ).select_related('community', 'user')
+
+        # Buscar en el contenido del comentario
+        comments = Comment.objects.filter(
+            Q(content__icontains=query)
+        ).select_related('post', 'user')
 
     context = {
-        'q': q,
+        'query': query,   # 🔴 ojo: ahora se llama 'query'
         'posts': posts,
         'comments': comments,
     }

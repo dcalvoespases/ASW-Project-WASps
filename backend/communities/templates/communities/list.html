@@ -16,6 +16,7 @@
         <h1>{{ page_title|default:"Explorar Comunidades" }}</h1>
     </div>
 
+
     <div class="filters-bar">
         <form method="get" action="{% url 'community_list' %}" class="scope-form">
             <input type="hidden" name="sort" value="{{ sort }}">
@@ -51,6 +52,7 @@
                 <th class="th-nombre">Nombre</th>
                 <th class="th-suscriptores">Suscriptores</th>
                 <th class="th-publicaciones">Publicaciones</th>
+                <th class="th-comentarios">Comentarios</th>
                 <th class="th-accion">Acción</th>
             </tr>
             </thead>
@@ -74,23 +76,26 @@
                     {{ community.post_count }}
                 </td>
 
+                <td class="td-comentarios">{{ community.comment_count }}</td>
+
+
                 <td class="td-accion">
                     {% if user.is_authenticated and user != community.owner %}
                     {% if user in community.subscribers.all %}
                     <form action="{% url 'community_unsubscribe' community.slug %}" method="POST" style="display: inline;">
                         {% csrf_token %}
-                        <button type="submit" class="btn btn-secondary btn-small">Suscrito</button>
+                        <button type="submit" class="btn btn-secondary">Suscrito</button>
                     </form>
                     {% else %}
                     <form action="{% url 'community_subscribe' community.slug %}" method="POST" style="display: inline;">
                         {% csrf_token %}
-                        <button type="submit" class="btn btn-primary btn-small">Unirse</button>
+                        <button type="submit" class="btn btn-primary">Unirse</button>
                     </form>
                     {% endif %}
                     {% elif user == community.owner %}
-                    <span class="btn btn-disabled btn-small">Admin</span>
+                    <span class="btn btn-disabled">Admin</span>
                     {% elif not user.is_authenticated %}
-                    <a href="{% url 'google_login' %}" class="btn btn-primary btn-small">Unirse</a>
+                    <a href="{% url 'google_login' %}" class="btn btn-primary">Unirse</a>
                     {% endif %}
                 </td>
             </tr>
