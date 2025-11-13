@@ -38,13 +38,13 @@
     <h3>Comentarios ({{ post.comments.count }})</h3>
     {% if flat_comments_mode %}
         {% for comment in comments %}
-            {% include 'comments/_comment_card.html' with comment=comment depth=0 reply_to=reply_to %}
+            {% include 'comments/_comment_card.html' with comment=comment depth=0 reply_to=reply_to show_post_title=True render_replies=False %}
         {% empty %}
             <div class="no-comments">No hay comentarios todavía.</div>
         {% endfor %}
     {% else %}
         {% for comment in comments %}
-            {% include 'comments/components/comment.html' with comment=comment depth=0 post=post reply_to=reply_to edit_comment_id=edit_comment_id edit_form=edit_form %}
+            {% include 'comments/_comment_card.html' with comment=comment depth=0 post=post reply_to=reply_to edit_comment_id=edit_comment_id edit_form=edit_form render_replies=True %}
         {% empty %}
             <div class="no-comments">No hay comentarios todavía.</div>
         {% endfor %}

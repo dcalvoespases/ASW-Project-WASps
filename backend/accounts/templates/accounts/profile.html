@@ -83,8 +83,8 @@
             <select name="sort" id="sort-select" onchange="this.form.submit()">
                 <option value="nuevo" {% if sort == 'nuevo' %}selected{% endif %}>Nuevo</option>
                 <option value="antiguo" {% if sort == 'antiguo' %}selected{% endif %}>Antiguo</option>
-                <option value="popular" {% if sort == 'popular' %}selected{% endif %}>Popular</option>
-                <option value="comentarios" {% if sort == 'comentarios' %}selected{% endif %}>Más respuestas</option>
+                <option value="comentarios" {% if sort == 'comentarios' %}selected{% endif %}>Más Comentado</option>
+                <option value="popular" {% if sort == 'popular' %}selected{% endif %}>El mejor de todos los tiempos</option>
             </select>
         </form>
     </div>
@@ -97,7 +97,7 @@
             {% if user_comments %}
                 <div class="user-comments-list">
                     {% for comment in user_comments %}
-                        {% include 'comments/_comment_card.html' with comment=comment depth=0 reply_to=reply_to %}
+                        {% include 'comments/_comment_card.html' with comment=comment depth=0 reply_to=reply_to render_replies=False %}
                     {% endfor %}
                 </div>
             {% else %}
@@ -125,7 +125,7 @@
                 {% if saved_comments %}
                     <div class="saved-comments-list">
                         {% for comment in saved_comments %}
-                            {% include 'comments/_comment_card.html' with comment=comment depth=0 reply_to=reply_to %}
+                            {% include 'comments/_comment_card.html' with comment=comment depth=0 reply_to=reply_to render_replies=False %}
                         {% endfor %}
                     </div>
                 {% endif %}
