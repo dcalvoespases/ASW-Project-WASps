@@ -39,7 +39,11 @@
     </div>
     
     <div class="comment-body">
-        <p>{{ comment.content }}</p>
+        {% if edit_comment_id and edit_comment_id|stringformat:"s" == comment.id|stringformat:"s" %}
+            {% include 'comments/edit_comment.html' with comment=comment %}
+        {% else %}
+            <p>{{ comment.content }}</p>
+        {% endif %}
     </div>
     
     <div class="comment-actions">
@@ -94,13 +98,11 @@
 
         <span style="margin-left: auto;"></span>
         {% if comment.user == request.user %}
-        <form method="post" action="{% url 'edit_comment' comment.id %}" style="display:inline;">
-            {% csrf_token %}
-            <button type="submit" class="btn-action btn-edit" title="Editar comentario">
+            <a href="{% url 'edit_comment' comment.id %}?next={{ request.get_full_path|urlencode }}#comment-{{ comment.id }}" class="btn-action btn-edit" title="Editar comentario" style="display:inline;">
                 <img src="{% static 'posts/images/edit_icon.png' %}" alt="Editar" width="24" height="24">
-            </button>
-        </form>
+            </a>
         {% endif %}
+        
         
         <!-- Eliminar (solo autor) -->
         {% if comment.user == request.user %}

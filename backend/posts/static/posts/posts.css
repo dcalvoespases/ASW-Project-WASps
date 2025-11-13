@@ -333,6 +333,17 @@
     overflow-x: auto;
 }
 
+.community-avatar {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-right: 2px;
+    display: inline-block;
+    vertical-align: middle;
+    margin-bottom: 4px;
+}
+
 .community-table {
     width: 100%;
     border-collapse: collapse; /* Bordes limpios */

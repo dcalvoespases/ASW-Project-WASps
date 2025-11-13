@@ -12,6 +12,7 @@ from .forms import ProfileUpdateForm
 from .models import CustomUser
 from posts.models import Post 
 from comments.models import Comment
+from comments.forms import EditCommentForm
 from django.db.models import Count, F, IntegerField, Value as V
 from django.db.models.functions import Coalesce
 
@@ -248,5 +249,17 @@ def profile(request, username):
         'reply_to': request.GET.get('reply_to'),  # Pasar reply_to para formularios inline
         'sort': sort,
     }
+
+    # If the request asked to edit a comment inline on the profile page, prepare the edit form
+    edit_id = request.GET.get('edit_comment_id')
+    if edit_id:
+        try:
+            edit_comment = Comment.objects.select_related('post').get(id=edit_id)
+            # Only allow editing if the logged-in user owns the comment
+            if request.user.is_authenticated and request.user == edit_comment.user:
+                context['edit_form'] = EditCommentForm(instance=edit_comment)
+                context['edit_comment_id'] = edit_comment.id
+        except Comment.DoesNotExist:
+            pass
 
     return render(request, 'accounts/profile.html', context)
