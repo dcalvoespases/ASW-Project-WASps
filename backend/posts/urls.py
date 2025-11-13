@@ -18,6 +18,7 @@ urlpatterns = [
     path('', views.index, name='posts_index'),                          # GET  /             → INDEX
     path('posts/', views.index, name='posts_index_alt'),                # GET  /posts/       → INDEX
     path('posts/<int:post_id>/', views.show, name='posts_show'),        # GET  /posts/:id/   → SHOW
+    path('posts/<int:post_id>/comments/', views.comments_show, name='posts_comments_show'),
     path('posts/new/', views.new, name='posts_new'),                    # GET  /posts/new/   → NEW
     path('posts/create/', views.create, name='posts_create'),           # POST /posts/create/ → CREATE
     path('posts/<int:post_id>/edit/', views.edit, name='posts_edit'),   # GET  /posts/:id/edit/ → EDIT

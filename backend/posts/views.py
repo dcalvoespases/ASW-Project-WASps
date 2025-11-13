@@ -93,13 +93,24 @@ def index(request):
         else:
             comments = comments.order_by('-created_at')
 
-        return render(request, 'posts/index.html', {
+        ctx = {
             'view': 'comments',
             'comments': comments,
             'scope': scope,
             'sort': sort,
-            'reply_to': request.GET.get('reply_to')
-        })
+            'reply_to': request.GET.get('reply_to'),
+            'edit_comment_id': request.GET.get('edit_comment_id')
+        }
+        edit_id = request.GET.get('edit_comment_id')
+        if edit_id:
+            try:
+                ec = Comment.objects.select_related('post').get(id=edit_id)
+                if request.user.is_authenticated and request.user == ec.user:
+                    from comments.forms import EditCommentForm
+                    ctx['edit_form'] = EditCommentForm(instance=ec)
+            except Comment.DoesNotExist:
+                pass
+        return render(request, 'posts/index.html', ctx)
 
     qs = Post.objects.select_related('user').all().prefetch_related('comments')
 
@@ -234,6 +245,123 @@ def show(request, post_id):
     # only set flat mode when computed above
     if 'flat_comments_mode' in locals():
         context['flat_comments_mode'] = flat_comments_mode
+    # If an edit was requested via query param, prepare edit form for that comment
+    edit_id = request.GET.get('edit_comment_id')
+    if edit_id:
+        try:
+            edit_comment = Comment.objects.select_related('post').get(id=edit_id)
+            if request.user.is_authenticated and request.user == edit_comment.user:
+                from comments.forms import EditCommentForm
+                context['edit_form'] = EditCommentForm(instance=edit_comment)
+                context['edit_comment_id'] = edit_comment.id
+        except Comment.DoesNotExist:
+            pass
+    else:
+        # Check for a session-based pending edit flag set by the edit endpoint
+        if request.user.is_authenticated:
+            session_key = f'pending_edit_comment_{request.user.id}'
+            pending = request.session.pop(session_key, None)
+            if pending:
+                try:
+                    edit_comment = Comment.objects.select_related('post').get(id=pending)
+                    if request.user == edit_comment.user:
+                        from comments.forms import EditCommentForm
+                        context['edit_form'] = EditCommentForm(instance=edit_comment)
+                        context['edit_comment_id'] = edit_comment.id
+                except Comment.DoesNotExist:
+                    pass
+    return render(request, 'posts/show.html', context)
+
+
+def comments_show(request, post_id):
+    """
+    Dedicated view that shows a post with its comments expanded.
+    This avoids relying on querystring handling and ensures redirects
+    that want the comments view land on a stable route.
+    """
+    post = get_object_or_404(Post, id=post_id)
+    sort = request.GET.get('sort', 'nuevo')
+
+    # Reuse the same comment-loading logic as `show` but ensure we consider
+    # comment-focused rendering (flat mode for 'comentarios', etc.).
+    comments_qs = post.comments.filter(parent__isnull=True).select_related('user').prefetch_related('replies')
+    if sort == 'nuevo':
+        comments = comments_qs.order_by('-created_at')
+    elif sort == 'antiguo':
+        comments = comments_qs.order_by('created_at')
+    elif sort == 'popular':
+        comments = comments_qs.annotate(
+            up_count=Coalesce(Count('upvotes', distinct=True), V(0), output_field=IntegerField()),
+            down_count=Coalesce(Count('downvotes', distinct=True), V(0), output_field=IntegerField()),
+        ).annotate(
+            score_calc=F('up_count') - F('down_count')
+        ).order_by('-score_calc', '-created_at')
+    elif sort == 'comentarios':
+        # compute descendant counts for all comments in the post and return a flattened list
+        all_comments = list(post.comments.select_related('user'))
+        from collections import defaultdict
+        children = defaultdict(list)
+        for c in all_comments:
+            children[c.parent_id].append(c.id)
+
+        descendant_cache = {}
+
+        def count_descendants(cid):
+            if cid in descendant_cache:
+                return descendant_cache[cid]
+            total = 0
+            for child_id in children.get(cid, []):
+                total += 1 + count_descendants(child_id)
+            descendant_cache[cid] = total
+            return total
+
+        for c in all_comments:
+            setattr(c, 'descendant_count', count_descendants(c.id))
+
+        comments = sorted(all_comments, key=lambda c: (-getattr(c, 'descendant_count', 0), -c.created_at.timestamp()))
+        flat_comments_mode = True
+    else:
+        comments = comments_qs.order_by('-created_at')
+
+    comment_form = CommentForm()
+
+    context = {
+        'post': post,
+        'comments': comments,
+        'comment_form': comment_form,
+        'reply_to': request.GET.get('reply_to'),
+        'sort': sort,
+        'view': 'comments'
+    }
+    if 'flat_comments_mode' in locals():
+        context['flat_comments_mode'] = flat_comments_mode
+
+    # support inline edit if requested
+    edit_id = request.GET.get('edit_comment_id')
+    if edit_id:
+        try:
+            edit_comment = Comment.objects.select_related('post').get(id=edit_id)
+            if request.user.is_authenticated and request.user == edit_comment.user:
+                from comments.forms import EditCommentForm
+                context['edit_form'] = EditCommentForm(instance=edit_comment)
+                context['edit_comment_id'] = edit_comment.id
+        except Comment.DoesNotExist:
+            pass
+    else:
+        # session-based pending edit (from comments.edit_comment GET flow)
+        if request.user.is_authenticated:
+            session_key = f'pending_edit_comment_{request.user.id}'
+            pending = request.session.pop(session_key, None)
+            if pending:
+                try:
+                    edit_comment = Comment.objects.select_related('post').get(id=pending)
+                    if request.user == edit_comment.user:
+                        from comments.forms import EditCommentForm
+                        context['edit_form'] = EditCommentForm(instance=edit_comment)
+                        context['edit_comment_id'] = edit_comment.id
+                except Comment.DoesNotExist:
+                    pass
+
     return render(request, 'posts/show.html', context)
 
 
