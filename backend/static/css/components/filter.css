@@ -18,7 +18,7 @@
 
 .sort-selector label{color:var(--color-text-secondary);font-size:13px;font-weight:600;white-space:nowrap;display:none;}
 
-.sort-selector select{appearance:none;-webkit-appearance:none;-moz-appearance:none;background-color:transparent;color:var(--color-text-primary);border:1px solid var(--color-border);border-radius:6px;padding:6px 34px 6px 12px;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s;min-width:160px;background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"><path fill="%23F5B800" d="M7 10l5 5 5-5z"/></svg>');background-repeat:no-repeat;background-position:right 10px center;background-size:14px 14px;opacity:1;}
+.sort-selector select{appearance:none;-webkit-appearance:none;-moz-appearance:none;background-color:var(--color-bg-dark);color:var(--color-text-primary);border:1px solid var(--color-border);border-radius:6px;padding:6px 34px 6px 12px;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s;min-width:160px;background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"><path fill="%23F5B800" d="M7 10l5 5 5-5z"/></svg>');background-repeat:no-repeat;background-position:right 10px center;background-size:14px 14px;opacity:1;}
 
 .sort-selector select option{background-color:var(--color-bg-dark);color:var(--color-text-primary);padding:8px 12px;}
 
