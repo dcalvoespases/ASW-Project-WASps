@@ -114,7 +114,55 @@ def show(request, post_id):
     Muestra un post específico
     """
     post = get_object_or_404(Post, id=post_id)
-    comments = post.comments.filter(parent__isnull=True).select_related('user').prefetch_related('replies').order_by('-created_at')
+    # support comment sorting via ?sort=nuevo|antiguo|popular|comentarios
+    sort = request.GET.get('sort', 'nuevo')
+    comments = post.comments.filter(parent__isnull=True).select_related('user').prefetch_related('replies')
+    if sort == 'nuevo':
+        comments = comments.order_by('-created_at')
+    elif sort == 'antiguo':
+        comments = comments.order_by('created_at')
+    elif sort == 'popular':
+        comments = comments.annotate(
+            up_count=Coalesce(Count('upvotes', distinct=True), V(0), output_field=IntegerField()),
+            down_count=Coalesce(Count('downvotes', distinct=True), V(0), output_field=IntegerField()),
+        ).annotate(
+            score_calc=F('up_count') - F('down_count')
+        ).order_by('-score_calc', '-created_at')
+    elif sort == 'comentarios':
+        # For "Mas Comentarios" we want to order by total number of descendant replies
+        # We'll fetch all comments for the post and compute descendant counts in Python
+        all_comments = list(post.comments.select_related('user'))
+        # build children map
+        from collections import defaultdict
+        children = defaultdict(list)
+        id_map = {}
+        for c in all_comments:
+            id_map[c.id] = c
+            parent_id = c.parent_id
+            children[parent_id].append(c.id)
+
+        # memoized recursion to count descendants
+        descendant_cache = {}
+
+        def count_descendants(cid):
+            if cid in descendant_cache:
+                return descendant_cache[cid]
+            total = 0
+            for child_id in children.get(cid, []):
+                total += 1 + count_descendants(child_id)
+            descendant_cache[cid] = total
+            return total
+
+        # compute and attach attribute for sorting
+        for c in all_comments:
+            setattr(c, 'descendant_count', count_descendants(c.id))
+
+        # produce a flattened list sorted by descendant_count desc, then recent
+        comments = sorted(all_comments, key=lambda c: (-getattr(c, 'descendant_count', 0), -c.created_at.timestamp()))
+        # tell template we are returning a flattened, sorted comment list
+        flat_comments_mode = True
+    else:
+        comments = comments.order_by('-created_at')
 
     comment_form = CommentForm()
 
@@ -125,6 +173,10 @@ def show(request, post_id):
     }
     # Pass reply_to so comment components on the post page can render the inline reply form
     context['reply_to'] = request.GET.get('reply_to')
+    context['sort'] = sort
+    # only set flat mode when computed above
+    if 'flat_comments_mode' in locals():
+        context['flat_comments_mode'] = flat_comments_mode
     return render(request, 'posts/show.html', context)
 
 

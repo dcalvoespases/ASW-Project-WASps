@@ -78,17 +78,17 @@
                 <form method="post" action="{% url 'add_comment' post.id %}">
                     {% csrf_token %}
                     <input type="hidden" name="parent_id" value="{{ comment.id }}">
-                    {# Ensure we redirect to the post show view anchored to the comment so the inline form is closed after submit #}
-                    <input type="hidden" name="next" value="{% url 'posts_show' post.id %}?view=comments#comment-{{ comment.id }}">
+                    {# Redirect back to the current page anchored to the comment so the inline form is closed after submit #}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}#comment-{{ comment.id }}">
                     <textarea name="content" rows="3" placeholder="Escribe tu respuesta..." class="reply-textarea"></textarea>
                     <div class="actions-row" style="margin-top:.25rem;">
                         <button type="submit" class="btn-reply">Responder</button>
-                        <a href="{% url 'posts_show' post.id %}?view=comments#comment-{{ comment.id }}" class="btn-reply-cancel">Cancelar</a>
+                        <a href="{{ request.path }}?reply_to={{ comment.id }}#comment-{{ comment.id }}" class="btn-reply-cancel">Cancelar</a>
                     </div>
                 </form>
             </div>
         {% else %}
-            <a href="{% url 'posts_show' post.id %}?view=comments&reply_to={{ comment.id }}#comment-{{ comment.id }}" class="btn-reply-link">Responder</a>
+            <a href="{{ request.path }}?reply_to={{ comment.id }}#comment-{{ comment.id }}" class="btn-reply-link">Responder</a>
         {% endif %}
 
 
@@ -104,7 +104,7 @@
         
         <!-- Eliminar (solo autor) -->
         {% if comment.user == request.user %}
-        <form method="post" action="{% url 'delete_comment' comment.id %}" style=display:inline;">
+        <form method="post" action="{% url 'delete_comment' comment.id %}" style="display:inline;">
             {% csrf_token %}
             <button type="submit" class="btn-action btn-delete" title="Eliminar comentario">
                 <img src="{% static 'posts/images/paperbin_icon.png' %}" alt="Eliminar" width="30" height="30">
@@ -117,7 +117,7 @@
     {% if comment.get_replies %}
     <div class="replies-section">
         {% for reply in comment.get_replies %}
-            {% include 'comments/components/comment.html' with comment=reply depth=depth|add:2 post=post %}
+            {% include 'comments/components/comment.html' with comment=reply depth=depth|add:2 post=post reply_to=reply_to %}
         {% endfor %}
     </div>
     {% endif %}

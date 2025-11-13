@@ -2,6 +2,7 @@
 <link rel="stylesheet" href="{% static 'comments/comments.css' %}">
 
 <!-- Componente recursivo para mostrar comentarios jerárquicamente -->
+{% with active_reply_to=reply_to|default:"" %}
 <div id="comment-{{comment.id}}" class="comment comment-depth-{{ depth }}">
     <div class="comment-meta">
         <div class="comment-author-section">
@@ -82,25 +83,24 @@
         {% endif %}
 
         {# Reply link/form (server-rendered, no JS). Show form when reply_to matches this comment id. #}
-        {% if reply_to|stringformat:"s" == comment.id|stringformat:"s" %}
+        {% if active_reply_to|stringformat:"s" == comment.id|stringformat:"s" %}
             <div id="reply-form-{{ comment.id }}" class="inline-reply-form" style="margin-top:.5rem;">
                 <form method="post" action="{% url 'add_comment' comment.post.id %}">
                     {% csrf_token %}
                     <input type="hidden" name="parent_id" value="{{ comment.id }}">
-                    {# After replying, reload the global comments listing (start of comments) and anchor to this comment so the form is closed. #}
-                    <input type="hidden" name="next" value="{% url 'posts_index' %}?view=comments#comment-{{ comment.id }}">
+                    {# After replying, reload the current page anchored to this comment so the form is closed. #}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}#comment-{{ comment.id }}">
                     <textarea name="content" rows="3" placeholder="Escribe tu respuesta..." class="reply-textarea"></textarea>
                     <div class="actions-row" style="margin-top:.25rem;">
                         <button type="submit" class="btn-reply">Responder</button>
-                        {# Cancel: rebuild current querystring without reply_to (simple approach: link to comments list) #}
-                        <a href="{{ request.path }}?view=comments#comment-{{ comment.id }}" class="btn-reply-cancel">Cancelar</a>
+                        {# Cancel: go back to the current page anchored to the comment #}
+                        <a href="{{ request.path }}#comment-{{ comment.id }}" class="btn-reply-cancel">Cancelar</a>
                     </div>
                 </form>
             </div>
         {% else %}
-            {# Build link to current path preserving existing querystring then adding reply_to param #}
-            {# Always direct to the comments list view with reply_to so server renders the inline form; this keeps behaviour consistent in the general comments list. #}
-            <a href="{{ request.path }}?view=comments&reply_to={{ comment.id }}#comment-{{ comment.id }}" class="btn-reply-link">
+            {# Build link to current path adding reply_to so server renders the inline form. #}
+            <a href="{{ request.path }}?reply_to={{ comment.id }}#comment-{{ comment.id }}" class="btn-reply-link">
                 <img src="{% static 'comments/images/respond_icon.png' %}" alt="Responder" width="28" height="28">
             </a>
         {% endif %}
@@ -127,3 +127,4 @@
 
     </div>
 </div>
+{% endwith %}
