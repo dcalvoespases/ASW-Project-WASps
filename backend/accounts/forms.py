@@ -27,7 +27,7 @@ class ProfileUpdateForm(forms.ModelForm):
     """
     
     name = forms.CharField(
-        max_length=150,
+        max_length=55,
         required=False,
         widget=forms.TextInput(attrs={
             'class': 'form-input',

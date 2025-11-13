@@ -16,8 +16,8 @@
         {% if author.banner_url %}
             <img src="{{ author.banner_url }}" alt="Banner de {{ author.username }}" class="profile-banner">
         {% endif %}
-        {% if author.avatar_url %}
-            <div class="profile-avatar-container">
+        <div class="profile-avatar-container {% if not author.banner_url %}no-banner{% endif %}">
+            {% if author.avatar_url %}
                 <img src="{{ author.avatar_url }}" alt="Avatar de {{ author.username }}" class="profile-avatar profile-avatar--img">
             </div>
         {% endif %}
@@ -45,42 +45,49 @@
         </div>
     </div>
 
-    <!-- Pestañas de contenido del perfil -->
-    <form method="get" action="{% url 'accounts:profile' username=author.username %}" class="profile-tabs">
-        <button
-            type="submit"
-            name="tab"
-            value="comentarios"
-            class="btn {% if tab == 'comentarios' %}btn-primary{% else %}btn-secondary{% endif %}">
-            Comentarios
-        </button>
-        <button
-            type="submit"
-            name="tab"
-            value="publicaciones"
-            class="btn {% if tab == 'publicaciones' %}btn-primary{% else %}btn-secondary{% endif %}">
-            Publicaciones
-        </button>
-        {% if user.is_authenticated and user == author %}
-        <button
-            type="submit"
-            name="tab"
-            value="guardados"
-            class="btn {% if tab == 'guardados' %}btn-primary{% else %}btn-secondary{% endif %}">
-            Guardados
-        </button>
-        {% endif %}
-    </form>
+    <!-- Filtros de navegación y ordenado -->
+    <div class="filters-bar">
+        <!-- Pestañas de contenido del perfil -->
+        <div class="scope-buttons">
+            <form method="get" action="{% url 'accounts:profile' username=author.username %}" style="display: contents;">
+                <button
+                    type="submit"
+                    name="tab"
+                    value="publicaciones"
+                    class="btn {% if tab == 'publicaciones' %}active{% endif %}">
+                    Publicaciones
+                </button>
+                <button
+                    type="submit"
+                    name="tab"
+                    value="comentarios"
+                    class="btn {% if tab == 'comentarios' %}active{% endif %}">
+                    Comentarios
+                </button>
+                {% if user.is_authenticated and user == author %}
+                <button
+                    type="submit"
+                    name="tab"
+                    value="guardados"
+                    class="btn {% if tab == 'guardados' %}active{% endif %}">
+                    Guardados
+                </button>
+                {% endif %}
+            </form>
+        </div>
 
-    <!-- Filtros de ordenado para listas en el perfil -->
-    <form method="get" action="{% url 'accounts:profile' username=author.username %}" class="profile-sort">
-        <input type="hidden" name="tab" value="{{ tab }}">
-        <label>Ordenar:</label>
-        <button type="submit" name="sort" value="nuevo" class="btn btn-link">Nuevo</button>
-        <button type="submit" name="sort" value="antiguo" class="btn btn-link">Antiguo</button>
-        <button type="submit" name="sort" value="popular" class="btn btn-link">Popular</button>
-        <button type="submit" name="sort" value="comentarios" class="btn btn-link">Más respuestas</button>
-    </form>
+        <!-- Selector de ordenado -->
+        <form method="get" action="{% url 'accounts:profile' username=author.username %}" class="sort-selector">
+            <input type="hidden" name="tab" value="{{ tab }}">
+            <label for="sort-select">Ordenar:</label>
+            <select name="sort" id="sort-select" onchange="this.form.submit()">
+                <option value="nuevo" {% if sort == 'nuevo' %}selected{% endif %}>Nuevo</option>
+                <option value="antiguo" {% if sort == 'antiguo' %}selected{% endif %}>Antiguo</option>
+                <option value="popular" {% if sort == 'popular' %}selected{% endif %}>Popular</option>
+                <option value="comentarios" {% if sort == 'comentarios' %}selected{% endif %}>Más respuestas</option>
+            </select>
+        </form>
+    </div>
 
     <!-- Contenedor para el contenido (posts, comentarios, etc.) -->
 

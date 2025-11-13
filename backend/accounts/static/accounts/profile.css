@@ -19,6 +19,10 @@
     margin-top: -60px; /* Hacer que el avatar se superponga al banner */
 }
 
+.profile-avatar-container.no-banner {
+    margin-top: 0; /* Sin banner, no necesita margen negativo */
+}
+
 /* Base común: tamaño, forma y sombra */
 .profile-avatar {
     width: 120px;
