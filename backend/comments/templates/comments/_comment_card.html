@@ -21,7 +21,7 @@
         </span>
         <strong>·</strong>
         <span class="comment-post_title">
-            en <a href="{% url 'posts_show' comment.post.id %}">{{ comment.post.title }}</a>
+            <a href="{% url 'posts_show' comment.post.id %}">{{ comment.post.title }}</a>
         </span>
 
         <span style="margin-left: auto;"></span>
@@ -100,7 +100,9 @@
         {% else %}
             {# Build link to current path preserving existing querystring then adding reply_to param #}
             {# Always direct to the comments list view with reply_to so server renders the inline form; this keeps behaviour consistent in the general comments list. #}
-            <a href="{{ request.path }}?view=comments&reply_to={{ comment.id }}#comment-{{ comment.id }}" class="btn-reply-link">Responder</a>
+            <a href="{{ request.path }}?view=comments&reply_to={{ comment.id }}#comment-{{ comment.id }}" class="btn-reply-link">
+                <img src="{% static 'comments/images/respond_icon.png' %}" alt="Responder" width="28" height="28">
+            </a>
         {% endif %}
 
         {% if comment.user == request.user %}

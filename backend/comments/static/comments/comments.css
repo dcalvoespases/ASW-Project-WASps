@@ -63,7 +63,6 @@ tipografía, etc.) que estos estilos de comentarios necesitan.
   --color-secondary: var(--color-surface-hover);
   /* Y un amarillo transparente para hovers más fuertes */
   --color-secondary-hover: rgba(var(--color-primary-rgb), 0.2);
-  --color-complementary: #aca3f1;
 
   /* Texto */
   --color-text: var(--color-text-primary);
@@ -77,6 +76,7 @@ tipografía, etc.) que estos estilos de comentarios necesitan.
   /* Foco (usando Wasp Yellow) */
   --focus-ring: 0 0 0 3px rgba(var(--color-primary-rgb), 0.4);
   --focus-outline: 2px solid var(--color-primary);
+  --color-complementary: #aca3f1;
 }
 
 /* =================================== */
@@ -450,15 +450,7 @@ tipografía, etc.) que estos estilos de comentarios necesitan.
 
 /* Botones de acción */
 .btn-action {
-  padding: var(--space-2) var(--space-12);
-  background: none;
-  border: none;
-  color: var(--color-text-secondary);
-  font-weight: var(--font-weight-semibold);
-  font-size: var(--font-size-xs);
-  cursor: pointer;
-  border-radius: var(--radius-sm);
-  transition: all var(--duration-fast) var(--ease-standard);
+  background:none; border:none; color: var(--color-text-secondary); font-size:12px; font-weight:700; padding:4px 8px; border-radius:2px; cursor:pointer; display:flex; align-items:center; gap:4px; transition: all 0.2s;
 }
 
 .btn-action:hover {
@@ -489,7 +481,7 @@ tipografía, etc.) que estos estilos de comentarios necesitan.
 }
 
 .btn-edit:hover {
-  background-color: var(--color-secondary);
+  background-color: rgba(245,184,0,0.12); color: var(--color-wasp-yellow);
 }
 
 
@@ -518,13 +510,13 @@ tipografía, etc.) que estos estilos de comentarios necesitan.
   align-items: center;
   flex-wrap: wrap;
   gap: var(--space-8);
-  padding-top: var(--space-12);
+  padding-top: var(--space-6);
   border-top: 1px solid var(--color-border);
   font-size: var(--font-size-sm);
 }
 
 /* Make the inner form a flex column so the textarea (a descendant) can flex to fill
-   the available height inside .inline-reply-form. Important: set min-height:0 on
+  the available height inside .inline-reply-form. Important: set min-height:0 on
    children to allow flex items to shrink properly in some browsers. */
 .inline-reply-form > form {
   display: flex;

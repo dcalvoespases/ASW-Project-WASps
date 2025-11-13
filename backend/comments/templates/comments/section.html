@@ -1,4 +1,5 @@
 {% load static %}
+<link rel="stylesheet" href="{% static 'comments/comments.css' %}">
 
 <!-- Sección de comentarios -->
     <div class="comments-section">
@@ -28,5 +29,4 @@
         {% empty %}
             <div class="no-comments">No hay comentarios todavía.</div>
     {% endfor %}
-
 </div>
