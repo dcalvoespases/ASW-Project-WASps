@@ -5,7 +5,6 @@
 
 
 {% block content %}
-    {# Messages are rendered globally via templates/components/messages.html included in base.html #}
 
     <div class="filters-bar">
         <!-- Publicaciones / Comentarios-->
@@ -72,7 +71,7 @@
             </div>
         {% else %}
             {% for comment in comments %}
-                {% include 'comments/_comment_card.html' with comment=comment %}
+                {% include 'comments/_comment_card.html' with comment=comment render_replies=False %}
             {% endfor %}
         {% endif %}
     {% else %}
