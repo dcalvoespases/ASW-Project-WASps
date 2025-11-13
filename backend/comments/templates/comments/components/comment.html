@@ -29,6 +29,9 @@
             <span class="comment-downvotes" title="Downvotes: {{ comment.downvotes.count }}">
                 ▼ {{ comment.downvotes.count }}
             </span>
+        {% endif %}
+
+        {% if comment.upvotes.count > 0 or comment.downvotes.count > 0 %}
             <strong>·</strong>
         {% endif %}
 

@@ -5,6 +5,9 @@
 <div id="comment-{{comment.id}}" class="comment comment-depth-{{ depth }}">
     <div class="comment-meta">
         <div class="comment-author-section">
+            {% if comment.user.avatar_url %}
+                <img src="{{ comment.user.avatar_url }}" alt="Avatar de {{ comment.user.username }}" class="comment-user-avatar">
+            {% endif %}
             <a href="{% url 'accounts:profile' username=comment.user.username %}" style="text-decoration: none; color: inherit;">
                 <span class="comment-author"><strong>{{ comment.user.username }}</strong></span><span class="server">@wasps</span>
             </a>
@@ -35,9 +38,8 @@
                 ▼ {{ comment.downvotes.count }}
             </span>
         {% endif %}
-
         {% if comment.upvotes.count > 0 or comment.downvotes.count > 0 %}
-        <strong>·</strong>
+            <strong>·</strong>
         {% endif %}
 
         <span class="comment-timestamp" data-tooltip="Creado: {{ comment.created_at|date:'l, d \d\e F \d\e Y \a \l\a\s H:i:s' }} GMT+02:00">
