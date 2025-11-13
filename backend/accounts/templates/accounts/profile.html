@@ -16,15 +16,11 @@
         {% if author.banner_url %}
             <img src="{{ author.banner_url }}" alt="Banner de {{ author.username }}" class="profile-banner">
         {% endif %}
-        <div class="profile-avatar-container">
-            {% if author.avatar_url %}
+        {% if author.avatar_url %}
+            <div class="profile-avatar-container">
                 <img src="{{ author.avatar_url }}" alt="Avatar de {{ author.username }}" class="profile-avatar profile-avatar--img">
-            {% else %}
-                <div class="profile-avatar profile-avatar--fallback" aria-label="Avatar de {{ author.username }}">
-                    {{ author.username|slice:":1"|upper }}
-                </div>
-            {% endif %}
-        </div>
+            </div>
+        {% endif %}
         <div class="profile-info">
             <div class="profile-info-header">
                 <div>
