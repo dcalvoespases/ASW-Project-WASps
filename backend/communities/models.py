@@ -7,6 +7,7 @@ from django.core.validators import RegexValidator
 from django.contrib.staticfiles.storage import staticfiles_storage
 from django.templatetags.static import static
 from django.core.files.storage import default_storage
+from django.db.models import Sum, Count
 
 
 # Create your models here.
@@ -26,7 +27,7 @@ class Community(models.Model):
 
     slug = models.SlugField(max_length=50, unique=True, blank=True, editable=False)
 
-    display_name = models.CharField(max_length=100, blank=True, help_text="El nombre público de la comunidad (p.ej. 'Tecnología y Gadgets')")
+    display_name = models.CharField(max_length=45, blank=True, help_text="El nombre público de la comunidad (p.ej. 'Tecnología y Gadgets')")
     description = models.TextField(blank=True, default='')
 
     avatar_url = models.ImageField(
@@ -75,8 +76,8 @@ class Community(models.Model):
         # 'posts' ve del 'related_name' al model Post
         return self.posts.count()
 
-    def count_comments(self):
-        return self.posts.aggregate(total_comments=Count('comments'))['total_comments'] or 0
+    def comment_count(self):
+            return self.posts.aggregate(total=Count('comments'))['total'] or 0
 
 
     def __str__(self):
