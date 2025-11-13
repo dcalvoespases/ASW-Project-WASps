@@ -39,6 +39,7 @@ class Comment(models.Model):
         indexes = [
             models.Index(fields=['post', '-created_at']),
             models.Index(fields=['parent']),
+            models.Index(fields=['content']),
         ]
     
     def __str__(self):

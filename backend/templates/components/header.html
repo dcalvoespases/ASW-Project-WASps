@@ -14,12 +14,16 @@
                     class="btn btn-secondary">Comunidades</a>
 
             <a href="{% if user.is_authenticated %}{% url 'posts_new' %}{% else %}{% url 'google_login' %}{% endif %}"
-               class="btn btn-primary">+ Crear Post</a>
+               class="btn btn-primary">Crear Post</a>
 
             <a href="{% if user.is_authenticated %}{% url 'community_new' %}{% else %}{% url 'google_login' %}{% endif %}"
                class="btn btn-primary">Crear Comunidad</a>
         </nav>
     </div>
+
+    <form action="{% url 'search' %}" method="get" style="display:inline;">
+        <input type="search" name="q" placeholder="Search..." value="{{ request.GET.q }}">
+    </form>
 
     <!-- Lado derecho: menú de usuario -->
     <div class="header-right">

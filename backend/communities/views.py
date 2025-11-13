@@ -6,7 +6,8 @@ from django.db.models import Count
 from communities.models import Community
 from posts.models import Post
 from communities.forms import CommunityForm
-
+from posts.views import sort_posts_queryset, sort_comments_queryset
+from comments.models import Comment
 
 # Create your views here.
 def community_list(request):
@@ -47,20 +48,37 @@ def community_list(request):
 
 
 def community_show(request, slug):
-    """
-    GET /c/<slug>/
-    Muestra la página de "Ver una Comunidad" y sus posts
-    """
     community = get_object_or_404(Community, slug=slug)
-    posts = Post.objects.filter(community=community).order_by('-created_at')
 
-    context = {
+    # por defecto mostrar posts
+    view = request.GET.get('view', 'posts')
+    sort = request.GET.get('sort', 'nuevo')
+
+    if view == 'comments':
+        comments = Comment.objects.filter(
+            post__community=community,
+            parent__isnull=True
+        ).select_related('user', 'post')
+
+        comments = sort_comments_queryset(comments, sort)
+
+        return render(request, 'communities/show.html', {
+            'community': community,
+            'view': 'comments',
+            'sort': sort,
+            'comments': comments,
+        })
+
+    # view == posts (default)
+    posts = Post.objects.filter(community=community).select_related('user')
+    posts = sort_posts_queryset(posts, sort)
+
+    return render(request, 'communities/show.html', {
         'community': community,
+        'view': 'posts',
+        'sort': sort,
         'posts': posts,
-        'page_title': f'c/{community.name}' # Título dinámico
-    }
-    return render(request, 'posts/index.html', context)
-
+    })
 
 @login_required
 def community_new(request):

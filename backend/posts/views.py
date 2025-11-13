@@ -23,40 +23,75 @@ CustomUser = get_user_model()
 
 # ===== CONTROLLER: PostCtrl =====
 
-def index(request):
+def sort_posts_queryset(qs, sort):
     """
-    CONTROLLER ACTION: index
-    GET /posts/ o GET /
-    Muestra todos los posts con los filtros de ámbito y orden
+    Aplica la lógica de ordenación de posts según 'sort'
     """
+    if sort == 'nuevo':
+        qs = qs.order_by('-created_at')
+    elif sort == 'antiguo':
+        qs = qs.order_by('created_at')
+    elif sort == 'popular':
+        qs = qs.annotate(
+            up_count=Count('upvotes', distinct=True),
+            down_count=Count('downvotes', distinct=True),
+        ).annotate(
+            score=Coalesce(F('up_count'), 0) - Coalesce(F('down_count'), 0)
+        ).order_by('-score', '-created_at')
+    elif sort == 'comentarios':
+        qs = qs.annotate(
+            comment_count=Count('comments', distinct=True)
+        ).order_by('-comment_count', '-created_at')
+    else:
+        qs = qs.order_by('-created_at')
+    return qs
 
-    # Renderizar la vista con los datos
+
+def sort_comments_queryset(qs, sort):
+    """
+    Aplica la lógica de ordenación de comments según 'sort'
+    """
+    if sort == 'nuevo':
+        qs = qs.order_by('-created_at')
+    elif sort == 'antiguo':
+        qs = qs.order_by('created_at')
+    elif sort == 'popular':
+        qs = qs.annotate(
+            up_count=Coalesce(Count('upvotes', distinct=True), V(0), output_field=IntegerField()),
+            down_count=Coalesce(Count('downvotes', distinct=True), V(0), output_field=IntegerField()),
+        ).annotate(
+            score_calc=F('up_count') - F('down_count')
+        ).order_by('-score_calc', '-created_at')
+    elif sort == 'comentarios':
+        # no aplica mucho para comments, pero lo dejamos por compatibilidad
+        qs = qs.order_by('-created_at')
+    else:
+        qs = qs.order_by('-created_at')
+    return qs
+
+def index(request):
     scope = request.GET.get('scope', 'local')
     sort = request.GET.get('sort', 'nuevo')
     view = request.GET.get('view', 'posts')
-    
-    if view == 'comments':
-        # Si el scope es 'subscribed', no mostrar comentarios (no hay lógica de filtrado por comunidades suscritas)
-        if scope == 'subscribed':
-            comments = Comment.objects.none()
-        else:
-            comments = Comment.objects.select_related('user').all()
 
-            if sort == 'nuevo':
-                comments = comments.order_by('-created_at')
-            elif sort == 'antiguo':
-                comments = comments.order_by('created_at')
-            elif sort == 'popular':
-                comments = comments.annotate(
-                    up_count=Coalesce(Count('upvotes', distinct=True), V(0), output_field=IntegerField()),
-                    down_count=Coalesce(Count('downvotes', distinct=True), V(0), output_field=IntegerField()),
-                ).annotate(
-                    score_calc=F('up_count') - F('down_count')
-                ).order_by('-score_calc', '-created_at')
-            elif sort == 'comentarios':
-                comments = comments.order_by('-created_at')  # No aplica aquí
-            else:
-                comments = comments.order_by('-created_at')
+    if view == 'comments':
+        comments = Comment.objects.select_related('user').all()
+        comments = sort_comments_queryset(comments, sort)
+        if sort == 'nuevo':
+            comments = comments.order_by('-created_at')
+        elif sort == 'antiguo':
+            comments = comments.order_by('created_at')
+        elif sort == 'popular':
+            comments = comments.annotate(
+                up_count=Coalesce(Count('upvotes', distinct=True), V(0), output_field=IntegerField()),
+                down_count=Coalesce(Count('downvotes', distinct=True), V(0), output_field=IntegerField()),
+            ).annotate(
+                score_calc=F('up_count') - F('down_count')
+            ).order_by('-score_calc', '-created_at')
+        elif sort == 'comentarios':
+            comments = comments.order_by('-created_at')  # No aplica aquí
+        else:
+            comments = comments.order_by('-created_at')
 
         return render(request, 'posts/index.html', {
             'view': 'comments',
@@ -66,6 +101,7 @@ def index(request):
             'reply_to': request.GET.get('reply_to')
         })
 
+    qs = Post.objects.select_related('user').all().prefetch_related('comments')
 
     qs = Post.objects.select_related('user').all()
 
@@ -80,6 +116,10 @@ def index(request):
     # Prefetch comments solo después del filtrado
     qs = qs.prefetch_related('comments')
 
+    if scope == 'local' and request.user.is_authenticated:
+        qs = qs  # aquí podrías filtrar por algo "local", pero ahora mismo no haces nada
+
+    qs = sort_posts_queryset(qs, sort)
     if sort == 'nuevo':
         qs = qs.order_by('-created_at')
     elif sort == 'antiguo':
@@ -105,6 +145,23 @@ def index(request):
         'sort': sort,
     }
     return render(request, 'posts/index.html', context)
+
+def search(request):
+    q = (request.GET.get('q') or '').strip()
+
+    posts = []
+    comments = []
+
+    if q:
+        posts = Post.objects.filter(title__icontains=q)
+        comments = Comment.objects.filter(content__icontains=q)
+
+    context = {
+        'q': q,
+        'posts': posts,
+        'comments': comments,
+    }
+    return render(request, 'search/results.html', context)
 
 
 def show(request, post_id):
@@ -204,7 +261,7 @@ def create(request):
     Crea un nuevo post desde el formulario
     Implementa patrón POST-REDIRECT-GET (PRG)
     """
-    form = PostForm(request.POST)
+    form = PostForm(request.POST, request.FILES)
     
     if form.is_valid():
         # Usuario autenticado (Google OAuth)
@@ -217,7 +274,8 @@ def create(request):
                 user=user,
                 community=form.cleaned_data['community'],
                 url=form.cleaned_data.get('url'),
-                body=form.cleaned_data.get('body')
+                body=form.cleaned_data.get('body'),
+                image=form.cleaned_data.get('image'),
             )
             
             messages.success(request, "Post creado exitosamente")
@@ -271,7 +329,8 @@ def update(request, post_id):
                 title=form.cleaned_data['title'],
                 community=form.cleaned_data['community'],
                 url=form.cleaned_data.get('url'),
-                body=form.cleaned_data.get('body')
+                body=form.cleaned_data.get('body'),
+                image=form.cleaned_data.get('image'),
             )
 
             messages.success(request, "Post actualizado exitosamente")

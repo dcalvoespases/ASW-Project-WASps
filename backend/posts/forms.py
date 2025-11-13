@@ -9,7 +9,7 @@ class PostForm(forms.ModelForm):
     
     class Meta:
         model = Post
-        fields = ['community', 'title', 'url', 'body']
+        fields = ['community', 'title', 'url', 'body', 'image']
         widgets = {
             'community': forms.Select(attrs={'class': 'form-select'}),
             'title': forms.TextInput(attrs={
@@ -26,12 +26,16 @@ class PostForm(forms.ModelForm):
                 'placeholder': 'Contenido del post (opcional)',
                 'rows': 5,
             }),
+            'image': forms.ClearableFileInput(attrs={
+                 'class': 'form-control',
+            }),
         }
         labels = {
             'community': "Selecciona una Comunidad",
             'title': 'Título',
             'url': 'URL',
             'body': 'Contenido',
+            'image': 'Imagen (opcional)',
         }
     
     def clean_title(self):

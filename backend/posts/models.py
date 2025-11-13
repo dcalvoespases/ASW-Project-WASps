@@ -9,6 +9,8 @@ from django.templatetags.static import static
 from django.core.files.storage import default_storage
 from django.conf import settings
 from communities.models import Community
+from django.urls import reverse
+
 
 class Post(models.Model):
     """
@@ -19,6 +21,11 @@ class Post(models.Model):
     url = models.URLField(blank=True, null=True)
     title = models.CharField(max_length=300)
     body = models.TextField(blank=True, null=True)
+    image = models.ImageField(
+            upload_to='posts/images/',
+            blank=True,
+            null=True,
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     #upvotes y downvotes es ManyToMany porque un user puede votar a muchos posts y un post puede ser votado por muchos users
     upvotes = models.ManyToManyField(settings.AUTH_USER_MODEL, related_name='upvoted_posts', blank=True)
@@ -26,14 +33,20 @@ class Post(models.Model):
 
     #campo para tener una relación intermedia con los posts almacenados por parte de los users.
     saved_by = models.ManyToManyField(settings.AUTH_USER_MODEL, related_name='saved_posts', blank=True)
-    
+
     class Meta:
-        ordering = ['-created_at']  # Ordenar por defecto
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['title']),
+        ]
     
     def __str__(self):
         return self.title
     
     # ===== MÉTODOS DE LÓGICA DE NEGOCIO =====
+
+    def get_absolute_url(self):
+        return reverse('posts_show', args=[self.id])
 
     def total_votes(self): 
         return self.upvotes.count() - self.downvotes.count()
@@ -57,7 +70,7 @@ class Post(models.Model):
             return None
     
     @classmethod
-    def create_post(cls, title, user, community, url=None, body=None):
+    def create_post(cls, title, user, community, url=None, body=None, image=None):
         """
         Crea un nuevo post con validaciones
         Encapsula la lógica de creación
@@ -81,7 +94,8 @@ class Post(models.Model):
             user=user,
             community=community,
             url=url,
-            body=body
+            body=body,
+            image=image,
         )
         post.full_clean()  # Validación completa del modelo
         post.save()
@@ -99,6 +113,8 @@ class Post(models.Model):
             self.body = body
         if community:
             self.community = community
+        if image is not None:
+            self.image = image
 
 
         self.full_clean()
@@ -123,5 +139,6 @@ class Post(models.Model):
             'url': self.url,
             'title': self.title,
             'body': self.body,
+            'image_url': self.image.url if self.image else None,
             'created_at': self.created_at.isoformat(),
         }
