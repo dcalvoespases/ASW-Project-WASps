@@ -149,6 +149,12 @@
     margin-bottom: 10px;
     overflow: hidden;
     transition: all 0.2s;
+    position: relative;
+}
+.post-stats-topright {
+    position: absolute;
+    top: 16px;
+    right: 24px;
 }
 .post-author {
     color: var(--color-wasp-yellow);
@@ -163,7 +169,34 @@
 .post-card:hover { border-left-color: var(--color-wasp-yellow); border-color: var(--color-wasp-yellow-dark); background-color: var(--color-surface-hover); }
 
 /* Layout */
-.post-content { display:flex; margin-left:10px; padding:8px; }
+.post-content { display:flex; margin-left:10px; padding:8px; gap: 12px; align-items: flex-start; }
+.post-thumbnail {
+    flex-shrink: 0;
+    width: 120px;
+    height: 90px;
+    overflow: hidden;
+    border-radius: 8px;
+    background-color: var(--color-bg-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 8px; /* ligera alineación con el título */
+}
+.post-thumbnail img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.post-thumbnail-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(255, 255, 255, 0.04);
+    color: rgba(255, 255, 255, 0.35);
+}
 .post-main { flex:1; padding:8px 8px 8px 0; }
 
 /* Vote column */
@@ -225,6 +258,16 @@
 /* Header */
 .post-header { display:flex; align-items:center; margin-bottom:8px; font-size:12px; color: var(--color-text-secondary); }
 .post-community { color: var(--color-complementary); }
+.post-user-avatar {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-right: 2px;
+    display: inline-block;
+    vertical-align: middle;
+    margin-bottom: 4px;
+}
 .post-meta { font-size:14px; color: var(--color-text-secondary); display:flex; gap:6px; }
 .post-author { color: var(--color-wasp-yellow);}
 .post-author-section{ white-space: nowrap; text-decoration: none; color: inherit;}
@@ -234,7 +277,7 @@
 .post-timestamp { position: relative; cursor: help; color: var(--color-text-secondary);}
 
 /* Title & links */
-.post-title { font-size:18px; font-weight:500; color:#E0E0E0; line-height:1.4; }
+.post-title { font-size:18px; font-weight:500; color:#E0E0E0; line-height:1.4; margin:0;}
 .post-title a { color: inherit; transition: color 0.2s; }
 .post-title a:hover { color: var(--color-wasp-yellow-light); }
 .post-body { margin-top: 8px; color: var(--color-text-primary); font-size: 14px; line-height: 1.6; }
@@ -242,7 +285,8 @@
 .post-link:hover { color: var(--color-wasp-yellow); text-decoration: underline; }
 
 /* Media */
-.post-thumbnail { width:96px; height:72px; object-fit:cover; border-radius:4px; margin-right:8px; border:1px solid var(--color-wasp-yellow-dark); }
+/* Override old thumbnail style to keep new unified size */
+.post-thumbnail { border:1px solid var(--color-wasp-yellow-dark); margin-right:8px; }
 
 /* Footer */
 .post-footer {
@@ -276,7 +320,7 @@
 .create-post-header p { color: var(--color-text-secondary); font-size:14px; }
 
 /* Post detail page */
-.post-detail-container { max-width: 800px; margin: 40px auto; padding: 0 20px; }
+.post-detail-container { max-width: 1100px; margin: 0 auto; }
 .post-detail-card { background-color: var(--color-surface); border: 2px solid var(--color-wasp-yellow-dark); border-radius: 8px; padding: 30px; margin-bottom: 20px; }
 .post-detail-header { margin-bottom: 20px; border-bottom: 2px solid var(--color-border); padding-bottom: 16px; }
 .post-detail-title { color: var(--color-wasp-yellow); font-size: 28px; font-weight: 700; margin-bottom: 12px; line-height: 1.3; }
@@ -312,24 +356,24 @@
 }
 
 .post-detail-image img {
-    width: 60%;   /* ocupa solo el 60% del ancho */
+    max-width: 100%;
+    max-height: 600px;
+    width: auto;
     height: auto;
     margin: 0 auto;
     display: block;
     border-radius: 8px;
+    object-fit: contain;
 }
 
 
-
-/* =================================== */
 /* === Estilos para Tabla de Comunidades === */
-/* =================================== */
 
 .community-table-container {
     background-color: var(--card-bg-color, #222);
     border: 1px solid var(--border-color, #444);
     border-radius: 8px;
-    overflow: auto; /* Para que los bordes redondeados afecten a la tabla */
+    overflow: auto;
     overflow-x: auto;
 }
 
@@ -346,8 +390,8 @@
 
 .community-table {
     width: 100%;
-    border-collapse: collapse; /* Bordes limpios */
-    table-layout: auto;
+    border-collapse: collapse;
+    table-layout: fixed;
 }
 
 .community-table thead {
@@ -361,57 +405,86 @@
     color: var(--text-color-secondary, #aaa);
     text-transform: uppercase;
     font-weight: 600;
-    border-bottom: 1px solid var(--border-color, #444);
+    border-bottom: none;
+}
+
+community-table td,
+.community-table th {
+    border-bottom: 1px solid #2a2a2a;
+}
+
+
+.community-table .td-accion button,
+.community-table .td-accion .btn {
+    padding: 6px 14px;
+    font-size: 0.85rem;
+}
+.community-table tbody tr {
+    border-bottom: 1px solid #2a2a2a;
+}
+
+.community-table th:nth-child(2),
+.community-table td:nth-child(2),
+.community-table th:nth-child(3),
+.community-table td:nth-child(3),
+.community-table th:nth-child(4),
+.community-table td:nth-child(4) {
+    text-align: center !important;
+    vertical-align: middle !important;
 }
 
 .community-table td {
     padding: 12px 16px;
-    border-bottom: 1px solid var(--border-color-dark, #333);
+    border-bottom: none;
     vertical-align: middle;
-    /* Evita que el texto largo rompa la tabla */
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+
 }
 
-/* Evita la última línea de borde */
 .community-table tr:last-child td {
     border-bottom: none;
 }
 
-/* --- Celdas Específicas (AQUÍ ESTÁ EL CAMBIO) --- */
-
-/* Celda Nombre: tomará la mayoría del espacio */
+/* Celda Nombre */
 .th-nombre,
 .td-nombre {
-    width: 50%; /* Ajusta este % como veas */
+    width: 50%;
 }
 
 /* Celda Suscriptores */
 .th-suscriptores,
 .td-suscriptores {
-    width: 20%; /* ⭐️ AÑADIDO: Ancho fijo */
+    width: 12%;
     text-align: left;
 }
 
 /* Celda Publicaciones */
 .th-publicaciones,
 .td-publicaciones {
-    width: 20%; /* ⭐️ AÑADIDO: Ancho fijo */
+    width: 12%;
     text-align: left;
+}
+
+.th-comentarios,
+.td-comentarios {
+    width: 12%;
+    text-align: center;
+    vertical-align: middle;
 }
 
 /* Celda Acción */
 .th-accion,
 .td-accion {
-    width: 10%;
+    width: 14%;
     min-width: 90px;
     padding-right: 10px;
     white-space: nowrap;
-    text-align: right;
+    display: table-cell;
+    justify-content: center;
+    align-items: center;
 }
-
-/* --- Estilos de contenido (igual que antes) --- */
 
 .td-nombre {
     display: flex;
@@ -421,9 +494,12 @@
 .td-nombre a {
     text-decoration: none;
     color: var(--text-color-primary, #fff);
-    /* Permite que el nombre y displayname se muestren */
+
     white-space: normal;
     overflow: visible;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 .td-nombre a:hover {
     text-decoration: underline;
@@ -433,10 +509,10 @@
     height: 32px;
     border-radius: 50%;
     object-fit: cover;
-    flex-shrink: 0; /* Evita que el avatar se encoja */
+    flex-shrink: 0;
 }
 .community-table-displayname {
-    display: block; /* Para que aparezca debajo */
+    display: block;
     font-size: 0.85rem;
     color: var(--text-color-secondary, #aaa);
 }
@@ -451,11 +527,9 @@
 .btn-small {
     padding: 6px 12px;
     font-size: 0.85rem;
-    min-width: 90px; /* Ancho fijo para botones */
+    min-width: 90px;
     text-align: center;
 }
-
-
 
 
 /* ====== Community Header ====== */
@@ -467,7 +541,7 @@
 .c-banner {
   position: relative;
   width: 100%;
-  height: clamp(160px, 22vw, 260px); /* responsive */
+  height: clamp(160px, 22vw, 260px);
   border-radius: 8px;
   overflow: hidden;
   background: #2b2b2b;
@@ -476,26 +550,26 @@
 .c-banner__img {
   width: 100%;
   height: 100%;
-  object-fit: cover;       /* como programming.dev */
+  object-fit: cover;
   display: block;
   filter: saturate(1.05);
 }
 
-/* Capa de contenido que “pisa” el banner */
+/* Capa de contenido  */
 .c-header__content {
   position: relative;
   max-width: 100%;
   padding: 0 16px;
 }
 
-/* Avatar solapado al banner (esquina inferior izquierda) */
+/* Avatar solapado al banner */
 .c-avatar {
   position: relative;
-  margin-top: -38px;   /* sube sobre el banner */
+  margin-top: -38px;
   width: 74px;
   height: 74px;
   border-radius: 999px;
-  border: 4px solid #1e1e1e;    /* borde oscuro como marco */
+  border: 4px solid #1e1e1e;
   overflow: hidden;
   box-shadow: 0 6px 18px rgba(0,0,0,.35);
   background: #111;
@@ -508,7 +582,7 @@
   display: block;
 }
 
-/* Títulos a la derecha del avatar (en mobile, abajo) */
+/* Títulos a la derecha del avatar */
 .c-title {
   margin-top: 8px;
   display: grid;
@@ -532,7 +606,7 @@
   color: #a8a8a8;
 }
 
-/* Acciones / pestañas estilo pills */
+/* Acciones */
 .c-actions {
   margin-top: 12px;
   display: flex;
@@ -589,8 +663,6 @@
 }
 .c-dd__btn:hover { background:#343434; }
 
-
-
 .community-tabs {
     margin: 1rem 0 0.5rem;
     display: flex;
@@ -598,129 +670,7 @@
 }
 
 .community-tabs .tab-btn {
-    /* si quieres que sean un poco más pequeños que "Crear Post" */
     padding: 0.25rem 0.75rem;
 }
 
 
-
-
-/* ========================================= */
-/* === SEARCH BAR & SEARCH RESULTS (WASps) === */
-/* ========================================= */
-
-.search-container {
-    max-width: 900px;
-    margin: 40px auto;
-    padding: 0 20px;
-}
-
-.search-title {
-    color: var(--color-wasp-yellow);
-    font-size: 26px;
-    font-weight: 700;
-    margin-bottom: 20px;
-}
-
-/* Search bar */
-.search-bar {
-    display: flex;
-    gap: 10px;
-    margin-bottom: 20px;
-}
-
-.search-bar input[type="search"] {
-    flex: 1;
-    padding: 10px 14px;
-    font-size: 14px;
-    background-color: var(--color-bg-dark);
-    border: 2px solid var(--color-border);
-    color: var(--color-text-primary);
-    border-radius: 6px;
-    transition: 0.2s ease;
-}
-
-.search-bar input[type="search"]::placeholder {
-    color: var(--color-text-secondary);
-}
-
-.search-bar input[type="search"]:focus {
-    outline: none;
-    border-color: var(--color-wasp-yellow);
-    box-shadow: 0 0 5px rgba(245,184,0,0.4);
-}
-
-.search-bar button {
-    padding: 10px 16px;
-    background-color: var(--color-wasp-yellow);
-    border: none;
-    color: #0a0a0a;
-    font-weight: 700;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: background 0.2s ease, transform 0.15s ease;
-}
-
-.search-bar button:hover {
-    background-color: var(--color-wasp-yellow-dark);
-    transform: translateY(-1px);
-}
-
-/* Sections */
-.search-section {
-    margin-top: 32px;
-}
-
-.search-section h3 {
-    color: var(--color-wasp-yellow-light);
-    font-size: 20px;
-    font-weight: 600;
-    margin-bottom: 12px;
-}
-
-/* Results list */
-.result-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-}
-
-.result-item {
-    background-color: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-left: 3px solid var(--color-wasp-yellow);
-    border-radius: 6px;
-    padding: 16px;
-    margin-bottom: 12px;
-    transition: background 0.2s ease, border-color 0.2s ease;
-}
-
-.result-item:hover {
-    background-color: var(--color-surface-hover);
-    border-color: var(--color-wasp-yellow-light);
-}
-
-/* Result title link */
-.result-item a {
-    color: var(--color-wasp-yellow);
-    font-weight: 600;
-    text-decoration: none;
-    transition: color 0.15s ease;
-}
-.result-item a:hover {
-    color: var(--color-wasp-yellow-light);
-}
-
-/* Result comment text */
-.result-comment-text {
-    color: var(--color-text-primary);
-    font-size: 14px;
-    margin-bottom: 6px;
-    line-height: 1.5;
-}
-
-/* No results */
-.result-placeholder {
-    font-style: italic;
-    color: var(--color-text-secondary);
-}

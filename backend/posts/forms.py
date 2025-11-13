@@ -3,13 +3,24 @@ from django import forms
 from .models import Post
 
 class PostForm(forms.ModelForm):
-    """
-    FORM en MVC: Valida y procesa la entrada del usuario
-    """
-    
+    image = forms.ImageField(
+        required=False,
+        widget=forms.FileInput(attrs={
+            'class': 'form-file-input',
+            'accept': 'image/*',
+        }),
+        label='Imagen',
+        help_text='Sube una imagen para tu post.'
+    )
+
+    clear_image = forms.BooleanField(
+        required=False,
+        label='Eliminar imagen actual'
+    )
+
     class Meta:
         model = Post
-        fields = ['community', 'title', 'url', 'body', 'image']
+        fields = ['community', 'title', 'url', 'body', 'image', 'clear_image']
         widgets = {
             'community': forms.Select(attrs={'class': 'form-select'}),
             'title': forms.TextInput(attrs={
@@ -26,32 +37,22 @@ class PostForm(forms.ModelForm):
                 'placeholder': 'Contenido del post (opcional)',
                 'rows': 5,
             }),
-            'image': forms.ClearableFileInput(attrs={
-                 'class': 'form-control',
-            }),
         }
         labels = {
             'community': "Selecciona una Comunidad",
             'title': 'Título',
             'url': 'URL',
             'body': 'Contenido',
-            'image': 'Imagen (opcional)',
         }
-    
+
     def clean_title(self):
-        """
-        Validación personalizada del título
-        """
         title = self.cleaned_data.get('title')
-        
         if not title or len(title.strip()) == 0:
             raise forms.ValidationError("El título no puede estar vacío")
-        
         if len(title) > 300:
             raise forms.ValidationError("El título no puede exceder 300 caracteres")
-        
         return title.strip()
-    
+
     def clean_url(self):
         url = self.cleaned_data.get('url')
         if not url or len(url.strip()) == 0:
@@ -60,14 +61,9 @@ class PostForm(forms.ModelForm):
         if len(url) > 2048:
             raise forms.ValidationError("La URL no puede exceder 2048 caracteres")
         return url
-    
+
     def clean_body(self):
-        """
-        Validación del contenido
-        """
         body = self.cleaned_data.get('body')
-        
-        # Si está vacío, retornar None
         if not body or len(body.strip()) == 0:
             return None
         body = body.strip()

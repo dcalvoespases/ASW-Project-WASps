@@ -8,6 +8,7 @@ from posts.models import Post
 from communities.forms import CommunityForm
 from posts.views import sort_posts_queryset, sort_comments_queryset
 from comments.models import Comment
+from comments.forms import CommentForm
 
 # Create your views here.
 def community_list(request):
@@ -55,19 +56,75 @@ def community_show(request, slug):
     sort = request.GET.get('sort', 'nuevo')
 
     if view == 'comments':
-        comments = Comment.objects.filter(
+        # Load root comments (for display) but when computing "Mas Comentarios"
+        # we need all comments in the community to count descendants correctly.
+        root_comments_qs = Comment.objects.filter(
             post__community=community,
             parent__isnull=True
         ).select_related('user', 'post')
 
-        comments = sort_comments_queryset(comments, sort)
-
-        return render(request, 'communities/show.html', {
+        if sort == 'comentarios':
+            # fetch all comments in the community (including replies)
+            all_comments = list(Comment.objects.filter(post__community=community).select_related('user', 'post'))
+            if all_comments:
+                from comments.utils import compute_descendant_counts
+                counts = compute_descendant_counts(all_comments)
+                # attach descendant_count to each root comment and sort roots
+                root_comments = list(root_comments_qs)
+                for c in root_comments:
+                    setattr(c, 'descendant_count', counts.get(c.id, 0))
+                comments = sorted(root_comments, key=lambda c: (-getattr(c, 'descendant_count', 0), -c.created_at.timestamp()))
+            else:
+                comments = root_comments_qs.order_by('-created_at')
+        else:
+            comments = sort_comments_queryset(root_comments_qs, sort)
+        # Prepare context similar to posts.comments_show so inline reply/edit
+        # UX works on community pages the same way as on post pages.
+        from urllib.parse import urlencode
+        ctx = {
             'community': community,
             'view': 'comments',
             'sort': sort,
             'comments': comments,
-        })
+            'reply_to': request.GET.get('reply_to'),
+        }
+
+        # Clean querystring without reply_to/edit_comment_id to build cancel links
+        qdict = request.GET.copy()
+        qdict.pop('reply_to', None)
+        qdict.pop('edit_comment_id', None)
+        ctx['clean_query'] = qdict.urlencode()
+
+        # Provide a blank CommentForm for reply forms
+        ctx['comment_form'] = CommentForm()
+
+        # If an edit was requested via query param, prepare edit form for that comment
+        edit_id = request.GET.get('edit_comment_id')
+        if edit_id:
+            try:
+                edit_comment = Comment.objects.select_related('post').get(id=edit_id)
+                if request.user.is_authenticated and request.user == edit_comment.user:
+                    from comments.forms import EditCommentForm
+                    ctx['edit_form'] = EditCommentForm(instance=edit_comment)
+                    ctx['edit_comment_id'] = edit_comment.id
+            except Comment.DoesNotExist:
+                pass
+        else:
+            # Session-based pending edit (from comments.edit_comment GET flow)
+            if request.user.is_authenticated:
+                session_key = f'pending_edit_comment_{request.user.id}'
+                pending = request.session.pop(session_key, None)
+                if pending:
+                    try:
+                        edit_comment = Comment.objects.select_related('post').get(id=pending)
+                        if request.user == edit_comment.user:
+                            from comments.forms import EditCommentForm
+                            ctx['edit_form'] = EditCommentForm(instance=edit_comment)
+                            ctx['edit_comment_id'] = edit_comment.id
+                    except Comment.DoesNotExist:
+                        pass
+
+        return render(request, 'communities/show.html', ctx)
 
     # view == posts (default)
     posts = Post.objects.filter(community=community).select_related('user')

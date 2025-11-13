@@ -1,103 +1,118 @@
 {% extends 'posts/base.html' %}
 {% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
 
-{% block title %}Explorar Comunidades - WASps{% endblock %}
+    {% block title %}Explorar Comunidades - WASps{% endblock %}
 
-{% block content %}
-<div class="page-header">
-    <h1>{{ page_title|default:"Explorar Comunidades" }}</h1>
-</div>
+</head>
 
-<div class="filters-bar">
-    <form method="get" action="{% url 'community_list' %}" class="scope-form">
-        <input type="hidden" name="sort" value="{{ sort }}">
-        <div class="scope-buttons">
-            <button type="submit" name="scope" value="local" class="btn {% if scope == 'local' %}active{% endif %}">
-                Local
-            </button>
-            <button type="submit" name="scope" value="suscritos" class="btn {% if scope == 'suscritos' %}active{% endif %}"
-                    {% if not user.is_authenticated %}disabled title="Inicia sesión para ver tus suscripciones"{% endif %}>
-                Suscritos
-            </button>
-        </div>
-    </form>
+<body>
 
-    <form method="get" action="{% url 'community_list' %}" class="sort-form">
-        <input type="hidden" name="scope" value="{{ scope }}">
-        <div class="sort-selector">
-            <label for="sort">Ordenar:</label>
-            <select id="sort" name="sort" onchange="this.form.submit()">
-                <option value="miembros" {% if sort == 'miembros' %}selected{% endif %}>Más Miembros</option>
-                <option value="publicaciones" {% if sort == 'publicaciones' %}selected{% endif %}>Más Publicaciones</option>
-                <option value="nuevo" {% if sort == 'nuevo' %}selected{% endif %}>Nuevas</option>
-                <option value="alfabetico" {% if sort == 'alfabetico' %}selected{% endif %}>Alfabético (A-Z)</option>
-            </select>
-        </div>
-    </form>
-</div>
+    {% block content %}
+    <div class="page-header">
+        <h1>{{ page_title|default:"Explorar Comunidades" }}</h1>
+    </div>
 
-<div class="community-table-container">
-    <table class="community-table">
-        <thead>
-        <tr>
-            <th class="th-nombre">Nombre</th>
-            <th class="th-suscriptores">Suscriptores</th>
-            <th class="th-publicaciones">Publicaciones</th>
-            <th class="th-accion">Acción</th>
-        </tr>
-        </thead>
-        <tbody>
-        {% if communities %}
-        {% for community in communities %}
-        <tr>
-            <td class="td-nombre">
-                <img src="{{ community.avatar_url_or_default }}" alt="Avatar" class="community-table-avatar">
-                <a href="{% url 'community_show' community.slug %}">
-                    <strong>c/{{ community.name }}</strong>
-                    <span class="community-table-displayname">{{ community.display_name }}</span>
-                </a>
-            </td>
 
-            <td class="td-suscriptores">
-                {{ community.subscriber_count }}
-            </td>
+    <div class="filters-bar">
+        <form method="get" action="{% url 'community_list' %}" class="scope-form">
+            <input type="hidden" name="sort" value="{{ sort }}">
+            <div class="scope-buttons">
+                <button type="submit" name="scope" value="local" class="btn {% if scope == 'local' %}active{% endif %}">
+                    Local
+                </button>
+                <button type="submit" name="scope" value="suscritos" class="btn {% if scope == 'suscritos' %}active{% endif %}"
+                        {% if not user.is_authenticated %}disabled title="Inicia sesión para ver tus suscripciones"{% endif %}>
+                    Suscritos
+                </button>
+            </div>
+        </form>
 
-            <td class="td-publicaciones">
-                {{ community.post_count }}
-            </td>
+        <form method="get" action="{% url 'community_list' %}" class="sort-form">
+            <input type="hidden" name="scope" value="{{ scope }}">
+            <div class="sort-selector">
+                <label for="sort">Ordenar:</label>
+                <select id="sort" name="sort" onchange="this.form.submit()">
+                    <option value="miembros" {% if sort == 'miembros' %}selected{% endif %}>Más Miembros</option>
+                    <option value="publicaciones" {% if sort == 'publicaciones' %}selected{% endif %}>Más Publicaciones</option>
+                    <option value="nuevo" {% if sort == 'nuevo' %}selected{% endif %}>Nuevas</option>
+                    <option value="alfabetico" {% if sort == 'alfabetico' %}selected{% endif %}>Alfabético (A-Z)</option>
+                </select>
+            </div>
+        </form>
+    </div>
 
-            <td class="td-accion">
-                {% if user.is_authenticated and user != community.owner %}
-                {% if user in community.subscribers.all %}
-                <form action="{% url 'community_unsubscribe' community.slug %}" method="POST" style="display: inline;">
-                    {% csrf_token %}
-                    <button type="submit" class="btn btn-secondary btn-small">Suscrito</button>
-                </form>
-                {% else %}
-                <form action="{% url 'community_subscribe' community.slug %}" method="POST" style="display: inline;">
-                    {% csrf_token %}
-                    <button type="submit" class="btn btn-primary btn-small">Unirse</button>
-                </form>
-                {% endif %}
-                {% elif user == community.owner %}
-                <span class="btn btn-disabled btn-small">Admin</span>
-                {% elif not user.is_authenticated %}
-                <a href="{% url 'google_login' %}" class="btn btn-primary btn-small">Unirse</a>
-                {% endif %}
-            </td>
-        </tr>
-        {% endfor %}
-        {% else %}
-        <tr>
-            <td colspan="4">
-                <div class="no-posts">
-                    <p>No se encontraron comunidades que coincidan con tus filtros.</p>
-                </div>
-            </td>
-        </tr>
-        {% endif %}
-        </tbody>
-    </table>
-</div>
+    <div class="community-table-container">
+        <table class="community-table">
+            <thead>
+            <tr>
+                <th class="th-nombre">Nombre</th>
+                <th class="th-suscriptores">Suscriptores</th>
+                <th class="th-publicaciones">Publicaciones</th>
+                <th class="th-comentarios">Comentarios</th>
+                <th class="th-accion">Acción</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% if communities %}
+            {% for community in communities %}
+            <tr>
+                <td class="td-nombre">
+                    <img src="{{ community.avatar_url_or_default }}" alt="Avatar" class="community-table-avatar">
+                    <a href="{% url 'community_show' community.slug %}">
+                        <strong>c/{{ community.name }}</strong>
+                        <span class="community-table-displayname">{{ community.display_name }}</span>
+                    </a>
+                </td>
 
-{% endblock %}
+                <td class="td-suscriptores">
+                    {{ community.subscriber_count }}
+                </td>
+
+                <td class="td-publicaciones">
+                    {{ community.post_count }}
+                </td>
+
+                <td class="td-comentarios">{{ community.comment_count }}</td>
+
+
+                <td class="td-accion">
+                    {% if user.is_authenticated and user != community.owner %}
+                    {% if user in community.subscribers.all %}
+                    <form action="{% url 'community_unsubscribe' community.slug %}" method="POST" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-secondary">Suscrito</button>
+                    </form>
+                    {% else %}
+                    <form action="{% url 'community_subscribe' community.slug %}" method="POST" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-primary">Unirse</button>
+                    </form>
+                    {% endif %}
+                    {% elif user == community.owner %}
+                    <span class="btn btn-disabled">Admin</span>
+                    {% elif not user.is_authenticated %}
+                    <a href="{% url 'google_login' %}" class="btn btn-primary">Unirse</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+            {% else %}
+            <tr>
+                <td colspan="4">
+                    <div class="no-posts">
+                        <p>No se encontraron comunidades que coincidan con tus filtros.</p>
+                    </div>
+                </td>
+            </tr>
+            {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    {% endblock %}
+</body>
+</html>

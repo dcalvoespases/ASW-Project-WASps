@@ -19,7 +19,10 @@
     margin-top: -60px; /* Hacer que el avatar se superponga al banner */
 }
 
-/* Base común: tamaño, forma y sombra */
+.profile-avatar-container.no-banner {
+    margin-top: 0; /* Sin banner, no necesita margen negativo */
+}
+
 .profile-avatar {
     width: 120px;
     height: 120px;
@@ -29,13 +32,11 @@
     border: 4px solid #1a1a1a; /* Borde oscuro para separar del banner */
 }
 
-/* Modificador para IMG: recorte a círculo con cover */
 .profile-avatar--img {
     object-fit: cover;
     display: block;
 }
 
-/* Modificador para fallback con inicial */
 .profile-avatar--fallback {
     width: 120px;
     height: 120px;
