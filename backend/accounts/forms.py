@@ -48,22 +48,34 @@ class ProfileUpdateForm(forms.ModelForm):
         label='Biografía'
     )
     
-    avatar_file = forms.ImageField(
+    avatar_file = forms.FileField(
         required=False,
-        widget=forms.ClearableFileInput(attrs={
+        widget=forms.FileInput(attrs={
             'class': 'form-file-input',
+            'accept': 'image/*'
         }),
         label='Avatar',
         help_text='Sube una imagen de perfil.'
     )
     
-    banner_file = forms.ImageField(
+    banner_file = forms.FileField(
         required=False,
-        widget=forms.ClearableFileInput(attrs={
+        widget=forms.FileInput(attrs={
             'class': 'form-file-input',
+            'accept': 'image/*'
         }),
         label='Banner',
         help_text='Sube una imagen de banner para tu perfil.'
+    )
+    
+    clear_avatar = forms.BooleanField(
+        required=False,
+        label='Eliminar avatar actual'
+    )
+    
+    clear_banner = forms.BooleanField(
+        required=False,
+        label='Eliminar banner actual'
     )
     
     class Meta:

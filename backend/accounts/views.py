@@ -7,6 +7,7 @@ from django.contrib import messages
 from django.views.decorators.http import require_http_methods
 from django.conf import settings
 from django.core.files.storage import default_storage
+from urllib.parse import urlparse
 from datetime import datetime, timezone
 from .forms import ProfileUpdateForm
 from .models import CustomUser
@@ -64,26 +65,33 @@ def profile_edit(request, username):
             user = form.save(commit=False)
             
             # Manejar avatar file upload
-            avatar_file = form.cleaned_data.get('avatar_file')
-            if avatar_file:
+            avatar_file = request.FILES.get('avatar_file')
+            clear_avatar = form.cleaned_data.get('clear_avatar')
+            
+            if clear_avatar:
+                # Usuario marcó la checkbox para eliminar
+                user.avatar_url = ''
+            elif avatar_file:
                 # Guardar archivo en storage
                 file_name = f"users/avatars/{request.user.username}_{avatar_file.name}"
                 file_path = default_storage.save(file_name, avatar_file)
-                # Obtener URL del archivo guardado
                 user.avatar_url = default_storage.url(file_path)
             
             # Manejar banner file upload
-            banner_file = form.cleaned_data.get('banner_file')
-            if banner_file:
+            banner_file = request.FILES.get('banner_file')
+            clear_banner = form.cleaned_data.get('clear_banner')
+            
+            if clear_banner:
+                # Usuario marcó la checkbox para eliminar
+                user.banner_url = ''
+            elif banner_file:
                 # Guardar archivo en storage
                 file_name = f"users/banners/{request.user.username}_{banner_file.name}"
                 file_path = default_storage.save(file_name, banner_file)
-                # Obtener URL del archivo guardado
                 user.banner_url = default_storage.url(file_path)
             
             user.save()
             messages.success(request, '✓ Tu perfil ha sido actualizado exitosamente.')
-            # Redirigir al perfil público del usuario
             return redirect('accounts:profile', username=request.user.username)
         else:
             messages.error(request, 'Por favor corrige los errores en el formulario.')
