@@ -1,6 +1,7 @@
 # posts/views.py
 from multiprocessing.sharedctypes import Value
 from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_http_methods, require_POST
 from django.contrib import messages
@@ -16,7 +17,9 @@ from .forms import PostForm
 from django.contrib.auth import get_user_model
 from django.db.models import Count, F, IntegerField, Value as V
 from comments.models import Comment
+from comments.utils import compute_descendant_counts
 from comments.forms import CommentForm
+from django.db.models import Q
 
 CustomUser = get_user_model()
 
@@ -76,22 +79,37 @@ def index(request):
 
     if view == 'comments':
         comments = Comment.objects.select_related('user').all()
-        comments = sort_comments_queryset(comments, sort)
-        if sort == 'nuevo':
-            comments = comments.order_by('-created_at')
-        elif sort == 'antiguo':
-            comments = comments.order_by('created_at')
-        elif sort == 'popular':
-            comments = comments.annotate(
-                up_count=Coalesce(Count('upvotes', distinct=True), V(0), output_field=IntegerField()),
-                down_count=Coalesce(Count('downvotes', distinct=True), V(0), output_field=IntegerField()),
-            ).annotate(
-                score_calc=F('up_count') - F('down_count')
-            ).order_by('-score_calc', '-created_at')
-        elif sort == 'comentarios':
-            comments = comments.order_by('-created_at')  # No aplica aquí
+        # If sorting by descendant replies, compute counts and return a
+        # flattened, sorted list (descendant_count desc, created_at desc).
+        if sort == 'comentarios':
+            all_comments = list(comments)
+            if all_comments:
+                counts = compute_descendant_counts(all_comments)
+                for c in all_comments:
+                    setattr(c, 'descendant_count', counts.get(c.id, 0))
+                comments = sorted(all_comments, key=lambda c: (-getattr(c, 'descendant_count', 0), -c.created_at.timestamp()))
+            else:
+                comments = comments.order_by('-created_at')
         else:
-            comments = comments.order_by('-created_at')
+            comments = sort_comments_queryset(comments, sort)
+
+        # If we produced a flattened Python list above (for 'comentarios'),
+        # skip QuerySet-specific ordering. Otherwise apply the usual ordering
+        # transformations to the QuerySet.
+        if not isinstance(comments, list):
+            if sort == 'nuevo':
+                comments = comments.order_by('-created_at')
+            elif sort == 'antiguo':
+                comments = comments.order_by('created_at')
+            elif sort == 'popular':
+                comments = comments.annotate(
+                    up_count=Coalesce(Count('upvotes', distinct=True), V(0), output_field=IntegerField()),
+                    down_count=Coalesce(Count('downvotes', distinct=True), V(0), output_field=IntegerField()),
+                ).annotate(
+                    score_calc=F('up_count') - F('down_count')
+                ).order_by('-score_calc', '-created_at')
+            else:
+                comments = comments.order_by('-created_at')
 
         ctx = {
             'view': 'comments',
@@ -122,7 +140,6 @@ def index(request):
 
     qs = Post.objects.select_related('user').all()
 
-    # Filtro por comunidades suscritas
     if scope == 'subscribed' and request.user.is_authenticated:
         user = request.user
         community_ids = user.subscribed_communities.values_list('id', flat=True)
@@ -130,7 +147,6 @@ def index(request):
     elif scope == 'local' and request.user.is_authenticated:
         qs = qs
 
-    # Prefetch comments solo después del filtrado
     qs = qs.prefetch_related('comments')
 
     if scope == 'local' and request.user.is_authenticated:
@@ -164,17 +180,26 @@ def index(request):
     return render(request, 'posts/index.html', context)
 
 def search(request):
-    q = (request.GET.get('q') or '').strip()
+    # texto que viene del input name="q"
+    query = (request.GET.get('q') or '').strip()
 
-    posts = []
-    comments = []
+    posts = Post.objects.none()
+    comments = Comment.objects.none()
 
-    if q:
-        posts = Post.objects.filter(title__icontains=q)
-        comments = Comment.objects.filter(content__icontains=q)
+    if query:
+        # Buscar en título y cuerpo del post
+        posts = Post.objects.filter(
+            Q(title__icontains=query) |
+            Q(body__icontains=query)
+        ).select_related('community', 'user')
+
+        # Buscar en el contenido del comentario
+        comments = Comment.objects.filter(
+            Q(content__icontains=query)
+        ).select_related('post', 'user')
 
     context = {
-        'q': q,
+        'query': query,   # 🔴 ojo: ahora se llama 'query'
         'posts': posts,
         'comments': comments,
     }
@@ -203,37 +228,15 @@ def show(request, post_id):
             score_calc=F('up_count') - F('down_count')
         ).order_by('-score_calc', '-created_at')
     elif sort == 'comentarios':
-        # For "Mas Comentarios" we want to order by total number of descendant replies
-        # We'll fetch all comments for the post and compute descendant counts in Python
+        # For "Mas Comentarios" order by total number of descendant replies
         all_comments = list(post.comments.select_related('user'))
-        # build children map
-        from collections import defaultdict
-        children = defaultdict(list)
-        id_map = {}
-        for c in all_comments:
-            id_map[c.id] = c
-            parent_id = c.parent_id
-            children[parent_id].append(c.id)
-
-        # memoized recursion to count descendants
-        descendant_cache = {}
-
-        def count_descendants(cid):
-            if cid in descendant_cache:
-                return descendant_cache[cid]
-            total = 0
-            for child_id in children.get(cid, []):
-                total += 1 + count_descendants(child_id)
-            descendant_cache[cid] = total
-            return total
-
-        # compute and attach attribute for sorting
-        for c in all_comments:
-            setattr(c, 'descendant_count', count_descendants(c.id))
-
-        # produce a flattened list sorted by descendant_count desc, then recent
-        comments = sorted(all_comments, key=lambda c: (-getattr(c, 'descendant_count', 0), -c.created_at.timestamp()))
-        # tell template we are returning a flattened, sorted comment list
+        if all_comments:
+            counts = compute_descendant_counts(all_comments)
+            for c in all_comments:
+                setattr(c, 'descendant_count', counts.get(c.id, 0))
+            comments = sorted(all_comments, key=lambda c: (-getattr(c, 'descendant_count', 0), -c.created_at.timestamp()))
+        else:
+            comments = comments.order_by('-created_at')
         flat_comments_mode = True
     else:
         comments = comments.order_by('-created_at')
@@ -313,26 +316,13 @@ def comments_show(request, post_id):
     elif sort == 'comentarios':
         # compute descendant counts for all comments in the post and return a flattened list
         all_comments = list(post.comments.select_related('user'))
-        from collections import defaultdict
-        children = defaultdict(list)
-        for c in all_comments:
-            children[c.parent_id].append(c.id)
-
-        descendant_cache = {}
-
-        def count_descendants(cid):
-            if cid in descendant_cache:
-                return descendant_cache[cid]
-            total = 0
-            for child_id in children.get(cid, []):
-                total += 1 + count_descendants(child_id)
-            descendant_cache[cid] = total
-            return total
-
-        for c in all_comments:
-            setattr(c, 'descendant_count', count_descendants(c.id))
-
-        comments = sorted(all_comments, key=lambda c: (-getattr(c, 'descendant_count', 0), -c.created_at.timestamp()))
+        if all_comments:
+            counts = compute_descendant_counts(all_comments)
+            for c in all_comments:
+                setattr(c, 'descendant_count', counts.get(c.id, 0))
+            comments = sorted(all_comments, key=lambda c: (-getattr(c, 'descendant_count', 0), -c.created_at.timestamp()))
+        else:
+            comments = comments_qs.order_by('-created_at')
         flat_comments_mode = True
     else:
         comments = comments_qs.order_by('-created_at')
@@ -416,13 +406,14 @@ def create(request):
 
         try:
             # Crear post usando el método del modelo
+            cd = form.cleaned_data
             post = Post.create_post(
                 title=form.cleaned_data['title'],
                 user=user,
                 community=form.cleaned_data['community'],
                 url=form.cleaned_data.get('url'),
                 body=form.cleaned_data.get('body'),
-                image=form.cleaned_data.get('image'),
+                image=cd.get('image'),
             )
             
             messages.success(request, "Post creado exitosamente")
@@ -460,41 +451,33 @@ def edit(request, post_id):
 
 @require_http_methods(["POST", "PUT"])
 def update(request, post_id):
-    """
-    CONTROLLER ACTION: update
-    PUT /posts/<id>/
-    Actualiza un post existente
-    Implementa patrón POST-REDIRECT-GET (PRG)
-    """
     post = get_object_or_404(Post, id=post_id)
-    form = PostForm(request.POST, instance=post)
+    form = PostForm(request.POST, request.FILES, instance=post)
 
     if form.is_valid():
-        try:
-            # Actualizar usando método del modelo
-            post.update_post(
-                title=form.cleaned_data['title'],
-                community=form.cleaned_data['community'],
-                url=form.cleaned_data.get('url'),
-                body=form.cleaned_data.get('body'),
-                image=form.cleaned_data.get('image'),
-            )
+        cd = form.cleaned_data
+        clear_image = cd.get('clear_image')
+        image = cd.get('image')
 
-            messages.success(request, "Post actualizado exitosamente")
+        # Actualizamos campos de texto y comunidad con el ModelForm
+        post = form.save(commit=False)
 
-            # PRG Pattern: Redirigir después de PUT exitoso
-            return redirect('posts_index')
+        # Manejo de imagen al estilo ProfileUpdateForm
+        if clear_image:
+            if post.image:
+                post.image.delete(save=False)
+            post.image = None
+        elif image:
+            # Si suben una nueva imagen, se asigna
+            post.image = image
+        # Si no marcan clear_image y no suben imagen nueva, se mantiene la anterior
 
-        except Exception as e:
-            messages.error(request, f"Error al actualizar: {str(e)}")
-            return redirect('posts_edit', post_id=post.id)
+        post.save()
+        messages.success(request, "Post actualizado exitosamente")
+        return redirect('posts_index')
 
-    else:
-        context = {
-            'form': form,
-            'post': post
-        }
-        return render(request, 'posts/edit.html', context)
+    return render(request, 'posts/edit.html', {'form': form, 'post': post})
+
 
 
 @require_http_methods(["POST", "DELETE"])
@@ -540,7 +523,16 @@ def upvote(request, post_id):
         messages.success(request, "Post upvoted")
     
     #lo hacemos de esta forma el redicter con el HTTP_REFERER porque en este caso podemos estar
-    return redirect(request.META.get('HTTP_REFERER', 'posts_index'))
+    # Prefer explicit `next` (hidden input), then HTTP_REFERER; as fallback
+    # redirect to the post show anchored to this post so the browser stays
+    # focused on the post after the action.
+    next_url = request.POST.get('next') or request.META.get('HTTP_REFERER')
+    if not next_url:
+        return redirect('posts_show', post_id=post.id)
+    # If target doesn't already include a fragment, append anchor for post
+    if '#' not in next_url:
+        next_url = f"{next_url}#post-{post.id}"
+    return redirect(next_url)
 
 
 @login_required
@@ -566,7 +558,13 @@ def downvote(request, post_id):
         messages.success(request, "Post downvoted")
     
     #lo hacemos de esta forma el redicter con el HTTP_REFERER porque en este caso podemos estar
-    return redirect(request.META.get('HTTP_REFERER', 'posts_index'))
+    # Prefer explicit `next` (hidden input), then HTTP_REFERER; fallback to post show
+    next_url = request.POST.get('next') or request.META.get('HTTP_REFERER')
+    if not next_url:
+        return redirect('posts_show', post_id=post.id)
+    if '#' not in next_url:
+        next_url = f"{next_url}#post-{post.id}"
+    return redirect(next_url)
 
 @login_required
 @require_http_methods(["POST"])
@@ -586,22 +584,24 @@ def toggle_save(request, post_id):
         post.saved_by.add(user)
         messages.success(request, "Post guardado exitosamente")
 
-    return redirect(request.META.get('HTTP_REFERER', 'posts_index'))
+    # Prefer explicit `next` (hidden input), then HTTP_REFERER; as fallback
+    # redirect to the post show anchored to this post so the browser stays
+    # focused on the post after the action.
+    next_url = request.POST.get('next') or request.META.get('HTTP_REFERER')
+    if not next_url:
+        base = reverse('posts_show', kwargs={'post_id': post.id})
+        return redirect(f"{base}#post-{post.id}")
+    if '#' not in next_url:
+        next_url = f"{next_url}#post-{post.id}"
+    return redirect(next_url)
 
 def posts_index(request):
     scope = request.GET.get('scope', 'local')
     sort = request.GET.get('sort', 'nuevo')
-
-    posts = Post.objects.filter(scope=scope).order_by(get_sort_field(sort))
-
-    # Mostrar mensaje de éxito
-    messages.success(request, f'Posts ordenados por: {sort}')
-
-    return render(request, 'posts/index.html', {
-        'posts': posts,
-        'scope': scope,
-        'sort': sort
-    })
+    # Maintain compatibility: delegate to the main `index` view which
+    # implements the posts/comments logic and sorting. This avoids
+    # duplicating sorting helpers and keeps a single source of truth.
+    return index(request)
 
 def posts_list_api(request):
     """

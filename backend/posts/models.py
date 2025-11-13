@@ -101,7 +101,7 @@ class Post(models.Model):
         post.save()
         return post
     
-    def update_post(self, title=None, community=None, url=None, body=None):
+    def update_post(self, title=None, community=None, url=None, body=None, image=None):
         """
         Actualiza un post existente
         """
@@ -113,7 +113,14 @@ class Post(models.Model):
             self.body = body
         if community:
             self.community = community
-        if image is not None:
+        # 🔥 Si el usuario marcó “Limpiar imagen”
+        if clear_image:
+            if self.image:
+                self.image.delete(save=False)
+            self.image = None
+
+        # 🔥 Si el usuario subió una nueva imagen
+        elif image:
             self.image = image
 
 

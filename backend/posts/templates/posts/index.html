@@ -5,7 +5,6 @@
 
 
 {% block content %}
-    {# Messages are rendered globally via templates/components/messages.html included in base.html #}
 
     <div class="filters-bar">
         <!-- Publicaciones / Comentarios-->
@@ -36,18 +35,16 @@
         </form>
 
         <!-- Selector de ordenación -->
-        <form method="get" action="{% url 'posts_index' %}" class="sort-form">
+        <form method="get" action="{% url 'posts_index' %}" class="sort-selector">
             <input type="hidden" name="scope" value="{{ scope }}">
             <input type="hidden" name="view" value="{{ view }}">
-            <div class="sort-selector">
-                <label for="sort">Ordenar:</label>
-                <select id="sort" name="sort" onchange="this.form.submit()">
-                    <option value="nuevo" {% if sort == 'nuevo' %}selected{% endif %}>Nuevo</option>
-                    <option value="antiguo" {% if sort == 'antiguo' %}selected{% endif %}>Antiguo</option>
-                    <option value="commentarios" {% if sort == 'commentarios' %}selected{% endif %}>Más Comentarios</option>
-                    <option value="popular" {% if sort == 'popular' %}selected{% endif %}>El mejor de todos los tiempos</option>
-                </select>
-            </div>
+            <label for="sort">Ordenar:</label>
+            <select id="sort" name="sort" onchange="this.form.submit()">
+                <option value="nuevo" {% if sort == 'nuevo' %}selected{% endif %}>Nuevo</option>
+                <option value="antiguo" {% if sort == 'antiguo' %}selected{% endif %}>Antiguo</option>
+                <option value="comentarios" {% if sort == 'comentarios' %}selected{% endif %}>Más Comentado</option>
+                <option value="popular" {% if sort == 'popular' %}selected{% endif %}>El mejor de todos los tiempos</option>
+            </select>
         </form>
     </div>
 
@@ -74,7 +71,7 @@
             </div>
         {% else %}
             {% for comment in comments %}
-                {% include 'comments/_comment_card.html' with comment=comment %}
+                {% include 'comments/_comment_card.html' with comment=comment render_replies=False %}
             {% endfor %}
         {% endif %}
     {% else %}

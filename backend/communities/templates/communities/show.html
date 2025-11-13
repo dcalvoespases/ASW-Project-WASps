@@ -10,7 +10,7 @@
 <div class="c-header">
     <div class="c-banner">
         <img
-            src="{{ community.banner_url.url }}"
+            src="{{ community.banner_url_or_default }}"
             alt="{{ community.name }} banner"
             class="c-banner__img"
         />
@@ -36,7 +36,7 @@
 <div class="filters-bar">
 
     {# Tabs Publicaciones / Comentarios (igual estilo que en posts/index) #}
-    <form method="get" class="view-form">
+    <form method="get" class="view-form" action="{{ request.path }}">
         <input type="hidden" name="sort" value="{{ sort }}">
 
         <div class="scope-buttons">
@@ -53,7 +53,7 @@
     </form>
 
     {# Desplegable de ordenación #}
-    <form method="get" class="sort-form">
+    <form method="get" class="sort-form" action="{{ request.path }}">
         <input type="hidden" name="view" value="{{ view }}">
 
         <div class="sort-selector">
@@ -61,8 +61,8 @@
             <select id="sort" name="sort" onchange="this.form.submit()">
                 <option value="nuevo" {% if sort == 'nuevo' %}selected{% endif %}>Nuevo</option>
                 <option value="antiguo" {% if sort == 'antiguo' %}selected{% endif %}>Antiguo</option>
-                <option value="popular" {% if sort == 'popular' %}selected{% endif %}>Más votados</option>
-                <option value="comentarios" {% if sort == 'comentarios' %}selected{% endif %}>Más comentados</option>
+                <option value="comentarios" {% if sort == 'comentarios' %}selected{% endif %}>Más Comentado</option>
+                <option value="popular" {% if sort == 'popular' %}selected{% endif %}>El mejor de todos los tiempos</option>
             </select>
         </div>
     </form>
@@ -86,7 +86,7 @@
 <div class="community-comments-container">
     {% if comments %}
     {% for comment in comments %}
-    {% include 'comments/_comment_card.html' with comment=comment %}
+    {% include 'comments/_comment_card.html' with comment=comment show_post_title=True render_replies=False %}
     {% endfor %}
     {% else %}
     <p>No hay comentarios todavía.</p>

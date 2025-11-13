@@ -8,29 +8,6 @@ logger = logging.getLogger(__name__)
 
 
 class CustomSocialAccountAdapter(DefaultSocialAccountAdapter):
-    """
-    ADAPTER en MVC: Gestiona la integración con django-allauth
-    
-    IMPORTANTE: Este proyecto usa EXCLUSIVAMENTE Google OAuth2 para autenticación.
-    - NO hay registro manual con email/contraseña
-    - NO hay login manual con email/contraseña
-    - TODOS los usuarios se crean automáticamente desde Google OAuth
-    
-    Responsabilidades:
-    - Crear usuarios automáticamente desde Google (solo email, username y avatar)
-    - Sincronizar google_id y avatar en cada login
-    - Vincular cuentas Google a usuarios existentes por email
-    - Redirigir al popup close después del login para comunicar resultado
-    
-    NOTA: NO sincronizamos nombre/apellido de Google. El usuario configura su
-    nombre display manualmente en el perfil.
-    
-    Este adapter se ejecuta en diferentes momentos del flujo OAuth:
-    - pre_social_login: Antes de conectar una cuenta social (vincula por email)
-    - populate_user: Al crear un usuario nuevo desde Google
-    - save_user: Al guardar el usuario después de cada login (sincroniza datos)
-    - get_login_redirect_url: Redirige después del login exitoso
-    """
     
     def is_open_for_signup(self, request, sociallogin):
         """
@@ -46,16 +23,10 @@ class CustomSocialAccountAdapter(DefaultSocialAccountAdapter):
         """
         Se ejecuta antes de que un usuario se autentique con OAuth.
         
-        NOTA: En este proyecto SOLO se usa Google OAuth, por lo que todos los
-        usuarios nuevos se crearán automáticamente con sus datos de Google.
-        
         Responsabilidades:
         - Vincular cuenta social a cuenta existente si el email coincide
         - Actualizar solo google_id en cada login
         
-        Args:
-            request: HttpRequest actual
-            sociallogin: Objeto SocialLogin con datos de Google
         """
         # Si el usuario ya está autenticado, no hacer nada
         if request.user.is_authenticated:
@@ -91,9 +62,6 @@ class CustomSocialAccountAdapter(DefaultSocialAccountAdapter):
     def populate_user(self, request, sociallogin, data):
         """
         Pobla los datos del usuario desde la información de Google.
-        
-        NOTA: Se ejecuta SOLO cuando se crea un nuevo usuario desde Google OAuth.
-        Solo guardamos email, username (generado), google_id y avatar INICIAL.
         
         IMPORTANTE: El avatar solo se guarda la primera vez. Después el usuario
         puede cambiarlo y NO se sobrescribirá en logins posteriores.
@@ -138,14 +106,10 @@ class CustomSocialAccountAdapter(DefaultSocialAccountAdapter):
         """
         Guarda el usuario después de autenticación OAuth.
         
-        NOTA: Se ejecuta cada vez que un usuario hace login con Google.
-        Solo sincronizamos google_id. El avatar solo se guarda la primera vez.
-        El nombre (name) y el avatar después lo gestiona el usuario.
-        
         Args:
             request: HttpRequest actual
             sociallogin: Objeto SocialLogin con datos de Google
-            form: Formulario si existe (None para OAuth)
+            form: Formulario si existe
         
         Returns:
             CustomUser: Usuario guardado
