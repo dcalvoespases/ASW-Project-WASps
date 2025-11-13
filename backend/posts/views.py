@@ -416,13 +416,14 @@ def create(request):
 
         try:
             # Crear post usando el método del modelo
+            cd = form.cleaned_data
             post = Post.create_post(
                 title=form.cleaned_data['title'],
                 user=user,
                 community=form.cleaned_data['community'],
                 url=form.cleaned_data.get('url'),
                 body=form.cleaned_data.get('body'),
-                image=form.cleaned_data.get('image'),
+                image=cd.get('image'),
             )
             
             messages.success(request, "Post creado exitosamente")
@@ -460,41 +461,33 @@ def edit(request, post_id):
 
 @require_http_methods(["POST", "PUT"])
 def update(request, post_id):
-    """
-    CONTROLLER ACTION: update
-    PUT /posts/<id>/
-    Actualiza un post existente
-    Implementa patrón POST-REDIRECT-GET (PRG)
-    """
     post = get_object_or_404(Post, id=post_id)
-    form = PostForm(request.POST, instance=post)
+    form = PostForm(request.POST, request.FILES, instance=post)
 
     if form.is_valid():
-        try:
-            # Actualizar usando método del modelo
-            post.update_post(
-                title=form.cleaned_data['title'],
-                community=form.cleaned_data['community'],
-                url=form.cleaned_data.get('url'),
-                body=form.cleaned_data.get('body'),
-                image=form.cleaned_data.get('image'),
-            )
+        cd = form.cleaned_data
+        clear_image = cd.get('clear_image')
+        image = cd.get('image')
 
-            messages.success(request, "Post actualizado exitosamente")
+        # Actualizamos campos de texto y comunidad con el ModelForm
+        post = form.save(commit=False)
 
-            # PRG Pattern: Redirigir después de PUT exitoso
-            return redirect('posts_index')
+        # Manejo de imagen al estilo ProfileUpdateForm
+        if clear_image:
+            if post.image:
+                post.image.delete(save=False)
+            post.image = None
+        elif image:
+            # Si suben una nueva imagen, se asigna
+            post.image = image
+        # Si no marcan clear_image y no suben imagen nueva, se mantiene la anterior
 
-        except Exception as e:
-            messages.error(request, f"Error al actualizar: {str(e)}")
-            return redirect('posts_edit', post_id=post.id)
+        post.save()
+        messages.success(request, "Post actualizado exitosamente")
+        return redirect('posts_index')
 
-    else:
-        context = {
-            'form': form,
-            'post': post
-        }
-        return render(request, 'posts/edit.html', context)
+    return render(request, 'posts/edit.html', {'form': form, 'post': post})
+
 
 
 @require_http_methods(["POST", "DELETE"])
