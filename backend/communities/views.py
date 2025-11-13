@@ -56,12 +56,28 @@ def community_show(request, slug):
     sort = request.GET.get('sort', 'nuevo')
 
     if view == 'comments':
-        comments = Comment.objects.filter(
+        # Load root comments (for display) but when computing "Mas Comentarios"
+        # we need all comments in the community to count descendants correctly.
+        root_comments_qs = Comment.objects.filter(
             post__community=community,
             parent__isnull=True
         ).select_related('user', 'post')
 
-        comments = sort_comments_queryset(comments, sort)
+        if sort == 'comentarios':
+            # fetch all comments in the community (including replies)
+            all_comments = list(Comment.objects.filter(post__community=community).select_related('user', 'post'))
+            if all_comments:
+                from comments.utils import compute_descendant_counts
+                counts = compute_descendant_counts(all_comments)
+                # attach descendant_count to each root comment and sort roots
+                root_comments = list(root_comments_qs)
+                for c in root_comments:
+                    setattr(c, 'descendant_count', counts.get(c.id, 0))
+                comments = sorted(root_comments, key=lambda c: (-getattr(c, 'descendant_count', 0), -c.created_at.timestamp()))
+            else:
+                comments = root_comments_qs.order_by('-created_at')
+        else:
+            comments = sort_comments_queryset(root_comments_qs, sort)
         # Prepare context similar to posts.comments_show so inline reply/edit
         # UX works on community pages the same way as on post pages.
         from urllib.parse import urlencode

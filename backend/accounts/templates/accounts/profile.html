@@ -83,8 +83,8 @@
             <select name="sort" id="sort-select" onchange="this.form.submit()">
                 <option value="nuevo" {% if sort == 'nuevo' %}selected{% endif %}>Nuevo</option>
                 <option value="antiguo" {% if sort == 'antiguo' %}selected{% endif %}>Antiguo</option>
-                <option value="popular" {% if sort == 'popular' %}selected{% endif %}>Popular</option>
-                <option value="comentarios" {% if sort == 'comentarios' %}selected{% endif %}>Más respuestas</option>
+                <option value="comentarios" {% if sort == 'comentarios' %}selected{% endif %}>Más Comentado</option>
+                <option value="popular" {% if sort == 'popular' %}selected{% endif %}>El mejor de todos los tiempos</option>
             </select>
         </form>
     </div>

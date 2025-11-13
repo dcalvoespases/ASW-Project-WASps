@@ -175,25 +175,10 @@ def profile(request, username):
             if saved_comments_list:
                 post_ids = set(c.post_id for c in saved_comments_list)
                 all_post_comments = list(Comment.objects.filter(post_id__in=post_ids))
-                from collections import defaultdict
-                children = defaultdict(list)
-                for c in all_post_comments:
-                    children[c.parent_id].append(c.id)
-
-                descendant_cache = {}
-
-                def count_desc(cid):
-                    if cid in descendant_cache:
-                        return descendant_cache[cid]
-                    total = 0
-                    for ch in children.get(cid, []):
-                        total += 1 + count_desc(ch)
-                    descendant_cache[cid] = total
-                    return total
-
+                from comments.utils import compute_descendant_counts
+                counts = compute_descendant_counts(all_post_comments)
                 for c in saved_comments_list:
-                    setattr(c, 'descendant_count', count_desc(c.id))
-
+                    setattr(c, 'descendant_count', counts.get(c.id, 0))
                 saved_comments = sorted(saved_comments_list, key=lambda c: (-getattr(c, 'descendant_count', 0), -c.created_at.timestamp()))
             else:
                 saved_comments = saved_comments.order_by('-created_at')
