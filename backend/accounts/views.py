@@ -250,6 +250,12 @@ def profile(request, username):
         'sort': sort,
     }
 
+    # Clean query string (remove reply_to/edit_comment_id) for cancel links
+    qdict = request.GET.copy()
+    qdict.pop('reply_to', None)
+    qdict.pop('edit_comment_id', None)
+    context['clean_query'] = qdict.urlencode()
+
     # If the request asked to edit a comment inline on the profile page, prepare the edit form
     edit_id = request.GET.get('edit_comment_id')
     if edit_id:
