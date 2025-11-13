@@ -45,6 +45,13 @@
                 </div>
             {% endif %}
 
+            <!-- Imagen del post  -->
+            {% if post.image %}
+            <div class="post-detail-image">
+                <img src="{{ post.image.url }}" alt="Imagen del post {{ post.title }}">
+            </div>
+            {% endif %}
+
             <!-- Acciones -->
             <div class="post-detail-actions">
                 {% if user == post.user %}

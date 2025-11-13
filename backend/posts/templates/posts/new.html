@@ -23,7 +23,7 @@
             {% endif %}
 
             <!-- Formulario (POST al CONTROLLER 'create') -->
-            <form method="POST" action="{% url 'posts_create' %}">
+            <form method="POST" action="{% url 'posts_create' %}" enctype="multipart/form-data">
                 {% csrf_token %}
 
                 <!-- Campo Comunidad -->
@@ -72,6 +72,15 @@
                         </div>
                     {% endif %}
                     <p class="form-help-text">Opcional: Contenido de texto para tu post</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.image.id_for_label }}">{{ form.image.label }}</label>
+                    {{ form.image }}
+                    {% if form.image.errors %}
+                    {{ form.image.errors }}
+                    {% endif %}
+                    <p class="form-help-text">Opcional: Sube una imagen para tu post</p>
                 </div>
 
                 <!-- Botones de acción -->

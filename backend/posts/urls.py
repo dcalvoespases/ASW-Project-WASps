@@ -29,6 +29,8 @@ urlpatterns = [
     path('posts/<int:post_id>/upvote/', views.upvote, name='posts_upvote'),
     path('posts/<int:post_id>/downvote/', views.downvote, name='posts_downvote'),
 
+    path('search/', views.search, name='search'),
+
 
 
 
