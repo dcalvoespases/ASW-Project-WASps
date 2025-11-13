@@ -157,7 +157,7 @@ class CustomUser(AbstractUser):
 
     username = models.CharField(
         _('username'),
-        max_length=150,
+        max_length=60,
         unique=True,
         help_text="Username único del usuario. Se genera automáticamente desde el email y NO se puede cambiar."
     )

@@ -20,15 +20,17 @@
     </div>
 
     <div class="comment-filters">
-        <form method="get" action="{{ request.path }}">
+        <form method="get" action="{{ request.path }}" class="sort-selector">
             {% if reply_to %}
                 <input type="hidden" name="reply_to" value="{{ reply_to }}">
             {% endif %}
-            <label>Ordenar:</label>
-            <button type="submit" name="sort" value="nuevo" class="btn btn-link">Nuevo</button>
-            <button type="submit" name="sort" value="antiguo" class="btn btn-link">Antiguo</button>
-            <button type="submit" name="sort" value="popular" class="btn btn-link">Popular</button>
-            <button type="submit" name="sort" value="comentarios" class="btn btn-link">Más respuestas</button>
+            <label for="comment-sort">Ordenar:</label>
+            <select id="comment-sort" name="sort" onchange="this.form.submit()">
+                <option value="nuevo" {% if sort == 'nuevo' %}selected{% endif %}>Nuevo</option>
+                <option value="antiguo" {% if sort == 'antiguo' %}selected{% endif %}>Antiguo</option>
+                <option value="popular" {% if sort == 'popular' %}selected{% endif %}>Popular</option>
+                <option value="comentarios" {% if sort == 'comentarios' %}selected{% endif %}>Más respuestas</option>
+            </select>
         </form>
     </div>
 
