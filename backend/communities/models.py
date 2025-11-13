@@ -56,6 +56,12 @@ class Community(models.Model):
             return self.avatar_url.url
         return static('img/default_avatar.png')
 
+    @property
+    def banner_url_or_default(self):
+        if self.banner_url and default_storage.exists(self.banner_url.name):
+            return self.banner_url.url
+        return static('img/default_banner.png')
+
     def save(self, *args, **kwargs):
         self.slug = slugify(self.name)
         if not self.display_name:
