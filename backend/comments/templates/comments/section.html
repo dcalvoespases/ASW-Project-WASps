@@ -2,20 +2,9 @@
 <link rel="stylesheet" href="{% static 'comments/comments.css' %}">
 
 <!-- Sección de comentarios -->
-    <div class="comments-section">
+<div class="comments-section">
     <!-- filtros de comentarios -->
-    <div class="comment-filters">
-        <form method="get" action="{{ request.path }}">
-            {% if reply_to %}
-                <input type="hidden" name="reply_to" value="{{ reply_to }}">
-            {% endif %}
-            <label>Ordenar:</label>
-            <button type="submit" name="sort" value="nuevo" class="btn btn-link">Nuevo</button>
-            <button type="submit" name="sort" value="antiguo" class="btn btn-link">Antiguo</button>
-            <button type="submit" name="sort" value="popular" class="btn btn-link">Popular</button>
-            <button type="submit" name="sort" value="comentarios" class="btn btn-link">Más respuestas</button>
-        </form>
-    </div>
+    
     <!-- 1. FORMULARIO DE NUEVO COMENTARIO -->
     <div class="new-comment-form">
         {% if user.is_authenticated %}
@@ -28,6 +17,19 @@
         {% else %}
             <p><a href="{% url 'google_login' %}">Inicia sesión</a> para comentar</p>
         {% endif %}
+    </div>
+
+    <div class="comment-filters">
+        <form method="get" action="{{ request.path }}">
+            {% if reply_to %}
+                <input type="hidden" name="reply_to" value="{{ reply_to }}">
+            {% endif %}
+            <label>Ordenar:</label>
+            <button type="submit" name="sort" value="nuevo" class="btn btn-link">Nuevo</button>
+            <button type="submit" name="sort" value="antiguo" class="btn btn-link">Antiguo</button>
+            <button type="submit" name="sort" value="popular" class="btn btn-link">Popular</button>
+            <button type="submit" name="sort" value="comentarios" class="btn btn-link">Más respuestas</button>
+        </form>
     </div>
 
     <!-- 2. LISTA DE COMENTARIOS (solo raíz) -->

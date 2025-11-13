@@ -101,6 +101,12 @@ def index(request):
             'reply_to': request.GET.get('reply_to'),
             'edit_comment_id': request.GET.get('edit_comment_id')
         }
+        # provide a cleaned query string (without reply_to/edit_comment_id)
+        from urllib.parse import urlencode
+        qdict = request.GET.copy()
+        qdict.pop('reply_to', None)
+        qdict.pop('edit_comment_id', None)
+        ctx['clean_query'] = qdict.urlencode()
         edit_id = request.GET.get('edit_comment_id')
         if edit_id:
             try:
@@ -239,6 +245,14 @@ def show(request, post_id):
         'comments': comments,
         'comment_form': comment_form,
     }
+    # Provide a cleaned query string (without reply_to/edit_comment_id) so
+    # templates can build cancel/next links that don't leave reply/edit flags.
+    from urllib.parse import urlencode
+    qdict = request.GET.copy()
+    qdict.pop('reply_to', None)
+    qdict.pop('edit_comment_id', None)
+    clean_q = qdict.urlencode()
+    context['clean_query'] = clean_q
     # Pass reply_to so comment components on the post page can render the inline reply form
     context['reply_to'] = request.GET.get('reply_to')
     context['sort'] = sort
@@ -333,6 +347,11 @@ def comments_show(request, post_id):
         'sort': sort,
         'view': 'comments'
     }
+    from urllib.parse import urlencode
+    qdict = request.GET.copy()
+    qdict.pop('reply_to', None)
+    qdict.pop('edit_comment_id', None)
+    context['clean_query'] = qdict.urlencode()
     if 'flat_comments_mode' in locals():
         context['flat_comments_mode'] = flat_comments_mode
 

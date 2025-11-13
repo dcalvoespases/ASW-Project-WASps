@@ -377,6 +377,7 @@ tipografía, etc.) que estos estilos de comentarios necesitan.
 }
 
 .btn-reply {
+  /* Primary reply button styling (shared with edit save) */
   padding: var(--space-6) var(--space-12);
   background-color: var(--color-primary);
   color: var(--color-btn-primary-text);
@@ -387,6 +388,9 @@ tipografía, etc.) que estos estilos de comentarios necesitan.
   cursor: pointer;
   transition: all var(--duration-normal) var(--ease-standard);
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .btn-reply:hover {
@@ -433,14 +437,19 @@ tipografía, etc.) que estos estilos de comentarios necesitan.
 }
 
 .btn-reply-cancel {
-  display: inline-block;
+  /* Cancel button: match reply and edit cancel sizing and feel */
   margin-left: var(--space-8);
-  padding: 6px 10px;
-  background: none;
+  padding: var(--space-6) var(--space-12);
+  background: transparent;
   border: 1px solid var(--color-border);
   color: var(--color-text-secondary);
   border-radius: var(--radius-sm);
   text-decoration: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size-xs);
 }
 .btn-reply-cancel:hover {
   background-color: var(--color-secondary);
@@ -563,6 +572,131 @@ tipografía, etc.) que estos estilos de comentarios necesitan.
 
 .vote-section { display:flex; flex-direction:column; align-items:center; width:40px; padding:8px 4px; background-color: transparent; }
 .save-button { background:none; border:none; cursor:pointer; padding:4px; border-radius:4px; transition: all 0.2s; opacity:1; }
+
+/* =============================== */
+/* Edit comment form (server-rendered) */
+/* =============================== */
+.comment-edit-form {
+  margin-top: var(--space-8);
+  padding: var(--space-12);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.comment-edit-form p {
+  margin: 0;
+}
+
+.comment-edit-form textarea,
+.comment-edit-form input[type="text"],
+.comment-edit-form input[type="email"],
+.comment-edit-form input[type="url"] {
+  /* Use same sizing/feel as inline reply textarea */
+  width: 100%;
+  min-height: 140px; /* same as inline reply on desktop */
+  padding: var(--space-10); /* match inline-reply-form .reply-textarea */
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-base);
+  font-size: var(--font-size-base); /* match inline reply */
+  line-height: var(--line-height-normal);
+  resize: vertical;
+  transition: border-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+.comment-edit-form textarea:focus,
+.comment-edit-form input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: var(--focus-ring);
+}
+
+.comment-edit-form .comment-actions {
+  display: flex;
+  gap: var(--space-8);
+  justify-content: flex-start;
+  align-items: center;
+  margin-top: var(--space-6);
+}
+
+/* Button primitives consistent with site theme */
+.btn {
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-sm);
+  font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+.btn-primary {
+  /* make primary inside edit form match .btn-reply appearance */
+  background-color: var(--color-primary);
+  color: var(--color-btn-primary-text);
+  font-weight: var(--font-weight-semibold);
+}
+
+.comment-edit-form .btn-primary {
+  padding: var(--space-6) var(--space-12);
+  font-size: var(--font-size-xs);
+  border-radius: var(--radius-sm);
+}
+
+.btn-primary:hover { background-color: var(--color-primary-hover); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+
+.btn-secondary {
+  background: transparent;
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border);
+}
+
+.comment-edit-form .btn-secondary {
+  padding: var(--space-6) var(--space-12);
+  font-size: var(--font-size-xs);
+  border-radius: var(--radius-sm);
+}
+
+.btn-secondary:hover { background-color: var(--color-secondary); color: var(--color-text); }
+
+/* Make edit form visually compact on small screens */
+@media (max-width: 480px) {
+  .comment-edit-form textarea { min-height: 100px; }
+  .comment-edit-form { padding: var(--space-10); }
+  .comment-edit-form .comment-actions { justify-content: flex-end; }
+}
+
+/* Make buttons inside the edit form slightly smaller to match reply UI */
+.comment-edit-form .btn {
+  padding: var(--space-6) var(--space-10);
+  font-size: var(--font-size-xs);
+}
+
+/* Ensure mobile uses the same slightly smaller sizing */
+@media (max-width: 480px) {
+  .comment-edit-form .btn { padding: var(--space-6) var(--space-10); font-size: var(--font-size-xs); }
+}
+
+/* Ensure reply-style buttons inside edit form match exactly the reply controls */
+.comment-edit-form .btn-reply,
+.comment-edit-form .btn-reply-cancel {
+  padding: var(--space-6) var(--space-12);
+  font-size: var(--font-size-xs);
+  border-radius: var(--radius-sm);
+}
+
+.comment-edit-form .btn-reply-cancel { margin-left: 0; }
 
 
 /* Responsivo - Mobile portrait */

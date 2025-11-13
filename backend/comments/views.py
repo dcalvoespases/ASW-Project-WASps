@@ -26,17 +26,28 @@ def add_comment(request, post_id):
             comment.parent = get_object_or_404(Comment, id=parent_id)
         comment.save()
 
-        # Prefer an explicit `next` parameter (so replies from other pages return there).
-        # If not provided, redirect to the post's comments view and anchor to the new comment.
+        # If a `next` was provided, prefer returning there (but strip reply_to)
         next_url = request.POST.get('next')
-        if not next_url:
-            # default to the dedicated comments view for this post
-            base = reverse('posts_comments_show', kwargs={'post_id': post.id})
-            next_url = f"{base}#comment-{comment.id}"
-        return redirect(next_url)
+        if next_url:
+            from urllib.parse import urlparse, unquote, parse_qs, urlencode
+            decoded = unquote(next_url)
+            parsed = urlparse(decoded)
+            if parsed.netloc == '':
+                qs = parse_qs(parsed.query)
+                qs.pop('reply_to', None)
+                new_q = urlencode(qs, doseq=True)
+                path_only = parsed.path or '/'
+                redirect_target = path_only
+                if new_q:
+                    redirect_target += f"?{new_q}"
+                redirect_target += f"#comment-{comment.id}"
+                return redirect(redirect_target)
+        # Fallback: redirect to the dedicated comments view for this post
+        base = reverse('posts_comments_show', kwargs={'post_id': post.id})
+        return redirect(f"{base}#comment-{comment.id}")
 
-    # If form invalid, fallback to post page
-    return redirect('posts_show', post_id=post.id)
+    next_url = request.POST.get('next') or request.META.get('HTTP_REFERER') or reverse('posts_show', kwargs={'post_id': post.id})
+    return redirect(next_url)
 
 
 @login_required
