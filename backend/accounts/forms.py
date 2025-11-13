@@ -19,41 +19,21 @@ class ProfileUpdateForm(forms.ModelForm):
     
     Responsabilidades:
     - Validar cambios en datos de perfil
-    - Permitir edición de nombre y biografía
+    - Permitir edición de nombre, biografía, avatar y banner
     
     NOTA: Los usuarios se crean automáticamente vía Google OAuth.
-    Username NO se puede cambiar. Name es el nombre display editable.
+    Username NO se puede cambiar. Todos los demás campos son opcionales.
+    Avatar y banner se suben como archivos y se guardan las URLs.
     """
-    
-    email = forms.EmailField(
-        disabled=True,
-        widget=forms.EmailInput(attrs={
-            'class': 'form-control',
-            'readonly': 'readonly',
-        }),
-        label='Email',
-        help_text='El email proviene de tu cuenta de Google y no se puede cambiar.'
-    )
-    
-    username = forms.CharField(
-        max_length=150,
-        disabled=True,
-        widget=forms.TextInput(attrs={
-            'class': 'form-control',
-            'readonly': 'readonly',
-        }),
-        label='Nombre de usuario',
-        help_text='Tu username es único y no se puede cambiar.'
-    )
     
     name = forms.CharField(
         max_length=150,
         required=False,
         widget=forms.TextInput(attrs={
-            'class': 'form-control',
+            'class': 'form-input',
             'placeholder': 'Tu nombre para mostrar',
         }),
-        label='Nombre para mostrar',
+        label='Nombre',
         help_text='Este nombre se mostrará en tu perfil. Si está vacío, se mostrará tu username.'
     )
     
@@ -61,33 +41,31 @@ class ProfileUpdateForm(forms.ModelForm):
         max_length=500,
         required=False,
         widget=forms.Textarea(attrs={
-            'class': 'form-control',
+            'class': 'form-textarea',
             'placeholder': 'Cuéntanos sobre ti...',
             'rows': 3,
         }),
         label='Biografía'
     )
     
-    avatar = forms.ImageField(
+    avatar_file = forms.ImageField(
         required=False,
-        widget=forms.FileInput(attrs={
-            'class': 'form-control',
-            'accept': 'image/*',
+        widget=forms.ClearableFileInput(attrs={
+            'class': 'form-file-input',
         }),
         label='Avatar',
-        help_text='Sube una imagen para tu avatar. Si no subes ninguna, se mantendrá tu avatar actual.'
+        help_text='Sube una imagen de perfil.'
     )
     
-    banner = forms.ImageField(
+    banner_file = forms.ImageField(
         required=False,
-        widget=forms.FileInput(attrs={
-            'class': 'form-control',
-            'accept': 'image/*',
+        widget=forms.ClearableFileInput(attrs={
+            'class': 'form-file-input',
         }),
         label='Banner',
-        help_text='Sube una imagen para el banner de tu perfil.'
+        help_text='Sube una imagen de banner para tu perfil.'
     )
     
     class Meta:
         model = CustomUser
-        fields = ('email', 'username', 'name', 'bio')
+        fields = ('name', 'bio')

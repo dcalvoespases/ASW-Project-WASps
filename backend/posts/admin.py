@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Post, Community
+from .models import Post
 
 # Register your models here.
 # ===== REGISTRE DE POST =====
@@ -10,10 +10,4 @@ class PostAdmin(admin.ModelAdmin):
     search_fields = ('title', 'body')
     list_editable = ('community',)
 
-# ===== REGISTRE DE COMMUNITY =====
-@admin.register(Community)
-class CommunityAdmin(admin.ModelAdmin):
-    list_display = ('display_name', 'name', 'slug', 'owner', 'count_subscribers', 'count_posts')
-    search_fields = ('name', 'display_name')
-    prepopulated_fields = {'slug': ('name',)}
 

@@ -5,33 +5,7 @@
 
 
 {% block content %}
-    {% if messages %}
-        <div class="messages-container">
-            <ul class="messages">
-                {% for message in messages %}
-                    <li class="alert alert-{{ message.tags }}">{{ message }}</li>
-                {% endfor %}
-            </ul>
-        </div>
-    {% endif %}
-
-    {% if community and community.banner_url %}
-    <div class="community-banner-container">
-        <img src="{{ community.banner_url.url }}"
-            alt="{{ community.name }} Banner"
-            class="community-banner-image">
-    </div>
-    {% endif %}
-
-    <!-- Título de la página y botones de comunidad -->
-    <div class="page-header">
-        <h1>
-            {% if community %}
-            <img src="{{ community.avatar_url_or_default }}" alt="Avatar" class="community-avatar-small">
-            c/{{ community.name }}
-            {% endif %}
-        </h1>
-    </div>
+    {# Messages are rendered globally via templates/components/messages.html included in base.html #}
 
     <div class="filters-bar">
         <!-- Publicaciones / Comentarios-->
@@ -55,7 +29,7 @@
                 <button type="submit" name="scope" value="local" class="btn {% if scope == 'local' %}active{% endif %}">
                     Local
                 </button>
-                <button type="button" disabled class="btn" title="Funcionalidad en desarrollo">
+                <button type="submit" name="scope" value="subscribed" class="btn {% if scope == 'subscribed' %}active{% endif %}">
                     Suscritos
                 </button>
             </div>
@@ -87,10 +61,22 @@
         {% for post in posts %}
             {% include 'posts/_post_card.html' with post=post %}
         {% endfor %}
+        {% if posts|length == 0 and scope == 'subscribed' %}
+            <div class="no-posts">
+                <p>No hay posts de comunidades a las que estés suscrito.</p>
+                <p>¡Suscríbete a alguna comunidad para ver sus publicaciones aquí!</p>
+            </div>
+        {% endif %}
     {% elif view == 'comments' %}
-        {% for comment in comments %}
-            {% include 'comments/_comment_card.html' with comment=comment %}
-        {% endfor %}
+        {% if comments|length == 0 %}
+            <div class="no-posts">
+                <p>No hay mensajes disponibles.</p>
+            </div>
+        {% else %}
+            {% for comment in comments %}
+                {% include 'comments/_comment_card.html' with comment=comment %}
+            {% endfor %}
+        {% endif %}
     {% else %}
         <!-- Mensaje cuando no hay posts -->
         <div class="no-posts">

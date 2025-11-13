@@ -18,17 +18,8 @@ Convenciones:
 urlpatterns = [
     # ===== RUTAS DE AUTENTICACIÓN (SOLO GOOGLE OAUTH) =====
     
-    # Login - Solo muestra botón de Google
-    path('login/', views.login_view, name='accounts_login'),
-    
     # Logout
     path('logout/', views.logout_view, name='accounts_logout'),
-    
-    # Perfil de usuario
-    path('profile/', views.profile_view, name='accounts_profile'),
-    
-    # Google One Tap callback - Procesa el token JWT de Google
-    path('google/callback/', views.google_one_tap_callback, name='google_one_tap_callback'),
     
     # ===== OAUTH CALLBACK (manejado por django-allauth) =====
     # Las rutas de Google OAuth están en:
@@ -36,6 +27,11 @@ urlpatterns = [
     # /accounts/google/login/callback/ - Callback después de autenticación
     # Estas son manejadas automáticamente por allauth (ver urls.py principal)
     
-    # ==== RUTA PARA VIASUALIZAR LA INFO DE UN PERFIL (AUTHOR O PROPIO)
-    path('users/<str:username>/', views.author_profile, name='author_profile'),
+    # ===== RUTAS DE PERFIL DE USUARIO =====
+    
+    # Visualizar perfil (público o propio)
+    path('users/<str:username>/', views.profile, name='profile'),
+    
+    # Editar perfil propio
+    path('users/<str:username>/edit', views.profile_edit, name='accounts_profile'),
 ]

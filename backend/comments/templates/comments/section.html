@@ -1,7 +1,10 @@
 {% load static %}
+<link rel="stylesheet" href="{% static 'comments/comments.css' %}">
 
 <!-- Sección de comentarios -->
-    <div class="comments-section">
+<div class="comments-section">
+    <!-- filtros de comentarios -->
+    
     <!-- 1. FORMULARIO DE NUEVO COMENTARIO -->
     <div class="new-comment-form">
         {% if user.is_authenticated %}
@@ -12,16 +15,36 @@
                 <button type="submit">Comentar</button>
             </form>
         {% else %}
-            <p><a href="{% url 'admin:login' %}">Inicia sesión</a> para comentar</p>
+            <p><a href="{% url 'google_login' %}">Inicia sesión</a> para comentar</p>
         {% endif %}
+    </div>
+
+    <div class="comment-filters">
+        <form method="get" action="{{ request.path }}">
+            {% if reply_to %}
+                <input type="hidden" name="reply_to" value="{{ reply_to }}">
+            {% endif %}
+            <label>Ordenar:</label>
+            <button type="submit" name="sort" value="nuevo" class="btn btn-link">Nuevo</button>
+            <button type="submit" name="sort" value="antiguo" class="btn btn-link">Antiguo</button>
+            <button type="submit" name="sort" value="popular" class="btn btn-link">Popular</button>
+            <button type="submit" name="sort" value="comentarios" class="btn btn-link">Más respuestas</button>
+        </form>
     </div>
 
     <!-- 2. LISTA DE COMENTARIOS (solo raíz) -->
     <h3>Comentarios ({{ post.comments.count }})</h3>
-    {% for comment in comments %}
-        {% include 'comments/components/comment.html' with comment=comment depth=0 post=post %}
-    {% empty %}
-        <div class="no-comments">No hay comentarios todavía.</div>
-    {% endfor %}
-
+    {% if flat_comments_mode %}
+        {% for comment in comments %}
+            {% include 'comments/_comment_card.html' with comment=comment depth=0 reply_to=reply_to %}
+        {% empty %}
+            <div class="no-comments">No hay comentarios todavía.</div>
+        {% endfor %}
+    {% else %}
+        {% for comment in comments %}
+            {% include 'comments/components/comment.html' with comment=comment depth=0 post=post reply_to=reply_to edit_comment_id=edit_comment_id edit_form=edit_form %}
+        {% empty %}
+            <div class="no-comments">No hay comentarios todavía.</div>
+        {% endfor %}
+    {% endif %}
 </div>

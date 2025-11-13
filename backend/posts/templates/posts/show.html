@@ -19,7 +19,7 @@
                 
                 <div class="post-detail-meta">
                     <span class="post-author">
-                        Por <a href="{% url 'accounts:author_profile' username=post.user.username %}"><strong>{{ post.user.username }}</strong></a>
+                        Por <a href="{% url 'accounts:profile' username=post.user.username %}"><strong>{{ post.user.username }}</strong></a>
                     </span>
                     ·
                     <span class="post-timestamp" data-tooltip="Creado: {{ post.created_at|date:'l, d \d\e F \d\e Y \a \l\a\s H:i:s' }}">
@@ -43,6 +43,13 @@
                 <div class="post-detail-body">
                     {{ post.body|linebreaks }}
                 </div>
+            {% endif %}
+
+            <!-- Imagen del post  -->
+            {% if post.image %}
+            <div class="post-detail-image">
+                <img src="{{ post.image.url }}" alt="Imagen del post {{ post.title }}">
+            </div>
             {% endif %}
 
             <!-- Acciones -->
@@ -70,7 +77,7 @@
                     {% if user.is_authenticated %}
                         <form action="{% url 'posts_upvote' post.id %}" method="post" class="vote-form">
                             {% csrf_token %}
-                            <button type="submit" class="vote-button upvote {% if user in post.upvotes.all %}voted{% endif %}" title="Upvote">
+                            <button type="submit" class="vote-button upvote post-upvote {% if user in post.upvotes.all %}voted{% endif %}" title="Upvote">
                                 <img src="{% static 'posts/images/wasp_up.png' %}" alt="Upvote WASp" width="24" height="24">
                             </button>
                         </form>
@@ -79,16 +86,16 @@
 
                         <form action="{% url 'posts_downvote' post.id %}" method="post" class="vote-form">
                             {% csrf_token %}
-                            <button type="submit" class="vote-button downvote {% if user in post.downvotes.all %}voted{% endif %}" title="Downvote">
+                            <button type="submit" class="vote-button downvote post-downvote {% if user in post.downvotes.all %}voted{% endif %}" title="Downvote">
                                 <img src="{% static 'posts/images/wasp_down.png' %}" alt="Downvote WASp" width="24" height="24">
                             </button>
                         </form>
                     {% else %}
-                        <button class="vote-button upvote" title="Upvote" disabled>
+                        <button class="vote-button upvote post-upvote" title="Upvote" disabled>
                             <img src="{% static 'posts/images/wasp_up.png' %}" alt="Upvote WASp" width="24" height="24">
                         </button>
                         <span class="vote-count">{{ post.total_votes }}</span>
-                        <button class="vote-button downvote" title="Downvote" disabled>
+                        <button class="vote-button downvote post-downvote" title="Downvote" disabled>
                             <img src="{% static 'posts/images/wasp_down.png' %}" alt="Downvote WASp" width="24" height="24">
                         </button>
                     {% endif %}
@@ -103,7 +110,7 @@
                 {% if user.is_authenticated %}
                 <form action="{% url 'posts_save' post.id %}" method="post" style="display: inline;">
                     {% csrf_token %}
-                    <button type="submit" class="save-button {% if user in post.saved_by.all %}saved{% endif %}" title="Guardar">
+                    <button type="submit" class="save-button post-save{% if user in post.saved_by.all %} saved{% endif %}" title="Guardar">
                         <img src="{% static 'posts/images/save_icon.png' %}" alt="Guardar" width="24" height="24">
                     </button>
                 </form>

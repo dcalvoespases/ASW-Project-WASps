@@ -1,104 +1,150 @@
-{% extends 'accounts/base_auth.html' %}
+{% extends "posts/base.html" %}
+{% load static %}
 
-{% block title %}Mi Perfil - WASps{% endblock %}
+{% block head_title %}{{ page_title }}{% endblock %}
 
-{% block header %}Mi Perfil{% endblock %}
-
-{% block auth_content %}
-    <div style="text-align: center; margin-bottom: 20px;">
-        {% if user.avatar_url %}
-            <img src="{{ user.avatar_url }}" alt="Avatar" style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover;">
-        {% else %}
-            <div style="width: 100px; height: 100px; border-radius: 50%; background: #ffc107; display: inline-flex; align-items: center; justify-content: center; font-size: 48px;">
-                👤
-            </div>
-        {% endif %}
-        <h2 style="margin-top: 10px;">{{ user.get_display_name }}</h2>
-        
-        {% if user.has_google_auth %}
-            <p style="color: #666; font-size: 14px;">
-                ✓ Cuenta vinculada con Google
-            </p>
-        {% endif %}
-    </div>
-
-    <!-- VISTA (Template): Formulario de edición de perfil -->
-    <form method="POST" action="{% url 'accounts_profile' %}">
-        {% csrf_token %}
-        
-        <!-- Email field (readonly) -->
-        <div class="form-group">
-            {{ form.email.label_tag }}
-            {{ form.email }}
-            {% if form.email.help_text %}
-                <small class="help-text">{{ form.email.help_text }}</small>
-            {% endif %}
-        </div>
-
-        <!-- First name field -->
-        <div class="form-group">
-            {{ form.first_name.label_tag }}
-            {{ form.first_name }}
-            {% if form.first_name.errors %}
-                <ul class="errorlist">
-                    {% for error in form.first_name.errors %}
-                        <li>{{ error }}</li>
-                    {% endfor %}
-                </ul>
-            {% endif %}
-        </div>
-
-        <!-- Last name field -->
-        <div class="form-group">
-            {{ form.last_name.label_tag }}
-            {{ form.last_name }}
-            {% if form.last_name.errors %}
-                <ul class="errorlist">
-                    {% for error in form.last_name.errors %}
-                        <li>{{ error }}</li>
-                    {% endfor %}
-                </ul>
-            {% endif %}
-        </div>
-
-        <!-- Avatar URL field -->
-        <div class="form-group">
-            {{ form.avatar_url.label_tag }}
-            {{ form.avatar_url }}
-            {% if form.avatar_url.help_text %}
-                <small class="help-text">{{ form.avatar_url.help_text }}</small>
-            {% endif %}
-            {% if form.avatar_url.errors %}
-                <ul class="errorlist">
-                    {% for error in form.avatar_url.errors %}
-                        <li>{{ error }}</li>
-                    {% endfor %}
-                </ul>
-            {% endif %}
-        </div>
-
-        <button type="submit" class="btn-primary">Guardar Cambios</button>
-    </form>
-
-    <!-- Información adicional -->
-    <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee;">
-        <h3 style="font-size: 16px; margin-bottom: 10px;">Información de la Cuenta</h3>
-        <p style="font-size: 14px; color: #666;">
-            <strong>Fecha de registro:</strong> {{ user.date_joined|date:"d/m/Y" }}
-        </p>
-        <p style="font-size: 14px; color: #666;">
-            <strong>Último acceso:</strong> {{ user.last_login|date:"d/m/Y H:i" }}
-        </p>
-        
-        {% if user.has_google_auth %}
-            <p style="font-size: 14px; color: #666;">
-                <strong>Google ID:</strong> {{ user.google_id }}
-            </p>
-        {% endif %}
-    </div>
+{% block extra_css %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'accounts/profile.css' %}">
 {% endblock %}
 
-{% block footer %}
-    <p><a href="{% url 'accounts_logout' %}">Cerrar Sesión</a></p>
-    <p><a href="{% url 'posts_index' %}">← Volver al inicio</a></p>
+{% block content %}
+<div class="profile-container">
+
+    <!-- Cabecera del Perfil -->
+    <div class="profile-header">
+        {% if author.banner_url %}
+            <img src="{{ author.banner_url }}" alt="Banner de {{ author.username }}" class="profile-banner">
+        {% endif %}
+        <div class="profile-avatar-container">
+            {% if author.avatar_url %}
+                <img src="{{ author.avatar_url }}" alt="Avatar de {{ author.username }}" class="profile-avatar profile-avatar--img">
+            {% else %}
+                <div class="profile-avatar profile-avatar--fallback" aria-label="Avatar de {{ author.username }}">
+                    {{ author.username|slice:":1"|upper }}
+                </div>
+            {% endif %}
+        </div>
+        <div class="profile-info">
+            <div class="profile-info-header">
+                <div>
+                    <h1 class="profile-username">{{ author.get_display_name }}</h1>
+                    <p class="profile-nickname">@{{ author.username }}</p>
+                </div>
+            </div>
+            {% if author.bio %}
+                <p class="profile-bio">{{ author.bio }}</p>
+            {% endif %}
+            <div class="profile-metadata"> 
+                <p class="join-date">Se unió hace {{ days_since_joined }} días</p>
+                <p class="profile-signup-date" style="display: flex; align-items: center; gap: 6px; color: #ccc; font-size: 1rem; margin-top: 2px;">
+                    <span style="font-size: 1.2em;">&#x1F382;</span>
+                    Fecha de inscripción: {{ author.date_joined|date:"j \\d\\e F \\d\\e Y" }}
+                </p>
+                <p class="profile-counts">
+                    <span><strong>{{ author.post_count }}</strong> Posts</span> · 
+                    <span><strong>{{ author.comment_count }}</strong> Comments</span>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pestañas de contenido del perfil -->
+    <form method="get" action="{% url 'accounts:profile' username=author.username %}" class="profile-tabs">
+        <button
+            type="submit"
+            name="tab"
+            value="comentarios"
+            class="btn {% if tab == 'comentarios' %}btn-primary{% else %}btn-secondary{% endif %}">
+            Comentarios
+        </button>
+        <button
+            type="submit"
+            name="tab"
+            value="publicaciones"
+            class="btn {% if tab == 'publicaciones' %}btn-primary{% else %}btn-secondary{% endif %}">
+            Publicaciones
+        </button>
+        {% if user.is_authenticated and user == author %}
+        <button
+            type="submit"
+            name="tab"
+            value="guardados"
+            class="btn {% if tab == 'guardados' %}btn-primary{% else %}btn-secondary{% endif %}">
+            Guardados
+        </button>
+        {% endif %}
+    </form>
+
+    <!-- Filtros de ordenado para listas en el perfil -->
+    <form method="get" action="{% url 'accounts:profile' username=author.username %}" class="profile-sort">
+        <input type="hidden" name="tab" value="{{ tab }}">
+        <label>Ordenar:</label>
+        <button type="submit" name="sort" value="nuevo" class="btn btn-link">Nuevo</button>
+        <button type="submit" name="sort" value="antiguo" class="btn btn-link">Antiguo</button>
+        <button type="submit" name="sort" value="popular" class="btn btn-link">Popular</button>
+        <button type="submit" name="sort" value="comentarios" class="btn btn-link">Más respuestas</button>
+    </form>
+
+    <!-- Contenedor para el contenido (posts, comentarios, etc.) -->
+
+    <div class="posts-list-container">
+        {# Comentarios publicados por el usuario #}
+        {% if tab == 'comentarios' %}
+            {% if user_comments %}
+                <div class="user-comments-list">
+                    {% for comment in user_comments %}
+                        {% include 'comments/_comment_card.html' with comment=comment depth=0 reply_to=reply_to %}
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p>{{ author.username }} todavía no ha publicado comentarios.</p>
+            {% endif %}
+
+        {# Publicaciones (por defecto) #}
+        {% elif tab == 'publicaciones' %}
+            {% if posts %}
+                {% for post in posts %}
+                    {% include 'posts/_post_card.html' with post=post %}
+                {% endfor %}
+            {% else %}
+                <p>{{ author.username }} todavía no ha publicado nada.</p>
+            {% endif %}
+
+        {# Guardados (visible y seleccionable solo para el propietario) #}
+        {% elif tab == 'guardados' %}
+            {% if user.is_authenticated and user == author %}
+                {% if saved_posts %}
+                    {% for post in saved_posts %}
+                        {% include 'posts/_post_card.html' with post=post %}
+                    {% endfor %}
+                {% endif %}
+                {% if saved_comments %}
+                    <div class="saved-comments-list">
+                        {% for comment in saved_comments %}
+                            {% include 'comments/_comment_card.html' with comment=comment depth=0 reply_to=reply_to %}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                {% if not saved_posts and not saved_comments %}
+                    <p>No tienes posts ni comentarios guardados.</p>
+                {% endif %}
+            {% else %}
+                {# Seguridad extra: si alguien fuerza tab=guardados pero no es el propietario #}
+                <p>No tienes permiso para ver los guardados de este usuario.</p>
+            {% endif %}
+
+        {% else %}
+            {# Fallback: mostrar publicaciones por defecto #}
+            {% if posts %}
+                {% for post in posts %}
+                    {% include 'posts/_post_card.html' with post=post %}
+                {% endfor %}
+            {% else %}
+                <p>{{ author.username }} todavía no ha publicado nada.</p>
+            {% endif %}
+        {% endif %}
+    </div>
+
+</div>
 {% endblock %}
