@@ -4,7 +4,7 @@
     "builder": "nixpacks"
   },
   "deploy": {
-    "startCommand": "gunicorn -c gunicorn.conf.py reddit_project.wsgi:application",
+    "startCommand": "gunicorn --log-level debug --error-logfile - --preload -c gunicorn.conf.py reddit_project.wsgi:application",
     "restartPolicyType": "on_failure"
   }
 }
