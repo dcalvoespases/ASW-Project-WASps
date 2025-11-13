@@ -185,13 +185,13 @@ class CustomUser(AbstractUser):
     )
     
     avatar_url = models.URLField(
-        max_length=500, 
+        max_length=2000, 
         blank=True,
         help_text="URL de la imagen de perfil. Puede ser sincronizada desde Google o subida por el usuario."
     )
     
     banner_url = models.URLField(
-        max_length=500,
+        max_length=2000,
         blank=True,
         help_text="URL de la imagen de banner del perfil. Subida por el usuario."
     )

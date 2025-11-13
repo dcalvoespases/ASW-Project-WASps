@@ -34,6 +34,8 @@ DEBUG = os.environ.get('DEBUG', 'False') == 'True'
 
 ALLOWED_HOSTS = [RAILWAY_URL, 'localhost', '127.0.0.1']
 
+PORT = os.environ.get('PORT', 8000)
+
 CSRF_TRUSTED_ORIGINS = [
     f'https://{RAILWAY_URL}'
 ]
