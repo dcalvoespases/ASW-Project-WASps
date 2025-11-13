@@ -77,21 +77,21 @@ def index(request):
     if view == 'comments':
         comments = Comment.objects.select_related('user').all()
         comments = sort_comments_queryset(comments, sort)
-            if sort == 'nuevo':
-                comments = comments.order_by('-created_at')
-            elif sort == 'antiguo':
-                comments = comments.order_by('created_at')
-            elif sort == 'popular':
-                comments = comments.annotate(
-                    up_count=Coalesce(Count('upvotes', distinct=True), V(0), output_field=IntegerField()),
-                    down_count=Coalesce(Count('downvotes', distinct=True), V(0), output_field=IntegerField()),
-                ).annotate(
-                    score_calc=F('up_count') - F('down_count')
-                ).order_by('-score_calc', '-created_at')
-            elif sort == 'comentarios':
-                comments = comments.order_by('-created_at')  # No aplica aquí
-            else:
-                comments = comments.order_by('-created_at')
+        if sort == 'nuevo':
+            comments = comments.order_by('-created_at')
+        elif sort == 'antiguo':
+            comments = comments.order_by('created_at')
+        elif sort == 'popular':
+            comments = comments.annotate(
+                up_count=Coalesce(Count('upvotes', distinct=True), V(0), output_field=IntegerField()),
+                down_count=Coalesce(Count('downvotes', distinct=True), V(0), output_field=IntegerField()),
+            ).annotate(
+                score_calc=F('up_count') - F('down_count')
+            ).order_by('-score_calc', '-created_at')
+        elif sort == 'comentarios':
+            comments = comments.order_by('-created_at')  # No aplica aquí
+        else:
+            comments = comments.order_by('-created_at')
 
         return render(request, 'posts/index.html', {
             'view': 'comments',
