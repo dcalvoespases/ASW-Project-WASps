@@ -4,26 +4,12 @@ from django import forms
 from .models import CustomUser
 
 
-"""
-FORMS en MVC: Validación de entrada del usuario
-
-NOTA: Este proyecto usa SOLO autenticación con Google OAuth2.
-Por lo tanto, NO hay formularios de registro ni login.
-Solo existe el formulario de edición de perfil.
-"""
-
-
 class ProfileUpdateForm(forms.ModelForm):
     """
-    FORM en MVC: Formulario para actualizar perfil de usuario
-    
     Responsabilidades:
     - Validar cambios en datos de perfil
     - Permitir edición de nombre, biografía, avatar y banner
     
-    NOTA: Los usuarios se crean automáticamente vía Google OAuth.
-    Username NO se puede cambiar. Todos los demás campos son opcionales.
-    Avatar y banner se suben como archivos y se guardan las URLs.
     """
     
     name = forms.CharField(

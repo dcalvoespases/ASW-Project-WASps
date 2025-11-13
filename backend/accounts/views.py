@@ -18,7 +18,6 @@ from django.db.models import Count, F, IntegerField, Value as V
 from django.db.models.functions import Coalesce
 
 
-# ===== CONTROLLER: AuthCtrl =====
 # Responsabilidad: Gestionar autenticación SOLO con Google OAuth2 (manejado por django-allauth)
 
 

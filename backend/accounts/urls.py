@@ -3,18 +3,6 @@
 from django.urls import path
 from . import views
 
-"""
-ENRUTAMIENTO en MVC: Mapea URLs a vistas (controladores)
-
-NOTA: Este proyecto usa SOLO autenticación con Google OAuth2.
-No hay registro ni login con email/password.
-
-Convenciones:
-- Usar nombres descriptivos para las rutas
-- Seguir patrón RESTful cuando sea posible
-- Agrupar rutas por funcionalidad
-"""
-
 urlpatterns = [
     # ===== RUTAS DE AUTENTICACIÓN (SOLO GOOGLE OAUTH) =====
     
