@@ -1,5 +1,5 @@
 {% load static %}
-<div class="post-card">
+<div id="post-{{ post.id }}" class="post-card">
     <div class="post-content">
         <!-- Post details -->
         <div class="post-main">
@@ -72,6 +72,7 @@
         <!-- Formulario para el botón de UPVOTE -->
         <form action="{% url 'posts_upvote' post.id %}" method="post" class="vote-form">
             {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}#post-{{ post.id }}">
             <button type="submit" class="vote-button upvote{% if user in post.upvotes.all %} voted{% endif %}" title="Upvote">
                 <img src="{% static 'posts/images/wasp_up.png' %}" alt="Upvote WASp" width="24" height="24">
             </button>
@@ -83,6 +84,7 @@
         <!-- Formulario para el botón de DOWNVOTE -->
         <form action="{% url 'posts_downvote' post.id %}" method="post" class="vote-form">
             {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}#post-{{ post.id }}">
             <button type="submit" class="vote-button downvote{% if user in post.downvotes.all %} unvoted{% endif %}" title="Downvote">
                 <img src="{% static 'posts/images/wasp_down.png' %}" alt="Downvote WASp" width="24" height="24">
             </button>
@@ -122,6 +124,7 @@
         <!-- Formulario para el botón de GUARDAR -->
         <form action="{% url 'posts_save' post.id %}" method="post" style="display: inline;">
             {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}#post-{{ post.id }}">
             <button type="submit" class="save-button post-save{% if user in post.saved_by.all %} saved{% endif %}" title="Guardar">
                 <img src="{% static 'posts/images/save_icon.png' %}" alt="Guardar" width="24" height="24">
             </button>
