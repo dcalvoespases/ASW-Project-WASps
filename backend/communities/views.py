@@ -8,6 +8,7 @@ from posts.models import Post
 from communities.forms import CommunityForm
 from posts.views import sort_posts_queryset, sort_comments_queryset
 from comments.models import Comment
+from comments.forms import CommentForm
 
 # Create your views here.
 def community_list(request):
@@ -61,13 +62,53 @@ def community_show(request, slug):
         ).select_related('user', 'post')
 
         comments = sort_comments_queryset(comments, sort)
-
-        return render(request, 'communities/show.html', {
+        # Prepare context similar to posts.comments_show so inline reply/edit
+        # UX works on community pages the same way as on post pages.
+        from urllib.parse import urlencode
+        ctx = {
             'community': community,
             'view': 'comments',
             'sort': sort,
             'comments': comments,
-        })
+            'reply_to': request.GET.get('reply_to'),
+        }
+
+        # Clean querystring without reply_to/edit_comment_id to build cancel links
+        qdict = request.GET.copy()
+        qdict.pop('reply_to', None)
+        qdict.pop('edit_comment_id', None)
+        ctx['clean_query'] = qdict.urlencode()
+
+        # Provide a blank CommentForm for reply forms
+        ctx['comment_form'] = CommentForm()
+
+        # If an edit was requested via query param, prepare edit form for that comment
+        edit_id = request.GET.get('edit_comment_id')
+        if edit_id:
+            try:
+                edit_comment = Comment.objects.select_related('post').get(id=edit_id)
+                if request.user.is_authenticated and request.user == edit_comment.user:
+                    from comments.forms import EditCommentForm
+                    ctx['edit_form'] = EditCommentForm(instance=edit_comment)
+                    ctx['edit_comment_id'] = edit_comment.id
+            except Comment.DoesNotExist:
+                pass
+        else:
+            # Session-based pending edit (from comments.edit_comment GET flow)
+            if request.user.is_authenticated:
+                session_key = f'pending_edit_comment_{request.user.id}'
+                pending = request.session.pop(session_key, None)
+                if pending:
+                    try:
+                        edit_comment = Comment.objects.select_related('post').get(id=pending)
+                        if request.user == edit_comment.user:
+                            from comments.forms import EditCommentForm
+                            ctx['edit_form'] = EditCommentForm(instance=edit_comment)
+                            ctx['edit_comment_id'] = edit_comment.id
+                    except Comment.DoesNotExist:
+                        pass
+
+        return render(request, 'communities/show.html', ctx)
 
     # view == posts (default)
     posts = Post.objects.filter(community=community).select_related('user')

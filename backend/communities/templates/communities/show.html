@@ -36,7 +36,7 @@
 <div class="filters-bar">
 
     {# Tabs Publicaciones / Comentarios (igual estilo que en posts/index) #}
-    <form method="get" class="view-form">
+    <form method="get" class="view-form" action="{{ request.path }}">
         <input type="hidden" name="sort" value="{{ sort }}">
 
         <div class="scope-buttons">
@@ -53,7 +53,7 @@
     </form>
 
     {# Desplegable de ordenación #}
-    <form method="get" class="sort-form">
+    <form method="get" class="sort-form" action="{{ request.path }}">
         <input type="hidden" name="view" value="{{ view }}">
 
         <div class="sort-selector">

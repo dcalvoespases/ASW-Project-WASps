@@ -1,6 +1,7 @@
 # posts/views.py
 from multiprocessing.sharedctypes import Value
 from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_http_methods, require_POST
 from django.contrib import messages
@@ -533,7 +534,16 @@ def upvote(request, post_id):
         messages.success(request, "Post upvoted")
     
     #lo hacemos de esta forma el redicter con el HTTP_REFERER porque en este caso podemos estar
-    return redirect(request.META.get('HTTP_REFERER', 'posts_index'))
+    # Prefer explicit `next` (hidden input), then HTTP_REFERER; as fallback
+    # redirect to the post show anchored to this post so the browser stays
+    # focused on the post after the action.
+    next_url = request.POST.get('next') or request.META.get('HTTP_REFERER')
+    if not next_url:
+        return redirect('posts_show', post_id=post.id)
+    # If target doesn't already include a fragment, append anchor for post
+    if '#' not in next_url:
+        next_url = f"{next_url}#post-{post.id}"
+    return redirect(next_url)
 
 
 @login_required
@@ -559,7 +569,13 @@ def downvote(request, post_id):
         messages.success(request, "Post downvoted")
     
     #lo hacemos de esta forma el redicter con el HTTP_REFERER porque en este caso podemos estar
-    return redirect(request.META.get('HTTP_REFERER', 'posts_index'))
+    # Prefer explicit `next` (hidden input), then HTTP_REFERER; fallback to post show
+    next_url = request.POST.get('next') or request.META.get('HTTP_REFERER')
+    if not next_url:
+        return redirect('posts_show', post_id=post.id)
+    if '#' not in next_url:
+        next_url = f"{next_url}#post-{post.id}"
+    return redirect(next_url)
 
 @login_required
 @require_http_methods(["POST"])
@@ -579,7 +595,16 @@ def toggle_save(request, post_id):
         post.saved_by.add(user)
         messages.success(request, "Post guardado exitosamente")
 
-    return redirect(request.META.get('HTTP_REFERER', 'posts_index'))
+    # Prefer explicit `next` (hidden input), then HTTP_REFERER; as fallback
+    # redirect to the post show anchored to this post so the browser stays
+    # focused on the post after the action.
+    next_url = request.POST.get('next') or request.META.get('HTTP_REFERER')
+    if not next_url:
+        base = reverse('posts_show', kwargs={'post_id': post.id})
+        return redirect(f"{base}#post-{post.id}")
+    if '#' not in next_url:
+        next_url = f"{next_url}#post-{post.id}"
+    return redirect(next_url)
 
 def posts_index(request):
     scope = request.GET.get('scope', 'local')
