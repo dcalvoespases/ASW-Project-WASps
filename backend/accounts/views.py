@@ -12,6 +12,8 @@ from .forms import ProfileUpdateForm
 from .models import CustomUser
 from posts.models import Post 
 from comments.models import Comment
+from django.db.models import Count, F, IntegerField, Value as V
+from django.db.models.functions import Coalesce
 
 
 # ===== CONTROLLER: AuthCtrl =====
@@ -113,9 +115,25 @@ def profile(request, username):
 
     # Pestaña seleccionada (por defecto, 'publicaciones')
     tab = request.GET.get('tab', 'publicaciones')
+    # ordenamiento solicitado para listas en el perfil
+    sort = request.GET.get('sort', 'nuevo')
 
     # Optimizar consultas con select_related para evitar N+1 queries
-    posts = Post.objects.filter(user=author).select_related('user').order_by('-created_at')
+    posts = Post.objects.filter(user=author).select_related('user')
+    # aplicar orden según sort
+    if sort == 'nuevo':
+        posts = posts.order_by('-created_at')
+    elif sort == 'antiguo':
+        posts = posts.order_by('created_at')
+    elif sort == 'popular':
+        posts = posts.annotate(
+            up_count=Coalesce(Count('upvotes', distinct=True), V(0), output_field=IntegerField()),
+            down_count=Coalesce(Count('downvotes', distinct=True), V(0), output_field=IntegerField()),
+        ).annotate(score_calc=F('up_count') - F('down_count')).order_by('-score_calc', '-created_at')
+    elif sort == 'comentarios':
+        posts = posts.annotate(comment_count=Count('comments', distinct=True)).order_by('-comment_count', '-created_at')
+    else:
+        posts = posts.order_by('-created_at')
     
     saved_posts = Post.objects.none()
     saved_comments = Comment.objects.none()
@@ -124,12 +142,99 @@ def profile(request, username):
     # Si el autor es el mismo que el usuario autenticado y la pestaña es 'guardados'
     if request.user.is_authenticated and request.user == author and tab == 'guardados': 
         # Obtener publicaciones guardadas por el autor
-        saved_posts = Post.objects.filter(saved_by=author).select_related('user', 'community').order_by('-created_at')
-        saved_comments = Comment.objects.filter(saved_by=author).select_related('user', 'post').order_by('-created_at')
+        saved_posts = Post.objects.filter(saved_by=author).select_related('user', 'community')
+        saved_comments = Comment.objects.filter(saved_by=author).select_related('user', 'post')
+        # aplicar sort a guardados
+        if sort == 'nuevo':
+            saved_posts = saved_posts.order_by('-created_at')
+            saved_comments = saved_comments.order_by('-created_at')
+        elif sort == 'antiguo':
+            saved_posts = saved_posts.order_by('created_at')
+            saved_comments = saved_comments.order_by('created_at')
+        elif sort == 'popular':
+            saved_posts = saved_posts.annotate(
+                up_count=Coalesce(Count('upvotes', distinct=True), V(0), output_field=IntegerField()),
+                down_count=Coalesce(Count('downvotes', distinct=True), V(0), output_field=IntegerField()),
+            ).annotate(score_calc=F('up_count') - F('down_count')).order_by('-score_calc', '-created_at')
+            saved_comments = saved_comments.annotate(
+                up_count=Coalesce(Count('upvotes', distinct=True), V(0), output_field=IntegerField()),
+                down_count=Coalesce(Count('downvotes', distinct=True), V(0), output_field=IntegerField()),
+            ).annotate(score_calc=F('up_count') - F('down_count')).order_by('-score_calc', '-created_at')
+        elif sort == 'comentarios':
+            saved_posts = saved_posts.annotate(comment_count=Count('comments', distinct=True)).order_by('-comment_count', '-created_at')
+            # compute descendant counts for saved_comments across their posts
+            saved_comments_list = list(saved_comments)
+            if saved_comments_list:
+                post_ids = set(c.post_id for c in saved_comments_list)
+                all_post_comments = list(Comment.objects.filter(post_id__in=post_ids))
+                from collections import defaultdict
+                children = defaultdict(list)
+                for c in all_post_comments:
+                    children[c.parent_id].append(c.id)
+
+                descendant_cache = {}
+
+                def count_desc(cid):
+                    if cid in descendant_cache:
+                        return descendant_cache[cid]
+                    total = 0
+                    for ch in children.get(cid, []):
+                        total += 1 + count_desc(ch)
+                    descendant_cache[cid] = total
+                    return total
+
+                for c in saved_comments_list:
+                    setattr(c, 'descendant_count', count_desc(c.id))
+
+                saved_comments = sorted(saved_comments_list, key=lambda c: (-getattr(c, 'descendant_count', 0), -c.created_at.timestamp()))
+            else:
+                saved_comments = saved_comments.order_by('-created_at')
+        else:
+            saved_posts = saved_posts.order_by('-created_at')
+            saved_comments = saved_comments.order_by('-created_at')
 
     # Si la pestaña es 'comentarios', obtener todos los comentarios publicados por el usuario
     if tab == 'comentarios':
-        user_comments = Comment.objects.filter(user=author).select_related('user', 'post').order_by('-created_at')
+        user_comments = Comment.objects.filter(user=author).select_related('user', 'post')
+        if sort == 'nuevo':
+            user_comments = user_comments.order_by('-created_at')
+        elif sort == 'antiguo':
+            user_comments = user_comments.order_by('created_at')
+        elif sort == 'popular':
+            user_comments = user_comments.annotate(
+                up_count=Coalesce(Count('upvotes', distinct=True), V(0), output_field=IntegerField()),
+                down_count=Coalesce(Count('downvotes', distinct=True), V(0), output_field=IntegerField()),
+            ).annotate(score_calc=F('up_count') - F('down_count')).order_by('-score_calc', '-created_at')
+        elif sort == 'comentarios':
+            # compute descendant counts for user_comments across their posts
+            user_comments_list = list(user_comments)
+            if user_comments_list:
+                post_ids = set(c.post_id for c in user_comments_list)
+                all_post_comments = list(Comment.objects.filter(post_id__in=post_ids))
+                from collections import defaultdict
+                children = defaultdict(list)
+                for c in all_post_comments:
+                    children[c.parent_id].append(c.id)
+
+                descendant_cache = {}
+
+                def count_desc(cid):
+                    if cid in descendant_cache:
+                        return descendant_cache[cid]
+                    total = 0
+                    for ch in children.get(cid, []):
+                        total += 1 + count_desc(ch)
+                    descendant_cache[cid] = total
+                    return total
+
+                for c in user_comments_list:
+                    setattr(c, 'descendant_count', count_desc(c.id))
+
+                user_comments = sorted(user_comments_list, key=lambda c: (-getattr(c, 'descendant_count', 0), -c.created_at.timestamp()))
+            else:
+                user_comments = user_comments.order_by('-created_at')
+        else:
+            user_comments = user_comments.order_by('-created_at')
 
     context = {
         'author': author,
@@ -140,7 +245,8 @@ def profile(request, username):
         'page_title': f'Perfil de {author.username}',
         'tab': tab,
         'days_since_joined': author.days_since_joined(),  # Método del modelo
-        'reply_to': request.GET.get('reply_to')  # Pasar reply_to para formularios inline
+        'reply_to': request.GET.get('reply_to'),  # Pasar reply_to para formularios inline
+        'sort': sort,
     }
 
     return render(request, 'accounts/profile.html', context)

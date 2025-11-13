@@ -76,6 +76,16 @@
         {% endif %}
     </form>
 
+    <!-- Filtros de ordenado para listas en el perfil -->
+    <form method="get" action="{% url 'accounts:profile' username=author.username %}" class="profile-sort">
+        <input type="hidden" name="tab" value="{{ tab }}">
+        <label>Ordenar:</label>
+        <button type="submit" name="sort" value="nuevo" class="btn btn-link">Nuevo</button>
+        <button type="submit" name="sort" value="antiguo" class="btn btn-link">Antiguo</button>
+        <button type="submit" name="sort" value="popular" class="btn btn-link">Popular</button>
+        <button type="submit" name="sort" value="comentarios" class="btn btn-link">Más respuestas</button>
+    </form>
+
     <!-- Contenedor para el contenido (posts, comentarios, etc.) -->
 
     <div class="posts-list-container">
@@ -84,7 +94,7 @@
             {% if user_comments %}
                 <div class="user-comments-list">
                     {% for comment in user_comments %}
-                        {% include 'comments/_comment_card.html' with comment=comment depth=0 %}
+                        {% include 'comments/_comment_card.html' with comment=comment depth=0 reply_to=reply_to %}
                     {% endfor %}
                 </div>
             {% else %}
@@ -112,7 +122,7 @@
                 {% if saved_comments %}
                     <div class="saved-comments-list">
                         {% for comment in saved_comments %}
-                            {% include 'comments/_comment_card.html' with comment=comment depth=0 %}
+                            {% include 'comments/_comment_card.html' with comment=comment depth=0 reply_to=reply_to %}
                         {% endfor %}
                     </div>
                 {% endif %}
