@@ -1,4 +1,44 @@
 /* Indicador de voto junto a la fecha */
+:root
+{
+    --space-4: 4px;
+    --space-6: 6px;
+    --space-8: 8px;
+    --space-10: 10px;
+    --space-12: 12px;
+    --space-16: 16px;
+    --space-20: 20px;
+    --space-24: 24px;
+    --space-32: 32px;
+
+    /* Tipografía */
+    --font-size-xs: 11px;
+    --font-size-sm: 12px;
+    --font-size-base: 14px;
+    --font-size-lg: 16px;
+    --font-size-xl: 18px;
+    --font-size-2xl: 20px;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 550;
+    --font-weight-bold: 600;
+    --line-height-normal: 1.5;
+
+    --radius-sm: 6px;
+    --radius-base: 8px;
+    --radius-lg: 12px;
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.04),
+    0 2px 4px -1px rgba(0, 0, 0, 0.02);
+
+    /* Animación */
+    --duration-fast: 150ms;
+    --duration-normal: 250ms;
+    --ease-standard: cubic-bezier(0.16, 1, 0.3, 1);
+
+
+    --color-complementary: #aca3f1;
+}
+
 .vote-indicator {
     display: inline-flex;
     align-items: baseline;
@@ -119,7 +159,6 @@
 }
 .server {
     color: var(--color-text-secondary);
-    font-size: 14px;
 }
 .post-card:hover { border-left-color: var(--color-wasp-yellow); border-color: var(--color-wasp-yellow-dark); background-color: var(--color-surface-hover); }
 
@@ -129,42 +168,70 @@
 
 /* Vote column */
 .vote-section { display:flex; flex-direction:column; align-items:center; width:40px; padding:8px 4px; background-color: transparent; }
-.vote-button, .share-button, .comments-button, .save-button { background:none; border:none; cursor:pointer; padding:4px; border-radius:4px; transition: all 0.2s; opacity:1; }
-.vote-button:hover, .share-button:hover, .comments-button:hover, .save-button:hover { opacity:1; background-color: rgba(245,184,0,0.12); transform: scale(1.05); }
-.vote-button.voted, .save-button.saved { background-color: rgba(245,184,0,0.2); border: 1px solid var(--color-wasp-yellow); }
+.share-button, .comments-button, .save-button { background:none; border:none; cursor:pointer; padding:4px; border-radius:4px; transition: all 0.2s; opacity:1; }
+.share-button:hover, .comments-button:hover, .save-button:hover { opacity:1; background-color: rgba(245,184,0,0.12); transform: scale(1.05); }
+.save-button.saved { background-color: rgba(245,184,0,0.2); border: 1px solid var(--color-wasp-yellow); }
 .vote-count, .comments-count { font-size:14px; color:#bbb; text-shadow: 0 0 10px rgba(245,184,0,0.3); }
+
+.vote-button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-8);
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--color-text-secondary);
+    transition: all var(--duration-fast) var(--ease-standard);
+    border-radius: var(--radius-sm);
+}
+
+.vote-button.upvote:hover {
+    opacity:1; background-color: var(--color-vote-up-strong); transform: scale(1.05);
+}
+
+.vote-button.downvote:hover {
+    opacity:1; background-color: var(--color-vote-down-strong); transform: scale(1.05);
+}
+
+.vote-button:focus-visible {
+    outline: var(--focus-outline);
+    outline-offset: 2px;
+}
+
+.vote-button.voted {
+    background-color: var(--color-vote-up);
+    border: 1px solid var(--color-vote-up);
+    
+}
+
+.vote-button.unvoted {
+    background-color: var(--color-vote-down);
+    border: 1px solid var(--color-vote-down);
+}
+
+.vote-button.voted:hover,
+.vote-button.voted:focus-visible {
+    background-color: var(--color-vote-up-strong);
+    border-color: var(--color-vote-up-strong);
+}
+
+.vote-button.unvoted:hover,
+.vote-button.unvoted:focus-visible {
+    background-color: var(--color-vote-down-strong);
+    border-color: var(--color-vote-down-strong);
+}
 
 /* Header */
 .post-header { display:flex; align-items:center; margin-bottom:8px; font-size:12px; color: var(--color-text-secondary); }
-.post-community { font-weight:700; color: var(--color-wasp-gold); margin-right:4px; }
-.post-meta { font-size:12px; color: var(--color-text-secondary); }
-.post-author {
-    color: var(--color-wasp-yellow);
-        font-size: 14px;
-}
-.post-author:hover {
-    color: var(--color-wasp-yellow-light);
-}
+.post-community { color: var(--color-complementary); }
+.post-meta { font-size:14px; color: var(--color-text-secondary); display:flex; gap:6px; }
+.post-author { color: var(--color-wasp-yellow);}
+.post-author-section{ white-space: nowrap; text-decoration: none; color: inherit;}
 .post-time { color: var(--color-text-secondary); }
 
 /* Timestamp tooltip */
-.post-timestamp {
-    color: var(--color-text-secondary);
-    border-bottom: none;
-    cursor: default;
-    transition: none;
-    font-size: 14px;
-    line-height: 1.2;
-}
-.post-timestamp:hover {
-    color: var(--color-text-secondary);
-    border-bottom: none;
-}
-.post-timestamp::before,
-.post-timestamp::after {
-    display: none !important;
-    content: none !important;
-}
+.post-timestamp { position: relative; cursor: help; color: var(--color-text-secondary);}
 
 /* Title & links */
 .post-title { font-size:18px; font-weight:500; color:#E0E0E0; line-height:1.4; }
@@ -181,17 +248,19 @@
 .post-footer {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-8);
     margin-top: 8px;
     margin-left: 10px;
-    padding-right: 10px;
+    padding-right: var(--space-10);
+    padding-top: var(--space-6);
     padding-bottom: var(--space-12);
     border-top: 1px solid var(--color-border);
-    padding-top: var(--space-1);
 }
 .post-admin-actions { margin-left:auto; display:flex; align-items:center; gap:8px; }
-.btn-edit, .btn-delete { background:none; border:none; cursor:pointer; padding:4px; border-radius:4px; transition: all 0.2s; display:flex; align-items:center; }
-.btn-edit:hover, .btn-delete:hover { background-color: rgba(245,184,0,0.12); }
+.btn-edit  { background:none; border:none; cursor:pointer; padding:4px; border-radius:4px; transition: all 0.2s; display:flex; align-items:center; }
+.btn-delete { background:none; border:none; cursor:pointer; padding:4px; border-radius:4px; transition: all 0.2s; display:flex; align-items:center; }
+.btn-edit:hover { background-color: rgba(245,184,0,0.12); }
+.btn-delete:hover { background-color: rgba(255, 84, 89, 0.1); }
 .comments-btn { display:flex; align-items:center; font-size:14px; color:#bbb; gap:4px; cursor:pointer; }
 .post-action { background:none; border:none; color: var(--color-text-secondary); font-size:12px; font-weight:700; padding:4px 8px; border-radius:2px; cursor:pointer; display:flex; align-items:center; gap:4px; transition: all 0.2s; }
 .post-action:hover { background-color: rgba(245,184,0,0.12); color: var(--color-wasp-yellow); }
@@ -229,10 +298,12 @@
 .btn-back { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; background-color: transparent; color: var(--color-wasp-yellow); border: 2px solid var(--color-wasp-yellow); border-radius: 6px; font-weight: 600; font-size: 14px; transition: all 0.2s; margin-bottom: 20px; }
 .btn-back:hover { background-color: var(--color-wasp-yellow); color: var(--color-bg-black); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(245,184,0,0.3); }
 
-/* Responsive */
-@media (max-width: 768px) {
-  .post-title { font-size: 16px; }
-  .post-timestamp::before { font-size: 10px; padding: 6px 10px; white-space: normal; max-width: 250px; }
+.post-upvotes {
+    color: #1f7a1f;
+}
+
+.post-downvotes {
+    color: #b63131;
 }
 /* =================================== */
 /* === Estilos para Tabla de Comunidades === */
@@ -378,12 +449,15 @@
 /* ESTA ES LA REGLA CLAVE
   Aquí definimos el tamaño del avatar en esta página
 */
-.community-avatar-small {
-    width: 48px;  /* Un tamaño mediano, más grande que 32px */
-    height: 48px; /* Igual que el width */
+.community-avatar {
+    width: 20px;
+    height: 20px;
     border-radius: 50%;
-    object-fit: cover; /* La propiedad clave para evitar que se estire */
-    border: 2px solid var(--border-color, #444); /* Un borde opcional */
+    object-fit: cover;
+    margin-right: 2px;
+    display: inline-block;
+    vertical-align: middle;
+    margin-bottom: 4px;
 }
 
 /* === ESTILOS PARA EL BANNER DE COMUNIDAD === */
