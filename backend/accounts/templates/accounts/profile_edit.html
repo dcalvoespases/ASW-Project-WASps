@@ -38,6 +38,9 @@
                 <img src="{{ user.avatar_url }}" alt="Avatar actual" class="avatar-preview-small">
                 <span class="preview-label">Avatar actual</span>
             </div>
+            <div style="margin: 8px 0;">
+                {{ form.clear_avatar }} <label for="{{ form.clear_avatar.id_for_label }}" style="display: inline; font-weight: normal;">{{ form.clear_avatar.label }}</label>
+            </div>
             {% endif %}
             {{ form.avatar_file }}
             {% if form.avatar_file.errors %}
@@ -54,6 +57,9 @@
             <div class="current-image-preview">
                 <img src="{{ user.banner_url }}" alt="Banner actual" class="banner-preview-small">
                 <span class="preview-label">Banner actual</span>
+            </div>
+            <div style="margin: 8px 0;">
+                {{ form.clear_banner }} <label for="{{ form.clear_banner.id_for_label }}" style="display: inline; font-weight: normal;">{{ form.clear_banner.label }}</label>
             </div>
             {% endif %}
             {{ form.banner_file }}

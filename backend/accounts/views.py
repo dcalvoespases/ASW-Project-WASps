@@ -7,6 +7,7 @@ from django.contrib import messages
 from django.views.decorators.http import require_http_methods
 from django.conf import settings
 from django.core.files.storage import default_storage
+from urllib.parse import urlparse
 from datetime import datetime, timezone
 from .forms import ProfileUpdateForm
 from .models import CustomUser
@@ -17,7 +18,6 @@ from django.db.models import Count, F, IntegerField, Value as V
 from django.db.models.functions import Coalesce
 
 
-# ===== CONTROLLER: AuthCtrl =====
 # Responsabilidad: Gestionar autenticación SOLO con Google OAuth2 (manejado por django-allauth)
 
 
@@ -64,26 +64,33 @@ def profile_edit(request, username):
             user = form.save(commit=False)
             
             # Manejar avatar file upload
-            avatar_file = form.cleaned_data.get('avatar_file')
-            if avatar_file:
+            avatar_file = request.FILES.get('avatar_file')
+            clear_avatar = form.cleaned_data.get('clear_avatar')
+            
+            if clear_avatar:
+                # Usuario marcó la checkbox para eliminar
+                user.avatar_url = ''
+            elif avatar_file:
                 # Guardar archivo en storage
                 file_name = f"users/avatars/{request.user.username}_{avatar_file.name}"
                 file_path = default_storage.save(file_name, avatar_file)
-                # Obtener URL del archivo guardado
                 user.avatar_url = default_storage.url(file_path)
             
             # Manejar banner file upload
-            banner_file = form.cleaned_data.get('banner_file')
-            if banner_file:
+            banner_file = request.FILES.get('banner_file')
+            clear_banner = form.cleaned_data.get('clear_banner')
+            
+            if clear_banner:
+                # Usuario marcó la checkbox para eliminar
+                user.banner_url = ''
+            elif banner_file:
                 # Guardar archivo en storage
                 file_name = f"users/banners/{request.user.username}_{banner_file.name}"
                 file_path = default_storage.save(file_name, banner_file)
-                # Obtener URL del archivo guardado
                 user.banner_url = default_storage.url(file_path)
             
             user.save()
             messages.success(request, '✓ Tu perfil ha sido actualizado exitosamente.')
-            # Redirigir al perfil público del usuario
             return redirect('accounts:profile', username=request.user.username)
         else:
             messages.error(request, 'Por favor corrige los errores en el formulario.')
@@ -119,8 +126,14 @@ def profile(request, username):
     # ordenamiento solicitado para listas en el perfil
     sort = request.GET.get('sort', 'nuevo')
 
-    # Optimizar consultas con select_related para evitar N+1 queries
-    posts = Post.objects.filter(user=author).select_related('user')
+    # Optimizar consultas con select_related y annotate para evitar N+1 queries
+    posts = Post.objects.filter(user=author).select_related(
+        'user', 'community'
+    ).prefetch_related('upvotes', 'downvotes', 'comments').annotate(
+        upvotes_count=Count('upvotes', distinct=True),
+        downvotes_count=Count('downvotes', distinct=True),
+        comments_count=Count('comments', distinct=True)
+    )
     # aplicar orden según sort
     if sort == 'nuevo':
         posts = posts.order_by('-created_at')
@@ -142,9 +155,20 @@ def profile(request, username):
 
     # Si el autor es el mismo que el usuario autenticado y la pestaña es 'guardados'
     if request.user.is_authenticated and request.user == author and tab == 'guardados': 
-        # Obtener publicaciones guardadas por el autor
-        saved_posts = Post.objects.filter(saved_by=author).select_related('user', 'community')
-        saved_comments = Comment.objects.filter(saved_by=author).select_related('user', 'post')
+        # Obtener publicaciones guardadas por el autor con annotates
+        saved_posts = Post.objects.filter(saved_by=author).select_related(
+            'user', 'community'
+        ).prefetch_related('upvotes', 'downvotes', 'comments').annotate(
+            upvotes_count=Count('upvotes', distinct=True),
+            downvotes_count=Count('downvotes', distinct=True),
+            comments_count=Count('comments', distinct=True)
+        )
+        saved_comments = Comment.objects.filter(saved_by=author).select_related(
+            'user', 'post', 'post__community'
+        ).prefetch_related('upvotes', 'downvotes').annotate(
+            upvotes_count=Count('upvotes', distinct=True),
+            downvotes_count=Count('downvotes', distinct=True)
+        )
         # aplicar sort a guardados
         if sort == 'nuevo':
             saved_posts = saved_posts.order_by('-created_at')
@@ -168,25 +192,10 @@ def profile(request, username):
             if saved_comments_list:
                 post_ids = set(c.post_id for c in saved_comments_list)
                 all_post_comments = list(Comment.objects.filter(post_id__in=post_ids))
-                from collections import defaultdict
-                children = defaultdict(list)
-                for c in all_post_comments:
-                    children[c.parent_id].append(c.id)
-
-                descendant_cache = {}
-
-                def count_desc(cid):
-                    if cid in descendant_cache:
-                        return descendant_cache[cid]
-                    total = 0
-                    for ch in children.get(cid, []):
-                        total += 1 + count_desc(ch)
-                    descendant_cache[cid] = total
-                    return total
-
+                from comments.utils import compute_descendant_counts
+                counts = compute_descendant_counts(all_post_comments)
                 for c in saved_comments_list:
-                    setattr(c, 'descendant_count', count_desc(c.id))
-
+                    setattr(c, 'descendant_count', counts.get(c.id, 0))
                 saved_comments = sorted(saved_comments_list, key=lambda c: (-getattr(c, 'descendant_count', 0), -c.created_at.timestamp()))
             else:
                 saved_comments = saved_comments.order_by('-created_at')
@@ -196,7 +205,12 @@ def profile(request, username):
 
     # Si la pestaña es 'comentarios', obtener todos los comentarios publicados por el usuario
     if tab == 'comentarios':
-        user_comments = Comment.objects.filter(user=author).select_related('user', 'post')
+        user_comments = Comment.objects.filter(user=author).select_related(
+            'user', 'post', 'post__community'
+        ).prefetch_related('upvotes', 'downvotes').annotate(
+            upvotes_count=Count('upvotes', distinct=True),
+            downvotes_count=Count('downvotes', distinct=True)
+        )
         if sort == 'nuevo':
             user_comments = user_comments.order_by('-created_at')
         elif sort == 'antiguo':

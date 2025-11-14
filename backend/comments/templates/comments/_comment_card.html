@@ -1,43 +1,49 @@
 {% load static %}
 
-<!-- Componente recursivo para mostrar comentarios jerárquicamente -->
-{% with active_reply_to=reply_to|default:"" %}
+<!-- Full comment card (consolidated). This file replaces the old
+    components/comment.html and is used for both flattened lists and
+    recursive rendering. -->
+{% with active_reply_to=reply_to|default:"" render_replies=render_replies|default:False show_post_title=show_post_title|default:False %}
 <div id="comment-{{comment.id}}" class="comment comment-depth-{{ depth }}">
     <div class="comment-meta">
         <div class="comment-author-section">
+            {% if comment.user.avatar_url %}
+                <img src="{{ comment.user.avatar_url }}" alt="Avatar de {{ comment.user.username }}" class="comment-user-avatar">
+            {% endif %}
             <a href="{% url 'accounts:profile' username=comment.user.username %}" style="text-decoration: none; color: inherit;">
                 <span class="comment-author"><strong>{{ comment.user.username }}</strong></span><span class="server">@wasps</span>
             </a>
         </div>
-        
+            
         <span class = "comment-community">
             {% if comment.post.community %}
             a
                 <img src="{{ comment.post.community.avatar_url_or_default }}" alt="Avatar" class="community-avatar">
                 <a href="{% url 'community_show' comment.post.community.slug %}" class="post-community-link">
-                    {{ comment.post.community.name }}
+                {{ comment.post.community.name }}
                 </a>
             {% endif %}
         </span>
-        <strong>·</strong>
-        <span class="comment-post_title">
-            <a href="{% url 'posts_show' comment.post.id %}">{{ comment.post.title }}</a>
-        </span>
+        {% if show_post_title %}
+            <strong>·</strong>
+            <span class="comment-post_title">
+                <a href="{% url 'posts_show' comment.post.id %}">{{ comment.post.title }}</a>
+            </span>
+        {% endif %}
 
         <span style="margin-left: auto;"></span>
-        {% if comment.upvotes.count > 0 %}
-            <span class="comment-upvotes" title="Upvotes: {{ comment.upvotes.count }}">
-                ▲ {{ comment.upvotes.count }}
+        {% if comment.upvotes_count > 0 %}
+            <span class="comment-upvotes" title="Upvotes: {{ comment.upvotes_count }}">
+                ▲ {{ comment.upvotes_count }}
             </span>
         {% endif %}
-        {% if comment.downvotes.count > 0 %}
-            <span class="comment-downvotes" title="Downvotes: {{ comment.downvotes.count }}">
-                ▼ {{ comment.downvotes.count }}
+        {% if comment.downvotes_count > 0 %}
+            <span class="comment-downvotes" title="Downvotes: {{ comment.downvotes_count }}">
+                ▼ {{ comment.downvotes_count }}
             </span>
         {% endif %}
-
-        {% if comment.upvotes.count > 0 or comment.downvotes.count > 0 %}
-        <strong>·</strong>
+        {% if comment.upvotes_count > 0 or comment.downvotes_count > 0 %}
+            <strong>·</strong>
         {% endif %}
 
         <span class="comment-timestamp" data-tooltip="Creado: {{ comment.created_at|date:'l, d \d\e F \d\e Y \a \l\a\s H:i:s' }} GMT+02:00">
@@ -53,7 +59,7 @@
         {% endif %}
     </div>
 
-    
+        
     <div class="comment-actions">
         <!-- Votos con imágenes pequeñas -->
         <form method="post" action="{% url 'vote_comment' comment.id %}" style="display:inline;">
@@ -89,44 +95,46 @@
         {% if active_reply_to|stringformat:"s" == comment.id|stringformat:"s" %}
             <div id="reply-form-{{ comment.id }}" class="inline-reply-form" style="margin-top:.5rem;">
                 <form method="post" action="{% url 'add_comment' comment.post.id %}">
-                    {% csrf_token %}
-                    <input type="hidden" name="parent_id" value="{{ comment.id }}">
-                    {# After replying, reload the current page anchored to this comment so the form is closed. #}
-                    <input type="hidden" name="next" value="{{ request.get_full_path }}#comment-{{ comment.id }}">
-                    <textarea name="content" rows="3" placeholder="Escribe tu respuesta..." class="reply-textarea" required></textarea>
-                    <div class="actions-row" style="margin-top:.25rem;">
-                        <button type="submit" class="btn-reply">Responder</button>
-                        {# Cancel: go back to the current page anchored to the comment #}
-                        {% if clean_query %}
-                            <a href="{{ request.path }}?{{ clean_query }}#comment-{{ comment.id }}" class="btn-reply-cancel">Cancelar</a>
-                        {% else %}
-                            <a href="{{ request.path }}#comment-{{ comment.id }}" class="btn-reply-cancel">Cancelar</a>
-                        {% endif %}
-                    </div>
+                {% csrf_token %}
+                <input type="hidden" name="parent_id" value="{{ comment.id }}">
+                {# After replying, reload the current page anchored to this comment so the form is closed. #}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}#comment-{{ comment.id }}">
+                <textarea name="content" rows="3" placeholder="Escribe tu respuesta..." class="reply-textarea" required></textarea>
+                <div class="actions-row" style="margin-top:.25rem;">
+                    <button type="submit" class="btn-reply">Responder</button>
+                    {# Cancel: go back to the current page anchored to the comment #}
+                    {% if clean_query %}
+                        <a href="{{ request.path }}?{{ clean_query }}#comment-{{ comment.id }}" class="btn-reply-cancel">Cancelar</a>
+                    {% else %}
+                        <a href="{{ request.path }}#comment-{{ comment.id }}" class="btn-reply-cancel">Cancelar</a>
+                    {% endif %}
+                </div>
                 </form>
             </div>
         {% else %}
             {% with base_path=request.path %}
                 {% if request.GET %}
-                    {% with q=request.GET.urlencode %}
-                        <a href="{{ base_path }}?{{ q }}&reply_to={{ comment.id }}#comment-{{ comment.id }}" class="btn-reply-link">
-                            <img src="{% static 'comments/images/respond_icon.png' %}" alt="Responder" width="28" height="28">
-                        </a>
-                    {% endwith %}
-                {% else %}
-                    <a href="{{ base_path }}?reply_to={{ comment.id }}#comment-{{ comment.id }}" class="btn-reply-link">
+                {% with q=request.GET.urlencode %}
+                    <a href="{{ base_path }}?{{ q }}&reply_to={{ comment.id }}#comment-{{ comment.id }}" class="btn-reply-link">
                         <img src="{% static 'comments/images/respond_icon.png' %}" alt="Responder" width="28" height="28">
                     </a>
+                {% endwith %}
+                {% else %}
+                <a href="{{ base_path }}?reply_to={{ comment.id }}#comment-{{ comment.id }}" class="btn-reply-link">
+                    <img src="{% static 'comments/images/respond_icon.png' %}" alt="Responder" width="28" height="28">
+                </a>
                 {% endif %}
             {% endwith %}
         {% endif %}
 
+
         {% if comment.user == request.user %}
-            <a href="{% url 'edit_comment' comment.id %}?next={{ request.get_full_path|urlencode }}" class="btn-action btn-edit" title="Editar comentario" style="margin-left:auto; display:inline;">
+            <a href="{% url 'edit_comment' comment.id %}?next={{ request.get_full_path|urlencode }}#comment-{{ comment.id }}" class="btn-action btn-edit" title="Editar comentario" style="margin-left: auto; display:inline;">
                 <img src="{% static 'posts/images/edit_icon.png' %}" alt="Editar" width="24" height="24">
             </a>
         {% endif %}
-
+            
+            
         <!-- Eliminar (solo autor) -->
         {% if comment.user == request.user %}
         <form method="post" action="{% url 'delete_comment' comment.id %}" style="display:inline;">
@@ -138,5 +146,14 @@
         {% endif %}
 
     </div>
+        
+    <!-- Respuestas recursivas -->
+    {% if render_replies and comment.get_replies %}
+    <div class="replies-section">
+        {% for reply in comment.get_replies %}
+            {% include 'comments/_comment_card.html' with comment=reply depth=depth|add:2 post=post reply_to=reply_to render_replies=render_replies show_post_title=False %}
+        {% endfor %}
+    </div>
+    {% endif %}
 </div>
 {% endwith %}

@@ -8,79 +8,69 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Crear Post - WASps</title>
-    <link rel="stylesheet" href="{% static 'css/base.css' %}">
-    <link rel="stylesheet" href="{% static 'css/layout.css' %}">
-    <link rel="stylesheet" href="{% static 'css/components/buttons.css' %}">
-    <link rel="stylesheet" href="{% static 'css/components/forms.css' %}">
-    <link rel="stylesheet" href="{% static 'posts/posts.css' %}">
+    <title>Crear Comunidad - WASps</title>
 </head>
 
 <div class="create-post-container">
-    <h1>Crear Nueva Comunidad</h1>
-    <p>Inicia una nueva colmena para tu afición</p>
-    <form method="POST" action="{% url 'community_create' %}" enctype="multipart/form-data">
-        {% csrf_token %}
+    <div class="create-post-card">
+        <div class="create-post-header">
+            <h1>Crear Nueva Comunidad</h1>
+            <p>Inicia una nueva colmena para tu afición</p>
+        </div>
 
-        <div class="form-group">
-            <label for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
-            {{ form.name }}
-            {% if form.name.errors %}
-            <div class="error-message">
-                {{ form.name.errors }}
+        <form method="POST" action="{% url 'community_create' %}" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
+                {{ form.name }}
+                {% if form.name.errors %}
+                <div class="error-message">
+                    {{ form.name.errors }}
+                </div>
+                {% endif %}
+                <p class="form-help-text">{{ form.name.help_text }}</p>
             </div>
-            {% endif %}
-            <p class="form-help-text">{{ form.name.help_text }}</p>
-        </div>
 
-        <div class="form-group">
-            <label for="{{ form.display_name.id_for_label }}">{{ form.display_name.label }}</label>
-            {{ form.display_name }}
-            {% if form.display_name.errors %}
-            <div class="error-message">
-                {{ form.display_name.errors }}
+            <div class="form-group">
+                <label for="{{ form.display_name.id_for_label }}">{{ form.display_name.label }}</label>
+                {{ form.display_name }}
+                {% if form.display_name.errors %}
+                <div class="error-message">
+                    {{ form.display_name.errors }}
+                </div>
+                {% endif %}
+                <p class="form-help-text">{{ form.display_name.help_text }}</p>
             </div>
-            {% endif %}
-            <p class="form-help-text">{{ form.display_name.help_text }}</p>
-        </div>
 
-        <div class="form-group">
-            <label for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>
-            {{ form.description }}
-            {% if form.description.errors %}
-            <div class="error-message">
-                {{ form.description.errors }}
+            <div class="form-group">
+                <label for="{{ form.avatar_url.id_for_label }}">{{ form.avatar_url.label }}</label>
+                {{ form.avatar_url }}
+                {% if form.avatar_url.errors %}
+                <div class="error-message">
+                    {{ form.avatar_url.errors }}
+                </div>
+                {% endif %}
+                <p class="form-help-text">{{ form.avatar_url.help_text }}</p>
             </div>
-            {% endif %}
-            <p class="form-help-text">{{ form.description.help_text }}</p>
-        </div>
-        <div class="form-group">
-            <label for="{{ form.avatar_url.id_for_label }}">{{ form.avatar_url.label }}</label>
-            {{ form.avatar_url }}
-            {% if form.avatar_url.errors %}
-            <div class="error-message">
-                {{ form.avatar_url.errors }}
+
+            <div class="form-group">
+                <label for="{{ form.banner_url.id_for_label }}">{{ form.banner_url.label }}</label>
+                {{ form.banner_url }}
+                {% if form.banner_url.errors %}
+                <div class="error-message">
+                    {{ form.banner_url.errors }}
+                </div>
+                {% endif %}
+                <p class="form-help-text">{{ form.banner_url.help_text }}</p>
             </div>
-            {% endif %}
-            <p class="form-help-text">{{ form.avatar_url.help_text }}</p>
-        </div>
 
-        <div class="form-group">
-            <label for="{{ form.banner_url.id_for_label }}">{{ form.banner_url.label }}</label>
-            {{ form.banner_url }}
-            {% if form.banner_url.errors %}
-            <div class="error-message">
-                {{ form.banner_url.errors }}
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">🐝 Crear Comunidad</button>
+                <a href="{% url 'community_list' %}" class="btn btn-secondary">Cancelar</a>
             </div>
-            {% endif %}
-            <p class="form-help-text">{{ form.banner_url.help_text }}</p>
-        </div>
-
-
-        <div class="form-actions">
-            <button type="submit" class="btn btn-primary">🐝 Crear Comunidad</button>
-            <a href="{% url 'community_list' %}" class="btn btn-secondary">Cancelar</a>
-        </div>
-    </form>
+        </form>
+    </div>
 </div>
 {% endblock %}

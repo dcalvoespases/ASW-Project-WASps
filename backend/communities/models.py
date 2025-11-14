@@ -7,6 +7,7 @@ from django.core.validators import RegexValidator
 from django.contrib.staticfiles.storage import staticfiles_storage
 from django.templatetags.static import static
 from django.core.files.storage import default_storage
+from django.db.models import Sum, Count
 
 
 # Create your models here.
@@ -26,8 +27,7 @@ class Community(models.Model):
 
     slug = models.SlugField(max_length=50, unique=True, blank=True, editable=False)
 
-    display_name = models.CharField(max_length=100, blank=True, help_text="El nombre público de la comunidad (p.ej. 'Tecnología y Gadgets')")
-    description = models.TextField(blank=True, default='')
+    display_name = models.CharField(max_length=45, blank=True, help_text="El nombre público de la comunidad (p.ej. 'Tecnología y Gadgets')")
 
     avatar_url = models.ImageField(
         upload_to='communities/avatars/',
@@ -52,9 +52,19 @@ class Community(models.Model):
 
     @property
     def avatar_url_or_default(self):
-        if self.avatar_url and default_storage.exists(self.avatar_url.name):
+        # Si hay avatar_url configurado, devolvemos su URL
+        # No verificamos exists() porque hace requests HTTP síncronos a S3 (muy lento)
+        if self.avatar_url:
             return self.avatar_url.url
         return static('img/default_avatar.png')
+
+    @property
+    def banner_url_or_default(self):
+        # Si hay banner_url configurado, devolvemos su URL
+        # No verificamos exists() porque hace requests HTTP síncronos a S3 (muy lento)
+        if self.banner_url:
+            return self.banner_url.url
+        return static('img/default_banner.png')
 
     def save(self, *args, **kwargs):
         self.slug = slugify(self.name)
@@ -69,8 +79,8 @@ class Community(models.Model):
         # 'posts' ve del 'related_name' al model Post
         return self.posts.count()
 
-    def count_comments(self):
-        return self.posts.aggregate(total_comments=Count('comments'))['total_comments'] or 0
+    def comment_count(self):
+            return self.posts.aggregate(total=Count('comments'))['total'] or 0
 
 
     def __str__(self):

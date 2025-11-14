@@ -137,15 +137,6 @@ class CustomUserManager(BaseUserManager):
 
 
 class CustomUser(AbstractUser):
-    """
-    MODEL en MVC: Representa un usuario en el sistema
-    
-    Responsabilidades:
-    - Almacenar datos del usuario
-    - Gestionar autenticación (email como username)
-    - Almacenar perfil público del usuario
-    - Métodos de lógica de negocio relacionados con usuarios
-    """
     
     # ===== CAMPOS DEL MODELO =====
     
@@ -157,7 +148,7 @@ class CustomUser(AbstractUser):
 
     username = models.CharField(
         _('username'),
-        max_length=150,
+        max_length=60,
         unique=True,
         help_text="Username único del usuario. Se genera automáticamente desde el email y NO se puede cambiar."
     )
