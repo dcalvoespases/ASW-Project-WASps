@@ -18,6 +18,13 @@ class PostForm(forms.ModelForm):
         label='Eliminar imagen actual'
     )
 
+    community = forms.ModelChoiceField(
+        queryset=Post._meta.get_field('community').remote_field.model.objects.all(),
+        label="Selecciona una Comunidad",
+        empty_label="Selecciona una comunidad donde publicar",
+        widget=forms.Select(attrs={'class': 'form-select'})
+    )
+
     class Meta:
         model = Post
         fields = ['community', 'title', 'url', 'body', 'image', 'clear_image']
