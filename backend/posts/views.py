@@ -18,6 +18,11 @@ from django.contrib.auth import get_user_model
 from django.db.models import Count, F, IntegerField, Value as V
 from comments.models import Comment
 from comments.utils import compute_descendant_counts
+import logging
+import time
+from django.db import connection, reset_queries
+
+logger = logging.getLogger(__name__)
 from comments.forms import CommentForm
 from django.db.models import Q
 
@@ -136,48 +141,61 @@ def index(request):
                 pass
         return render(request, 'posts/index.html', ctx)
 
-    qs = Post.objects.select_related('user').all().prefetch_related('comments')
+    # === PERFORMANCE LOGGING START ===
+    start_time = time.time()
+    reset_queries()
+    logger.info("[PERF] index() started")
 
-    qs = Post.objects.select_related('user').all()
+    # Optimizado: una sola consulta con todos los selects y prefetches necesarios
+    query_start = time.time()
+    qs = Post.objects.select_related('user', 'community').prefetch_related(
+        'upvotes', 'downvotes', 'comments'
+    ).annotate(
+        upvotes_count=Count('upvotes', distinct=True),
+        downvotes_count=Count('downvotes', distinct=True),
+        comments_count=Count('comments', distinct=True)
+    )
 
     if scope == 'subscribed' and request.user.is_authenticated:
         user = request.user
         community_ids = user.subscribed_communities.values_list('id', flat=True)
         qs = qs.filter(community_id__in=community_ids)
-    elif scope == 'local' and request.user.is_authenticated:
-        qs = qs
 
-    qs = qs.prefetch_related('comments')
-
-    if scope == 'local' and request.user.is_authenticated:
-        qs = qs  # aquí podrías filtrar por algo "local", pero ahora mismo no haces nada
-
+    # Aplicar ordenación una sola vez
     qs = sort_posts_queryset(qs, sort)
-    if sort == 'nuevo':
-        qs = qs.order_by('-created_at')
-    elif sort == 'antiguo':
-        qs = qs.order_by('created_at')
-    elif sort == 'popular':
-        qs = qs.annotate(
-            up_count=Count('upvotes', distinct=True),
-            down_count=Count('downvotes', distinct=True),
-        ).annotate(
-            score=Coalesce(F('up_count'), 0) - Coalesce(F('down_count'), 0)
-        ).order_by('-score', '-created_at')
-    elif sort == 'comentarios':
-        qs = qs.annotate(
-            comment_count=Count('comments', distinct=True)
-        ).order_by('-comment_count', '-created_at')
-    else:
-        qs = qs.order_by('-created_at')
+    
+    logger.info(f"[PERF] Query built in {(time.time() - query_start)*1000:.2f}ms")
+
+    # Forzar evaluación del queryset para medir tiempo de ejecución real
+    eval_start = time.time()
+    posts_list = list(qs)  # Fuerza la ejecución de la query
+    eval_time = (time.time() - eval_start) * 1000
+    num_queries = len(connection.queries)
+    logger.info(f"[PERF] Query executed in {eval_time:.2f}ms with {num_queries} queries")
+    logger.info(f"[PERF] Retrieved {len(posts_list)} posts")
+    
+    # Log todas las queries ejecutadas para debug
+    for i, query in enumerate(connection.queries, 1):
+        logger.info(f"[PERF] Query {i}: {query['sql'][:200]}\n")  # Primeros 200 caracteres
 
     context = {
         'view': 'posts',
-        'posts': qs,
+        'posts': posts_list,
         'scope': scope,
         'sort': sort,
     }
-    return render(request, 'posts/index.html', context)
+    
+    render_start = time.time()
+    response = render(request, 'posts/index.html', context)
+    render_time = (time.time() - render_start) * 1000
+    total_time = (time.time() - start_time) * 1000
+    
+    logger.info(f"[PERF] Template rendered in {render_time:.2f}ms")
+    logger.info(f"[PERF] Total index() time: {total_time:.2f}ms")
+    logger.info(f"[PERF] Total queries executed: {len(connection.queries)}")
+    # === PERFORMANCE LOGGING END ===
+    
+    return response
 
 def search(request):
     # texto que viene del input name="q"
@@ -187,16 +205,27 @@ def search(request):
     comments = Comment.objects.none()
 
     if query:
-        # Buscar en título y cuerpo del post
+        # Buscar en título y cuerpo del post con counts precomputados
         posts = Post.objects.filter(
             Q(title__icontains=query) |
             Q(body__icontains=query)
-        ).select_related('community', 'user')
+        ).select_related('community', 'user').prefetch_related(
+            'upvotes', 'downvotes', 'comments'
+        ).annotate(
+            upvotes_count=Count('upvotes', distinct=True),
+            downvotes_count=Count('downvotes', distinct=True),
+            comments_count=Count('comments', distinct=True)
+        )
 
-        # Buscar en el contenido del comentario
+        # Buscar en el contenido del comentario con counts precomputados
         comments = Comment.objects.filter(
             Q(content__icontains=query)
-        ).select_related('post', 'user')
+        ).select_related('post', 'post__community', 'user').prefetch_related(
+            'upvotes', 'downvotes'
+        ).annotate(
+            upvotes_count=Count('upvotes', distinct=True),
+            downvotes_count=Count('downvotes', distinct=True)
+        )
 
     context = {
         'query': query,   # 🔴 ojo: ahora se llama 'query'
@@ -212,10 +241,25 @@ def show(request, post_id):
     GET /posts/<id>/
     Muestra un post específico
     """
-    post = get_object_or_404(Post, id=post_id)
+    post = get_object_or_404(
+        Post.objects.select_related('user', 'community').prefetch_related(
+            'upvotes', 'downvotes', 'comments'
+        ).annotate(
+            upvotes_count=Count('upvotes', distinct=True),
+            downvotes_count=Count('downvotes', distinct=True)
+        ),
+        id=post_id
+    )
     # support comment sorting via ?sort=nuevo|antiguo|popular|comentarios
     sort = request.GET.get('sort', 'nuevo')
-    comments = post.comments.filter(parent__isnull=True).select_related('user').prefetch_related('replies')
+    comments = post.comments.filter(parent__isnull=True).select_related(
+        'user', 'post__community'
+    ).prefetch_related(
+        'upvotes', 'downvotes', 'replies__user', 'replies__upvotes', 'replies__downvotes'
+    ).annotate(
+        upvotes_count=Count('upvotes', distinct=True),
+        downvotes_count=Count('downvotes', distinct=True)
+    )
     if sort == 'nuevo':
         comments = comments.order_by('-created_at')
     elif sort == 'antiguo':
@@ -296,12 +340,27 @@ def comments_show(request, post_id):
     This avoids relying on querystring handling and ensures redirects
     that want the comments view land on a stable route.
     """
-    post = get_object_or_404(Post, id=post_id)
+    post = get_object_or_404(
+        Post.objects.select_related('user', 'community').prefetch_related(
+            'upvotes', 'downvotes'
+        ).annotate(
+            upvotes_count=Count('upvotes', distinct=True),
+            downvotes_count=Count('downvotes', distinct=True)
+        ),
+        id=post_id
+    )
     sort = request.GET.get('sort', 'nuevo')
 
     # Reuse the same comment-loading logic as `show` but ensure we consider
     # comment-focused rendering (flat mode for 'comentarios', etc.).
-    comments_qs = post.comments.filter(parent__isnull=True).select_related('user').prefetch_related('replies')
+    comments_qs = post.comments.filter(parent__isnull=True).select_related(
+        'user', 'post__community'
+    ).prefetch_related(
+        'upvotes', 'downvotes', 'replies__user', 'replies__upvotes', 'replies__downvotes'
+    ).annotate(
+        upvotes_count=Count('upvotes', distinct=True),
+        downvotes_count=Count('downvotes', distinct=True)
+    )
     if sort == 'nuevo':
         comments = comments_qs.order_by('-created_at')
     elif sort == 'antiguo':

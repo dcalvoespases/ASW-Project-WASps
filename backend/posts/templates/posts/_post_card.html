@@ -4,7 +4,7 @@
         <!-- Imagen del post (thumbnail a la izquierda) -->
         <div class="post-thumbnail">
             {% if post.image %}
-                <img src="{{ post.image.url }}" alt="Imagen del post {{ post.title }}">
+                <img src="{{ post.image.url }}" alt="Imagen del post {{ post.title }}" loading="lazy" decoding="async">
             {% else %}
                 <div class="post-thumbnail-placeholder">
                     <!-- Icono de mensaje (chat bubble) -->
@@ -37,14 +37,14 @@
             {% endif %}
 
             <div class="post-stats-topright">
-                {% if post.upvotes.count > 0 %}
-                    <span class="post-upvotes" title="Upvotes: {{ post.upvotes.count }}">
-                        ▲ {{ post.upvotes.count }}
+                {% if post.upvotes_count > 0 %}
+                    <span class="post-upvotes" title="Upvotes: {{ post.upvotes_count }}">
+                        ▲ {{ post.upvotes_count }}
                     </span>
                 {% endif %}
-                {% if post.downvotes.count > 0 %}
-                    <span class="post-downvotes" title="Downvotes: {{ post.downvotes.count }}">
-                        ▼ {{ post.downvotes.count }}
+                {% if post.downvotes_count > 0 %}
+                    <span class="post-downvotes" title="Downvotes: {{ post.downvotes_count }}">
+                        ▼ {{ post.downvotes_count }}
                     </span>
                 {% endif %}
             </div>

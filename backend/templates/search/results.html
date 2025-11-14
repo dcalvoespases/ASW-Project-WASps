@@ -60,7 +60,7 @@
             {% for comment in comments %}
             <li class="result-item">
                 <div class="result-comment-text">
-                    «{{ comment.body|truncatewords:20 }}»
+                    {{ comment.content|truncatewords:20 }}
                 </div>
                 <a href="{% url 'posts_show' comment.post.id %}#comment-{{ comment.id }}">
                     Ver comentario →
