@@ -123,6 +123,11 @@ TEMPLATES = [
         'APP_DIRS': False,  # We'll specify loaders explicitly to ensure filesystem loader is used
         'OPTIONS': {
             'loaders': [
+                ('django.template.loaders.cached.Loader', [
+                    'django.template.loaders.filesystem.Loader',
+                    'django.template.loaders.app_directories.Loader',
+                ]),
+            ] if not DEBUG else [
                 'django.template.loaders.filesystem.Loader',
                 'django.template.loaders.app_directories.Loader',
             ],
