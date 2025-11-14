@@ -270,9 +270,19 @@ LOGGING = {
             'level': 'INFO',
             'propagate': False,
         },
+        'posts': {
+            'handlers': ['console'],
+            'level': 'INFO',
+            'propagate': False,
+        },
         'django': {
             'handlers': ['console'],
             'level': 'WARNING',
+            'propagate': False,
+        },
+        'django.db.backends': {
+            'handlers': ['console'],
+            'level': 'DEBUG' if os.environ.get('LOG_QUERIES') == 'True' else 'INFO',
             'propagate': False,
         },
     },
@@ -282,14 +292,9 @@ AWS_STORAGE_BUCKET_NAME = "wasps-project-media-files"
 AWS_S3_REGION_NAME = "us-east-1"
 AWS_DEFAULT_ACL = None
 AWS_QUERYSTRING_AUTH = True
-# Aumentar tiempo de cache a 1 año para imágenes estáticas (31536000 segundos)
-AWS_S3_OBJECT_PARAMETERS = {"CacheControl": "max-age=31536000"}
+AWS_S3_OBJECT_PARAMETERS = {"CacheControl": "max-age=86400"}
 AWS_S3_FILE_OVERWRITE = True
 
-# CloudFront CDN Configuration (opcional - descomenta si tienes CloudFront configurado)
-# AWS_CLOUDFRONT_DOMAIN = os.environ.get('AWS_CLOUDFRONT_DOMAIN', None)
-# Si tienes CloudFront, usa: MEDIA_URL = f"https://{AWS_CLOUDFRONT_DOMAIN}/"
-# Sino, usa S3 directo:
 MEDIA_URL = f"https://{AWS_STORAGE_BUCKET_NAME}.s3.{AWS_S3_REGION_NAME}.amazonaws.com/"
 
 STORAGES = {
