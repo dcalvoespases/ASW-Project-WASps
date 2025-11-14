@@ -123,6 +123,11 @@ TEMPLATES = [
         'APP_DIRS': False,  # We'll specify loaders explicitly to ensure filesystem loader is used
         'OPTIONS': {
             'loaders': [
+                ('django.template.loaders.cached.Loader', [
+                    'django.template.loaders.filesystem.Loader',
+                    'django.template.loaders.app_directories.Loader',
+                ]),
+            ] if not DEBUG else [
                 'django.template.loaders.filesystem.Loader',
                 'django.template.loaders.app_directories.Loader',
             ],
@@ -270,9 +275,19 @@ LOGGING = {
             'level': 'INFO',
             'propagate': False,
         },
+        'posts': {
+            'handlers': ['console'],
+            'level': 'INFO',
+            'propagate': False,
+        },
         'django': {
             'handlers': ['console'],
             'level': 'WARNING',
+            'propagate': False,
+        },
+        'django.db.backends': {
+            'handlers': ['console'],
+            'level': 'DEBUG' if os.environ.get('LOG_QUERIES') == 'True' else 'INFO',
             'propagate': False,
         },
     },

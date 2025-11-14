@@ -126,8 +126,14 @@ def profile(request, username):
     # ordenamiento solicitado para listas en el perfil
     sort = request.GET.get('sort', 'nuevo')
 
-    # Optimizar consultas con select_related para evitar N+1 queries
-    posts = Post.objects.filter(user=author).select_related('user')
+    # Optimizar consultas con select_related y annotate para evitar N+1 queries
+    posts = Post.objects.filter(user=author).select_related(
+        'user', 'community'
+    ).prefetch_related('upvotes', 'downvotes', 'comments').annotate(
+        upvotes_count=Count('upvotes', distinct=True),
+        downvotes_count=Count('downvotes', distinct=True),
+        comments_count=Count('comments', distinct=True)
+    )
     # aplicar orden según sort
     if sort == 'nuevo':
         posts = posts.order_by('-created_at')
@@ -149,9 +155,20 @@ def profile(request, username):
 
     # Si el autor es el mismo que el usuario autenticado y la pestaña es 'guardados'
     if request.user.is_authenticated and request.user == author and tab == 'guardados': 
-        # Obtener publicaciones guardadas por el autor
-        saved_posts = Post.objects.filter(saved_by=author).select_related('user', 'community')
-        saved_comments = Comment.objects.filter(saved_by=author).select_related('user', 'post')
+        # Obtener publicaciones guardadas por el autor con annotates
+        saved_posts = Post.objects.filter(saved_by=author).select_related(
+            'user', 'community'
+        ).prefetch_related('upvotes', 'downvotes', 'comments').annotate(
+            upvotes_count=Count('upvotes', distinct=True),
+            downvotes_count=Count('downvotes', distinct=True),
+            comments_count=Count('comments', distinct=True)
+        )
+        saved_comments = Comment.objects.filter(saved_by=author).select_related(
+            'user', 'post', 'post__community'
+        ).prefetch_related('upvotes', 'downvotes').annotate(
+            upvotes_count=Count('upvotes', distinct=True),
+            downvotes_count=Count('downvotes', distinct=True)
+        )
         # aplicar sort a guardados
         if sort == 'nuevo':
             saved_posts = saved_posts.order_by('-created_at')
@@ -188,7 +205,12 @@ def profile(request, username):
 
     # Si la pestaña es 'comentarios', obtener todos los comentarios publicados por el usuario
     if tab == 'comentarios':
-        user_comments = Comment.objects.filter(user=author).select_related('user', 'post')
+        user_comments = Comment.objects.filter(user=author).select_related(
+            'user', 'post', 'post__community'
+        ).prefetch_related('upvotes', 'downvotes').annotate(
+            upvotes_count=Count('upvotes', distinct=True),
+            downvotes_count=Count('downvotes', distinct=True)
+        )
         if sort == 'nuevo':
             user_comments = user_comments.order_by('-created_at')
         elif sort == 'antiguo':

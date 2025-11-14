@@ -32,17 +32,17 @@
         {% endif %}
 
         <span style="margin-left: auto;"></span>
-        {% if comment.upvotes.count > 0 %}
-            <span class="comment-upvotes" title="Upvotes: {{ comment.upvotes.count }}">
-                ▲ {{ comment.upvotes.count }}
+        {% if comment.upvotes_count > 0 %}
+            <span class="comment-upvotes" title="Upvotes: {{ comment.upvotes_count }}">
+                ▲ {{ comment.upvotes_count }}
             </span>
         {% endif %}
-        {% if comment.downvotes.count > 0 %}
-            <span class="comment-downvotes" title="Downvotes: {{ comment.downvotes.count }}">
-                ▼ {{ comment.downvotes.count }}
+        {% if comment.downvotes_count > 0 %}
+            <span class="comment-downvotes" title="Downvotes: {{ comment.downvotes_count }}">
+                ▼ {{ comment.downvotes_count }}
             </span>
         {% endif %}
-        {% if comment.upvotes.count > 0 or comment.downvotes.count > 0 %}
+        {% if comment.upvotes_count > 0 or comment.downvotes_count > 0 %}
             <strong>·</strong>
         {% endif %}
 
