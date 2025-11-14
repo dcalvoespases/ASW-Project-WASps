@@ -38,6 +38,10 @@ class Post(models.Model):
         ordering = ['-created_at']
         indexes = [
             models.Index(fields=['title']),
+            models.Index(fields=['-created_at']),  # Para ordenar por fecha desc
+            models.Index(fields=['user', '-created_at']),  # Posts de un usuario
+            models.Index(fields=['community', '-created_at']),  # Posts de una comunidad
+            models.Index(fields=['created_at']),  # Para ordenar ascendente
         ]
     
     def __str__(self):
@@ -101,7 +105,7 @@ class Post(models.Model):
         post.save()
         return post
     
-    def update_post(self, title=None, community=None, url=None, body=None, image=None):
+    def update_post(self, title=None, community=None, url=None, body=None, image=None, clear_image=False):
         """
         Actualiza un post existente
         """
