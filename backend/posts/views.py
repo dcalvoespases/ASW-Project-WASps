@@ -173,6 +173,10 @@ def index(request):
     num_queries = len(connection.queries)
     logger.info(f"[PERF] Query executed in {eval_time:.2f}ms with {num_queries} queries")
     logger.info(f"[PERF] Retrieved {len(posts_list)} posts")
+    
+    # Log todas las queries ejecutadas para debug
+    for i, query in enumerate(connection.queries, 1):
+        logger.info(f"[PERF] Query {i}: {query['sql'][:200]}\n")  # Primeros 200 caracteres
 
     context = {
         'view': 'posts',
