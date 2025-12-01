@@ -9,20 +9,21 @@ class CustomUserAdmin(UserAdmin):
     Configuración del panel de administración para CustomUser.
     """
     model = CustomUser
+    readonly_fields = ('api_key',)
     
     # Campos que se muestran en la lista de usuarios
-    list_display = ('username', 'email', 'name', 'google_id', 'is_staff', 'is_active', 'date_joined', 'get_post_count')
+    list_display = ('username', 'email', 'api_key', 'name', 'google_id', 'is_staff', 'is_active', 'date_joined', 'get_post_count')
     list_filter = ('is_staff', 'is_superuser', 'is_active', 'date_joined')
     
     # Campos de búsqueda
-    search_fields = ('email', 'username', 'name', 'google_id')
+    search_fields = ('email', 'username', 'name', 'google_id', 'api_key')
     
     # Orden por defecto
     ordering = ('-date_joined',)
     
     # Configuración de los formularios de edición
     fieldsets = (
-        (None, {'fields': ('email', 'password')}),
+        (None, {'fields': ('email', 'password', 'api_key')}),
         ('Perfil Público', {'fields': ('username', 'name', 'bio', 'avatar_url', 'banner_url')}),
         ('Información de Google', {'fields': ('google_id',)}),
         ('Permisos', {'fields': ('is_active', 'is_staff', 'is_superuser', 'groups', 'user_permissions')}),

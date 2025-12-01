@@ -1,0 +1,13 @@
+from django.urls import path
+from . import api_views
+from comments import api_views as comment_views
+
+urlpatterns = [
+    path('', api_views.PostListCreateView.as_view(), name='api_post_list_create'),
+    path('<int:pk>/', api_views.PostDetailView.as_view(), name='api_post_detail'),
+    path('<int:pk>/vote/<str:action>/', api_views.PostVoteView.as_view(), name='api_post_vote'),
+    path('<int:pk>/save/', api_views.PostSaveView.as_view(), name='api_post_save'),
+    
+    # Comments for a post
+    path('<int:post_id>/comments/', comment_views.CommentListCreateView.as_view(), name='api_post_comments'),
+]
