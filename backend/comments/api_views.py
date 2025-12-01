@@ -1,4 +1,4 @@
-from rest_framework import generics, permissions, status
+from rest_framework import generics, permissions, status, parsers
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.parsers import JSONParser
@@ -130,3 +130,179 @@ class CommentListCreateView(generics.ListCreateAPIView):
     )
     def post(self, request, *args, **kwargs):
         return super().post(request, *args, **kwargs)
+
+class CommentDetailView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = Comment.objects.all()
+    serializer_class = CommentSerializer
+    permission_classes = [permissions.IsAuthenticatedOrReadOnly, IsOwnerOrReadOnly]
+    parser_classes = [parsers.JSONParser]
+    # Only allow full updates (PUT). Disable PATCH (partial updates).
+    http_method_names = ['get', 'put', 'delete', 'head', 'options']
+
+    @extend_schema(
+        summary="Retrieve a comment",
+        description="Get details of a comment.",
+        responses={
+            200: CommentSerializer,
+            404: OpenApiResponse(response=ErrorSerializer, description="Not Found")
+        }
+    )
+    def get(self, request, *args, **kwargs):
+        return super().get(request, *args, **kwargs)
+
+    @extend_schema(
+        summary="Update a comment",
+        description="Update a comment. Only the owner can update it.",
+        responses={
+            200: CommentSerializer,
+            400: OpenApiResponse(response=ValidationErrorSerializer, description="Validation Error"),
+            401: OpenApiResponse(response=ErrorSerializer, description="Unauthorized"),
+            403: OpenApiResponse(response=ErrorSerializer, description="Forbidden - You are not the owner"),
+            404: OpenApiResponse(response=ErrorSerializer, description="Not Found")
+        }
+    )
+    def put(self, request, *args, **kwargs):
+        return super().put(request, *args, **kwargs)
+
+    @extend_schema(
+        summary="Partially update a comment",
+        description="Partially update a comment. Only the owner can update it.",
+        responses={
+            200: CommentSerializer,
+            400: OpenApiResponse(response=ValidationErrorSerializer, description="Validation Error"),
+            401: OpenApiResponse(response=ErrorSerializer, description="Unauthorized"),
+            403: OpenApiResponse(response=ErrorSerializer, description="Forbidden - You are not the owner"),
+            404: OpenApiResponse(response=ErrorSerializer, description="Not Found")
+        }
+    )
+    def patch(self, request, *args, **kwargs):
+        # Partial updates are not supported for comments; respond 405
+        return Response({'detail': 'Method "PATCH" not allowed.'}, status=status.HTTP_405_METHOD_NOT_ALLOWED)
+
+    @extend_schema(
+        summary="Delete a comment",
+        description="Delete a comment. Only the owner can delete it.",
+        responses={
+            204: OpenApiResponse(description="No Content - Successfully deleted"),
+            401: OpenApiResponse(response=ErrorSerializer, description="Unauthorized"),
+            403: OpenApiResponse(response=ErrorSerializer, description="Forbidden - You are not the owner"),
+            404: OpenApiResponse(response=ErrorSerializer, description="Not Found")
+        }
+    )
+    def delete(self, request, *args, **kwargs):
+        return super().delete(request, *args, **kwargs)
+
+
+class AllCommentsListView(generics.ListAPIView):
+    serializer_class = CommentSerializer
+    permission_classes = [permissions.IsAuthenticatedOrReadOnly]
+
+    def get_queryset(self):
+        return Comment.objects.select_related('post', 'user').all()
+
+    @extend_schema(
+        summary="List all comments",
+        description="Retrieve a list of all comments.",
+        responses={200: CommentSerializer(many=True)}
+    )
+    def get(self, request, *args, **kwargs):
+        return super().get(request, *args, **kwargs)
+
+
+class CommentVoteView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+    parser_classes = [parsers.JSONParser]
+
+    @extend_schema(
+        summary="Vote on a comment",
+        description="Upvote or downvote a comment. Toggle behavior.",
+        request=None,
+        responses={
+            200: OpenApiResponse(
+                description="Vote successful",
+            ),
+            400: OpenApiResponse(response=ErrorSerializer, description="Bad Request - Invalid action"),
+            401: OpenApiResponse(response=ErrorSerializer, description="Unauthorized"),
+            404: OpenApiResponse(response=ErrorSerializer, description="Not Found")
+        }
+    )
+    def post(self, request, pk, action):
+        comment = get_object_or_404(Comment, pk=pk)
+        user = request.user
+
+        if action == 'upvote':
+            if user in comment.upvotes.all():
+                comment.upvotes.remove(user)
+                message = "Upvote removed"
+            else:
+                comment.upvotes.add(user)
+                # ensure opposite vote removed
+                comment.downvotes.remove(user)
+                message = "Upvoted"
+        elif action == 'downvote':
+            if user in comment.downvotes.all():
+                comment.downvotes.remove(user)
+                message = "Downvote removed"
+            else:
+                comment.downvotes.add(user)
+                comment.upvotes.remove(user)
+                message = "Downvoted"
+        else:
+            return Response({"error": "Invalid action"}, status=status.HTTP_400_BAD_REQUEST)
+
+        return Response({"message": message, "vote_score": comment.score})
+
+
+class CommentSaveView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+    parser_classes = [parsers.JSONParser]
+
+    @extend_schema(
+        summary="Save/Unsave a comment",
+        description="Toggle save status of a comment for the current user.",
+        request=None,
+        responses={
+            200: OpenApiResponse(description="Save successful"),
+            401: OpenApiResponse(response=ErrorSerializer, description="Unauthorized"),
+            404: OpenApiResponse(response=ErrorSerializer, description="Not Found")
+        }
+    )
+    def post(self, request, pk):
+        comment = get_object_or_404(Comment, pk=pk)
+        user = request.user
+
+        if user in comment.saved_by.all():
+            comment.saved_by.remove(user)
+            saved = False
+            message = "Comment unsaved"
+        else:
+            comment.saved_by.add(user)
+            saved = True
+            message = "Comment saved"
+
+        return Response({"message": message, "is_saved": saved})
+
+
+class CommentReplyCreateView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+    parser_classes = [parsers.JSONParser]
+
+    @extend_schema(
+        summary="Reply to a comment",
+        description="Create a new comment as a reply to an existing comment.",
+        request=CommentSerializer,
+        responses={
+            201: CommentSerializer,
+            400: OpenApiResponse(response=ValidationErrorSerializer, description="Validation Error"),
+            401: OpenApiResponse(response=ErrorSerializer, description="Unauthorized"),
+            404: OpenApiResponse(response=ErrorSerializer, description="Not Found")
+        }
+    )
+    def post(self, request, pk):
+        parent = get_object_or_404(Comment, pk=pk)
+        serializer = CommentSerializer(data=request.data, context={'request': request})
+        if serializer.is_valid():
+            # save with explicit parent and post
+            serializer.save(parent=parent, post=parent.post)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
