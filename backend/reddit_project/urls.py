@@ -29,6 +29,9 @@ urlpatterns = [
     path('api/docs/', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui'),
     path('api/redoc/', SpectacularRedocView.as_view(url_name='schema'), name='redoc'),
 
+    # ===== API ROUTES =====
+    path('api/communities/', include('communities.api_urls')),
+
     # ===== FAVICON  =====
     path(
         'favicon.ico',
