@@ -165,3 +165,112 @@ class CommentsAPITestCase(APITestCase):
         # Verify comment is deleted
         with self.assertRaises(Comment.DoesNotExist):
             Comment.objects.get(pk=self.comment.id)
+
+    # ================== GET /comments?subscribed=true ==================
+    def test_subscribed_filter_shows_only_joined_communities(self):
+        # Create another community and post
+        from communities.models import Community
+        other_community = Community.objects.create(name='othercom', owner=self.other)
+        other_post = Post.objects.create(title='Other', body='B2', user=self.other, community=other_community)
+        other_comment = Comment.objects.create(post=other_post, user=self.other, content='other comment')
+
+        # Subscribe self.user to the original community, not to other_community
+        self.community.subscribers.add(self.user)
+
+        url = reverse('api_comments_list') + '?subscribed=true'
+
+        # Unauthenticated -> should return 401 or empty depending on view; ensure auth first
+        self.client.force_authenticate(self.user)
+        resp = self.client.get(url)
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+
+        if isinstance(resp.data, dict) and 'results' in resp.data:
+            results = resp.data['results']
+        else:
+            results = resp.data
+
+        ids = [c['id'] for c in results]
+
+        # The original comment (in self.community) should be present
+        self.assertIn(self.comment.id, ids)
+        # The comment from the other community should NOT be present
+        self.assertNotIn(other_comment.id, ids)
+
+    # ================== GET /comments?search=... ==================
+    def test_search_filters_comments_by_content(self):
+        # create a comment that contains a unique token
+        special = Comment.objects.create(post=self.post, user=self.other, content='unique-token-xyz')
+        url = reverse('api_comments_list') + '?search=unique-token-xyz'
+        self.client.force_authenticate(self.user)
+        resp = self.client.get(url)
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+        if isinstance(resp.data, dict) and 'results' in resp.data:
+            results = resp.data['results']
+        else:
+            results = resp.data
+        ids = [c['id'] for c in results]
+        self.assertIn(special.id, ids)
+
+    # ================== GET /comments?sort=... ==================
+    def test_sort_newest_oldest(self):
+        # create two comments in order; newest should appear first for newest
+        c1 = Comment.objects.create(post=self.post, user=self.other, content='first')
+        c2 = Comment.objects.create(post=self.post, user=self.other, content='second')
+
+        url_newest = reverse('api_comments_list') + '?sort=newest'
+        url_oldest = reverse('api_comments_list') + '?sort=oldest'
+        self.client.force_authenticate(self.user)
+
+        resp_new = self.client.get(url_newest)
+        self.assertEqual(resp_new.status_code, status.HTTP_200_OK)
+        if isinstance(resp_new.data, dict) and 'results' in resp_new.data:
+            results_new = resp_new.data['results']
+        else:
+            results_new = resp_new.data
+        self.assertGreaterEqual(len(results_new), 2)
+        self.assertEqual(results_new[0]['id'], c2.id)
+
+        resp_old = self.client.get(url_oldest)
+        self.assertEqual(resp_old.status_code, status.HTTP_200_OK)
+        if isinstance(resp_old.data, dict) and 'results' in resp_old.data:
+            results_old = resp_old.data['results']
+        else:
+            results_old = resp_old.data
+        self.assertGreaterEqual(len(results_old), 2)
+        self.assertEqual(results_old[0]['id'], c1.id)
+
+    def test_sort_most_commented_and_best(self):
+        # create two root comments A and B
+        A = Comment.objects.create(post=self.post, user=self.user, content='A')
+        B = Comment.objects.create(post=self.post, user=self.user, content='B')
+        # add replies to A (two replies, one nested)
+        r1 = Comment.objects.create(post=self.post, user=self.other, content='r1', parent=A)
+        r2 = Comment.objects.create(post=self.post, user=self.other, content='r2', parent=r1)
+
+        # give B one upvote so best ordering can consider votes
+        B.upvotes.add(self.other)
+
+        self.client.force_authenticate(self.user)
+
+        # most_commented should list A before B
+        resp_mc = self.client.get(reverse('api_comments_list') + '?sort=most_commented')
+        self.assertEqual(resp_mc.status_code, status.HTTP_200_OK)
+        if isinstance(resp_mc.data, dict) and 'results' in resp_mc.data:
+            results_mc = resp_mc.data['results']
+        else:
+            results_mc = resp_mc.data
+        ids_mc = [c['id'] for c in results_mc]
+        self.assertIn(A.id, ids_mc)
+        self.assertIn(B.id, ids_mc)
+        self.assertTrue(ids_mc.index(A.id) < ids_mc.index(B.id))
+
+        # best should list B before A because B has an upvote
+        resp_best = self.client.get(reverse('api_comments_list') + '?sort=best')
+        self.assertEqual(resp_best.status_code, status.HTTP_200_OK)
+        if isinstance(resp_best.data, dict) and 'results' in resp_best.data:
+            results_best = resp_best.data['results']
+        else:
+            results_best = resp_best.data
+        ids_best = [c['id'] for c in results_best]
+        # ensure B appears at least before A in the list
+        self.assertTrue(ids_best.index(B.id) < ids_best.index(A.id))
