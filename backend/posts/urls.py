@@ -31,9 +31,4 @@ urlpatterns = [
     path('posts/<int:post_id>/downvote/', views.downvote, name='posts_downvote'),
 
     path('search/', views.search, name='search'),
-
-
-
-
-    # Nota: Endpoints de API JSON eliminados temporalmente
 ]

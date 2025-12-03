@@ -52,17 +52,13 @@ class Community(models.Model):
 
     @property
     def avatar_url_or_default(self):
-        # Si hay avatar_url configurado, devolvemos su URL
-        # No verificamos exists() porque hace requests HTTP síncronos a S3 (muy lento)
-        if self.avatar_url:
+        if self.avatar_url and default_storage.exists(self.avatar_url.name):
             return self.avatar_url.url
         return static('img/default_avatar.png')
 
     @property
     def banner_url_or_default(self):
-        # Si hay banner_url configurado, devolvemos su URL
-        # No verificamos exists() porque hace requests HTTP síncronos a S3 (muy lento)
-        if self.banner_url:
+        if self.banner_url and default_storage.exists(self.banner_url.name):
             return self.banner_url.url
         return static('img/default_banner.png')
 

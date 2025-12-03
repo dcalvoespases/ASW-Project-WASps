@@ -17,7 +17,7 @@ from dotenv import load_dotenv
 from django.contrib.messages import constants as messages
 load_dotenv()
 
-RAILWAY_URL = os.environ.get('RAILWAY_PUBLIC_DOMAIN', 'localhost')
+RAILWAY_URL = os.environ.get('RAILWAY_DOMAIN', 'localhost')
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -54,7 +54,8 @@ INSTALLED_APPS = [
     'accounts',
     'comments',
     'communities',
-    
+    'rest_framework',
+    'drf_spectacular',
     'allauth',
     'allauth.account',
     'allauth.socialaccount',
@@ -293,20 +294,97 @@ LOGGING = {
     },
 }
 
-AWS_STORAGE_BUCKET_NAME = "wasps-project-media-files"
-AWS_S3_REGION_NAME = "us-east-1"
+# AWS S3 Configuration
+AWS_ACCESS_KEY_ID = os.environ.get('AWS_ACCESS_KEY_ID')
+AWS_SECRET_ACCESS_KEY = os.environ.get('AWS_SECRET_ACCESS_KEY')
+AWS_STORAGE_BUCKET_NAME = "wasps-media-files"
+AWS_S3_REGION_NAME = "eu-south-2"
 AWS_DEFAULT_ACL = None
-AWS_QUERYSTRING_AUTH = True
-AWS_S3_OBJECT_PARAMETERS = {"CacheControl": "max-age=86400"}
+AWS_QUERYSTRING_AUTH = False
+# Aumentar tiempo de cache a 1 año para imágenes estáticas (31536000 segundos)
+AWS_S3_OBJECT_PARAMETERS = {"CacheControl": "max-age=31536000"}
 AWS_S3_FILE_OVERWRITE = True
 
-MEDIA_URL = f"https://{AWS_STORAGE_BUCKET_NAME}.s3.{AWS_S3_REGION_NAME}.amazonaws.com/"
+if DEBUG:
+    MEDIA_URL = '/media/'
+    MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+    STORAGES = {
+        "default": {
+            "BACKEND": "django.core.files.storage.FileSystemStorage",
+        },
+        "staticfiles": {
+            "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+        },
+    }
+else:
+    # CloudFront CDN Configuration
+    AWS_CLOUDFRONT_DOMAIN = os.environ.get('AWS_CLOUDFRONT_DOMAIN', None)
+    
+    if AWS_CLOUDFRONT_DOMAIN:
+        # Si tienes CloudFront, usa CloudFront
+        MEDIA_URL = f"https://{AWS_CLOUDFRONT_DOMAIN}/"
+    else:
+        # Si no, usa S3 directo
+        MEDIA_URL = f"https://{AWS_STORAGE_BUCKET_NAME}.s3.{AWS_S3_REGION_NAME}.amazonaws.com/"
 
-STORAGES = {
-    "default": {
-        "BACKEND": "reddit_project.storages.MediaRootS3Boto3Storage",
+    STORAGES = {
+        "default": {
+            "BACKEND": "reddit_project.storages.MediaRootS3Boto3Storage",
+        },
+        "staticfiles": {
+            "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+        },
+    }
+
+# Django REST Framework Configuration
+REST_FRAMEWORK = {
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'accounts.authentication.APIKeyAuthentication',
+    ],
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticatedOrReadOnly',
+    ],
+    'DEFAULT_PAGINATION_CLASS': 'reddit_project.pagination.StandardResultsSetPagination',
+    'PAGE_SIZE': 10,
+    'EXCEPTION_HANDLER': 'reddit_project.exceptions.custom_exception_handler',
+}
+
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'WASps API',
+    'DESCRIPTION': 'API documentation WASps.',
+    'VERSION': '1.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
+    'COMPONENT_SPLIT_REQUEST': True,
+    'SECURITY': [{'ApiKeyAuth': []}], 
+    'APPEND_COMPONENTS': {
+        'securitySchemes': {
+            'ApiKeyAuth': {
+                'type': 'apiKey',
+                'in': 'header',
+                'name': 'Authorization',
+                'description': 'Token format: Api-Key <your-api-key>'
+            }
+        },
+        'examples': {
+            'error400': {
+                'value': {'message': 'Bad Request - Invalid data'}
+            },
+            'error401': {
+                'value': {'message': 'Unauthorized - Authentication required'}
+            },
+            'error403': {
+                'value': {'message': 'Forbidden - You are not the owner'}
+            },
+            'error404': {
+                'value': {'message': 'Not Found - Resource does not exist'}
+            }
+        }
     },
-    "staticfiles": {
-        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+    'SWAGGER_UI_SETTINGS': {
+        'operationsSorter': None,
     },
+    'POSTPROCESSING_HOOKS': [
+        'reddit_project.schema_hooks.reorder_vote_endpoints'
+    ],
 }

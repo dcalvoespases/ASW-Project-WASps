@@ -6,23 +6,15 @@ from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_http_methods, require_POST
 from django.contrib import messages
 from .models import Post
-#from django.contrib.auth.models import User
 import json
 from django.views.decorators.csrf import csrf_exempt
-from django.views.decorators.http import require_http_methods
 from django.db.models import Count, F
 from django.db.models.functions import Coalesce
-from django.contrib import messages
 from .forms import PostForm
 from django.contrib.auth import get_user_model
-from django.db.models import Count, F, IntegerField, Value as V
+from django.db.models import IntegerField, Value as V
 from comments.models import Comment
 from comments.utils import compute_descendant_counts
-import logging
-import time
-from django.db import connection, reset_queries
-
-logger = logging.getLogger(__name__)
 from comments.forms import CommentForm
 from django.db.models import Q
 
@@ -141,13 +133,7 @@ def index(request):
                 pass
         return render(request, 'posts/index.html', ctx)
 
-    # === PERFORMANCE LOGGING START ===
-    start_time = time.time()
-    reset_queries()
-    logger.info("[PERF] index() started")
-
     # Optimizado: una sola consulta con todos los selects y prefetches necesarios
-    query_start = time.time()
     qs = Post.objects.select_related('user', 'community').prefetch_related(
         'upvotes', 'downvotes', 'comments'
     ).annotate(
@@ -163,39 +149,14 @@ def index(request):
 
     # Aplicar ordenación una sola vez
     qs = sort_posts_queryset(qs, sort)
-    
-    logger.info(f"[PERF] Query built in {(time.time() - query_start)*1000:.2f}ms")
-
-    # Forzar evaluación del queryset para medir tiempo de ejecución real
-    eval_start = time.time()
-    posts_list = list(qs)  # Fuerza la ejecución de la query
-    eval_time = (time.time() - eval_start) * 1000
-    num_queries = len(connection.queries)
-    logger.info(f"[PERF] Query executed in {eval_time:.2f}ms with {num_queries} queries")
-    logger.info(f"[PERF] Retrieved {len(posts_list)} posts")
-    
-    # Log todas las queries ejecutadas para debug
-    for i, query in enumerate(connection.queries, 1):
-        logger.info(f"[PERF] Query {i}: {query['sql'][:200]}\n")  # Primeros 200 caracteres
 
     context = {
         'view': 'posts',
-        'posts': posts_list,
+        'posts': qs,
         'scope': scope,
         'sort': sort,
     }
-    
-    render_start = time.time()
-    response = render(request, 'posts/index.html', context)
-    render_time = (time.time() - render_start) * 1000
-    total_time = (time.time() - start_time) * 1000
-    
-    logger.info(f"[PERF] Template rendered in {render_time:.2f}ms")
-    logger.info(f"[PERF] Total index() time: {total_time:.2f}ms")
-    logger.info(f"[PERF] Total queries executed: {len(connection.queries)}")
-    # === PERFORMANCE LOGGING END ===
-    
-    return response
+    return render(request, 'posts/index.html', context)
 
 def search(request):
     # texto que viene del input name="q"
