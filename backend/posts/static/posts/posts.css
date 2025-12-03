@@ -91,7 +91,7 @@
     font-size: 14px;
 }
 /* === VOTE & SAVE COLORS FOR POSTS (igual que comments) === */
-.post-upvote:focus-visible {
+.post-upvote:focus-visible:not(.disabled-vote) {
     background-color: var(--color-vote-up-strong);
     border-color: var(--color-vote-up-strong);
 }
@@ -115,8 +115,8 @@
     background-color: var(--color-vote-down);
     border: 1px solid var(--color-vote-down);
 }
-.post-downvote:hover,
-.post-downvote:focus-visible {
+.post-downvote:hover:not(.disabled-vote),
+.post-downvote:focus-visible:not(.disabled-vote) {
     background-color: var(--color-vote-down-strong);
     border-color: var(--color-vote-down-strong);
 }
@@ -219,15 +219,31 @@
     border-radius: var(--radius-sm);
 }
 
-.vote-button.upvote:hover {
+.vote-button.upvote:hover:not(.disabled-vote) {
     opacity:1; background-color: var(--color-vote-up-strong); transform: scale(1.05);
 }
 
-.vote-button.downvote:hover {
+.vote-button.downvote:hover:not(.disabled-vote) {
     opacity:1; background-color: var(--color-vote-down-strong); transform: scale(1.05);
 }
 
-.vote-button:focus-visible {
+.vote-button.disabled-vote {
+    cursor: not-allowed;
+    opacity: 0.7 !important;
+    background-color: transparent !important;
+    border-color: transparent !important;
+    color: var(--color-text-secondary) !important;
+}
+
+.vote-button.disabled-vote:hover,
+.vote-button.disabled-vote:focus-visible {
+    background-color: transparent !important;
+    transform: none !important;
+    border-color: transparent !important;
+    opacity: 0.7 !important;
+}
+
+.vote-button:focus-visible:not(.disabled-vote) {
     outline: var(--focus-outline);
     outline-offset: 2px;
 }
@@ -243,14 +259,14 @@
     border: 1px solid var(--color-vote-down);
 }
 
-.vote-button.voted:hover,
-.vote-button.voted:focus-visible {
+.vote-button.voted:hover:not(.disabled-vote),
+.vote-button.voted:focus-visible:not(.disabled-vote) {
     background-color: var(--color-vote-up-strong);
     border-color: var(--color-vote-up-strong);
 }
 
-.vote-button.unvoted:hover,
-.vote-button.unvoted:focus-visible {
+.vote-button.unvoted:hover:not(.disabled-vote),
+.vote-button.unvoted:focus-visible:not(.disabled-vote) {
     background-color: var(--color-vote-down-strong);
     border-color: var(--color-vote-down-strong);
 }
@@ -280,6 +296,18 @@
 .post-title { font-size:18px; font-weight:500; color:#E0E0E0; line-height:1.4; margin:0;}
 .post-title a { color: inherit; transition: color 0.2s; }
 .post-title a:hover { color: var(--color-wasp-yellow-light); }
+
+.login-link {
+    color: var(--color-wasp-yellow);
+    font-weight: 500;
+    text-decoration: none;
+    transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.login-link:hover {
+    color: var(--color-wasp-yellow-dark);
+    text-decoration: underline;
+}
 .post-body { margin-top: 8px; color: var(--color-text-primary); font-size: 14px; line-height: 1.6; }
 .post-link { font-size:12px; color: var(--color-wasp-yellow-dark); margin-bottom:8px; display:block; }
 .post-link:hover { color: var(--color-wasp-yellow); text-decoration: underline; }

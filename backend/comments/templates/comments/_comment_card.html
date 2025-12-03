@@ -62,6 +62,7 @@
         
     <div class="comment-actions">
         <!-- Votos con imágenes pequeñas -->
+        {% if request.user.is_authenticated %}
         <form method="post" action="{% url 'vote_comment' comment.id %}" style="display:inline;">
             {% csrf_token %}
             <input type="hidden" name="vote_type" value="up">
@@ -79,6 +80,16 @@
                 <img src="{% static 'posts/images/wasp_down.png' %}" alt="▼" width="24" height="24">
             </button>
         </form>
+        {% else %}
+            <!-- Si el usuario no está logueado, muestra los iconos sin funcionalidad -->
+            <button class="vote-btn upvote disabled-vote" disabled>
+                <img src="{% static 'posts/images/wasp_up.png' %}" alt="▲" width="24" height="24">
+            </button>
+            <button class="vote-btn downvote disabled-vote" disabled>
+                <img src="{% static 'posts/images/wasp_down.png' %}" alt="▼" width="24" height="24">
+            </button>
+            <span style="margin-left: 10px; font-size: 13px;"><a href="{% url 'google_login' %}" class="login-link">Inicia sesión</a> para votar</span>
+        {% endif %}
 
         <!-- Guardar -->
         {% if request.user.is_authenticated %}
