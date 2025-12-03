@@ -340,6 +340,7 @@ REST_FRAMEWORK = {
     ],
     'DEFAULT_PAGINATION_CLASS': 'reddit_project.pagination.StandardResultsSetPagination',
     'PAGE_SIZE': 10,
+    'EXCEPTION_HANDLER': 'reddit_project.exceptions.custom_exception_handler',
 }
 
 SPECTACULAR_SETTINGS = {
@@ -356,6 +357,20 @@ SPECTACULAR_SETTINGS = {
                 'in': 'header',
                 'name': 'Authorization',
                 'description': 'Token format: Api-Key <your-api-key>'
+            }
+        },
+        'examples': {
+            'error400': {
+                'value': {'message': 'Bad Request - Invalid data'}
+            },
+            'error401': {
+                'value': {'message': 'Unauthorized - Authentication required'}
+            },
+            'error403': {
+                'value': {'message': 'Forbidden - You are not the owner'}
+            },
+            'error404': {
+                'value': {'message': 'Not Found - Resource does not exist'}
             }
         }
     },

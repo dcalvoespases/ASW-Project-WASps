@@ -81,8 +81,16 @@ class CommentListCreateView(generics.ListCreateAPIView):
         ],
         responses={
             200: CommentSerializer(many=True),
-            401: OpenApiResponse(response=ErrorSerializer, description="Unauthorized - Authentication required"),
-            404: OpenApiResponse(response=ErrorSerializer, description="Not Found - Post does not exist")
+            401: OpenApiResponse(
+                response=ErrorSerializer, 
+                description="Unauthorized - Authentication required",
+                examples=[OpenApiExample('errorExample', value={'message': 'Unauthorized - Authentication required'})]
+            ),
+            404: OpenApiResponse(
+                response=ErrorSerializer, 
+                description="Not Found - Post does not exist",
+                examples=[OpenApiExample('errorExample', value={'message': 'Not Found - Post does not exist'})]
+            )
         }
     )
     def get(self, request, *args, **kwargs):
@@ -96,9 +104,21 @@ class CommentListCreateView(generics.ListCreateAPIView):
         },
         responses={
             201: CommentCreateSerializer,
-            400: OpenApiResponse(response=ErrorSerializer, description="Bad Request - Invalid data"),
-            401: OpenApiResponse(response=ErrorSerializer, description="Unauthorized"),
-            404: OpenApiResponse(response=ErrorSerializer, description="Not Found - Post does not exist")
+            400: OpenApiResponse(
+                response=ErrorSerializer, 
+                description="Bad Request - Invalid data",
+                examples=[OpenApiExample('errorExample', value={'message': 'Bad Request - Invalid data'})]
+            ),
+            401: OpenApiResponse(
+                response=ErrorSerializer, 
+                description="Unauthorized",
+                examples=[OpenApiExample('errorExample', value={'message': 'Unauthorized'})]
+            ),
+            404: OpenApiResponse(
+                response=ErrorSerializer, 
+                description="Not Found - Post does not exist",
+                examples=[OpenApiExample('errorExample', value={'message': 'Not Found - Post does not exist'})]
+            )
         },
         examples=[
             OpenApiExample(
