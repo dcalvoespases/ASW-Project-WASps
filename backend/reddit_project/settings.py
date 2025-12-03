@@ -317,11 +317,15 @@ if DEBUG:
         },
     }
 else:
-    # CloudFront CDN Configuration (opcional - descomenta si tienes CloudFront configurado)
-    # AWS_CLOUDFRONT_DOMAIN = os.environ.get('AWS_CLOUDFRONT_DOMAIN', None)
-    # Si tienes CloudFront, usa: MEDIA_URL = f"https://{AWS_CLOUDFRONT_DOMAIN}/"
-    # Sino, usa S3 directo:
-    MEDIA_URL = f"https://{AWS_STORAGE_BUCKET_NAME}.s3.{AWS_S3_REGION_NAME}.amazonaws.com/"
+    # CloudFront CDN Configuration
+    AWS_CLOUDFRONT_DOMAIN = os.environ.get('AWS_CLOUDFRONT_DOMAIN', None)
+    
+    if AWS_CLOUDFRONT_DOMAIN:
+        # Si tienes CloudFront, usa CloudFront
+        MEDIA_URL = f"https://{AWS_CLOUDFRONT_DOMAIN}/"
+    else:
+        # Si no, usa S3 directo
+        MEDIA_URL = f"https://{AWS_STORAGE_BUCKET_NAME}.s3.{AWS_S3_REGION_NAME}.amazonaws.com/"
 
     STORAGES = {
         "default": {
