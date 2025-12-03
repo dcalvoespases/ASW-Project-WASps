@@ -4,9 +4,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.views.generic.base import RedirectView
 from django.contrib.staticfiles.storage import staticfiles_storage
-from reddit_project.swagger import (
-    SpectacularAPIView, SpectacularSwaggerView, SpectacularRedocView
-)
+from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, SpectacularSwaggerView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -28,6 +26,10 @@ urlpatterns = [
     path('api/schema/', SpectacularAPIView.as_view(), name='schema'),
     path('api/docs/', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui'),
     path('api/redoc/', SpectacularRedocView.as_view(url_name='schema'), name='redoc'),
+    
+    # ===== API ROUTES =====
+    path('api/posts/', include('posts.api_urls')),
+    path('api/comments/', include('comments.api_urls')),
 
     # ===== FAVICON  =====
     path(

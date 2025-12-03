@@ -302,22 +302,67 @@ AWS_QUERYSTRING_AUTH = True
 AWS_S3_OBJECT_PARAMETERS = {"CacheControl": "max-age=31536000"}
 AWS_S3_FILE_OVERWRITE = True
 
-# CloudFront CDN Configuration (opcional - descomenta si tienes CloudFront configurado)
-# AWS_CLOUDFRONT_DOMAIN = os.environ.get('AWS_CLOUDFRONT_DOMAIN', None)
-# Si tienes CloudFront, usa: MEDIA_URL = f"https://{AWS_CLOUDFRONT_DOMAIN}/"
-# Sino, usa S3 directo:
-MEDIA_URL = f"https://{AWS_STORAGE_BUCKET_NAME}.s3.{AWS_S3_REGION_NAME}.amazonaws.com/"
+if DEBUG:
+    MEDIA_URL = '/media/'
+    MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+    STORAGES = {
+        "default": {
+            "BACKEND": "django.core.files.storage.FileSystemStorage",
+        },
+        "staticfiles": {
+            "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+        },
+    }
+else:
+    # CloudFront CDN Configuration (opcional - descomenta si tienes CloudFront configurado)
+    # AWS_CLOUDFRONT_DOMAIN = os.environ.get('AWS_CLOUDFRONT_DOMAIN', None)
+    # Si tienes CloudFront, usa: MEDIA_URL = f"https://{AWS_CLOUDFRONT_DOMAIN}/"
+    # Sino, usa S3 directo:
+    MEDIA_URL = f"https://{AWS_STORAGE_BUCKET_NAME}.s3.{AWS_S3_REGION_NAME}.amazonaws.com/"
 
-STORAGES = {
-    "default": {
-        "BACKEND": "reddit_project.storages.MediaRootS3Boto3Storage",
-    },
-    "staticfiles": {
-        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
-    },
-}
+    STORAGES = {
+        "default": {
+            "BACKEND": "reddit_project.storages.MediaRootS3Boto3Storage",
+        },
+        "staticfiles": {
+            "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+        },
+    }
 
 # Django REST Framework Configuration
 REST_FRAMEWORK = {
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'accounts.authentication.APIKeyAuthentication',
+    ],
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticatedOrReadOnly',
+    ],
+    'DEFAULT_PAGINATION_CLASS': 'reddit_project.pagination.StandardResultsSetPagination',
+    'PAGE_SIZE': 10,
+}
+
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'WASps API',
+    'DESCRIPTION': 'API documentation WASps.',
+    'VERSION': '1.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
+    'COMPONENT_SPLIT_REQUEST': True,
+    'SECURITY': [{'ApiKeyAuth': []}], 
+    'APPEND_COMPONENTS': {
+        'securitySchemes': {
+            'ApiKeyAuth': {
+                'type': 'apiKey',
+                'in': 'header',
+                'name': 'Authorization',
+                'description': 'Token format: Api-Key <your-api-key>'
+            }
+        }
+    },
+    'SWAGGER_UI_SETTINGS': {
+        'operationsSorter': None,
+    },
+    'POSTPROCESSING_HOOKS': [
+        'reddit_project.schema_hooks.reorder_vote_endpoints'
+    ],
 }

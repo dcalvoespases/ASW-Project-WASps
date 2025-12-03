@@ -187,6 +187,14 @@ class CustomUser(AbstractUser):
         help_text="URL de la imagen de banner del perfil. Subida por el usuario."
     )
 
+    api_key = models.CharField(
+        max_length=100,
+        unique=True,
+        blank=True,
+        null=True,
+        help_text="Clave de API para autenticación programática."
+    )
+
     # ===== CONFIGURACIÓN DEL MODELO =====
     
     USERNAME_FIELD = 'email'  # Usar email en lugar de username para autenticación
@@ -199,6 +207,12 @@ class CustomUser(AbstractUser):
         verbose_name = _('usuario')
         verbose_name_plural = _('usuarios')
         ordering = ['-date_joined']
+
+    def save(self, *args, **kwargs):
+        if not self.api_key:
+            import secrets
+            self.api_key = secrets.token_urlsafe(32)
+        super().save(*args, **kwargs)
 
     # ===== MÉTODOS DE LÓGICA DE NEGOCIO =====
 

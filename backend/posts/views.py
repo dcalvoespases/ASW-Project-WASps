@@ -6,16 +6,13 @@ from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_http_methods, require_POST
 from django.contrib import messages
 from .models import Post
-#from django.contrib.auth.models import User
 import json
 from django.views.decorators.csrf import csrf_exempt
-from django.views.decorators.http import require_http_methods
 from django.db.models import Count, F
 from django.db.models.functions import Coalesce
-from django.contrib import messages
 from .forms import PostForm
 from django.contrib.auth import get_user_model
-from django.db.models import Count, F, IntegerField, Value as V
+from django.db.models import IntegerField, Value as V
 from comments.models import Comment
 from comments.utils import compute_descendant_counts
 from comments.forms import CommentForm
