@@ -26,6 +26,11 @@
                 <div>
                     <h1 class="profile-username">{{ author.get_display_name }}</h1>
                     <p class="profile-nickname">@{{ author.username }}</p>
+                    {% if user == author %}
+                        <p class="profile-api-key" style="color: #888; font-size: 0.9rem; margin-top: 8px; font-family: monospace;">
+                            <strong>API Key:</strong> <span style="user-select: all;">{{ author.api_key }}</span>
+                        </p>
+                    {% endif %}
                 </div>
             </div>
             {% if author.bio %}
