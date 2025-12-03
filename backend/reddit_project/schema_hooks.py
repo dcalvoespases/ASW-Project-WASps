@@ -48,32 +48,7 @@ def reorder_vote_endpoints(result, generator, request, public):
             
             processed_bases.add(base_path)
         else:
-            # Not a vote endpoint, or at least not one we are reordering
-            # Just add it (unless it was one of the vote endpoints we just handled? No, we handle them in the block above)
-            
-            # Wait, if we are iterating through keys, and we encounter 'downvote', we insert all 3.
-            # Then later we encounter 'save'. We must NOT insert it again.
-            # But 'save' is also a vote endpoint.
-            # So the logic `if is_vote_endpoint` covers it.
-            # If `base_path` is in `processed_bases`, we `continue` (skip).
-            
-            # But what if the current key is NOT a vote endpoint?
-            # Then we just add it.
-            # But wait, we need to be careful not to add a key that we claimed was a vote endpoint but failed to process?
-            # No, the logic seems safe.
-            
-            # One edge case: What if 'save' comes BEFORE 'downvote' in the original list?
-            # (Alphabetically 'downvote' < 'save', so 'downvote' comes first).
-            # So we will hit 'downvote' first, process all 3, and then skip 'save' and 'upvote'.
-            
-            # What if we have only 'save' and 'upvote'?
-            # We hit 'save' (or 'upvote').
-            # If 'save' comes first (e.g. no downvote), we hit 'save'.
-            # We insert 'save', 'upvote', 'downvote' (checking existence).
-            # Then we hit 'upvote', skip.
-            
-            # Seems correct.
-            
+            # Non-vote endpoint, just copy as is
             new_paths[key] = paths[key]
 
     result['paths'] = new_paths
