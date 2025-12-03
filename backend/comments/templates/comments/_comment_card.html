@@ -148,9 +148,9 @@
     </div>
         
     <!-- Respuestas recursivas -->
-    {% if render_replies and comment.get_replies %}
+    {% if render_replies and comment.replies.all %}
     <div class="replies-section">
-        {% for reply in comment.get_replies %}
+        {% for reply in comment.replies.all %}
             {% include 'comments/_comment_card.html' with comment=reply depth=depth|add:2 post=post reply_to=reply_to render_replies=render_replies show_post_title=False %}
         {% endfor %}
     </div>
