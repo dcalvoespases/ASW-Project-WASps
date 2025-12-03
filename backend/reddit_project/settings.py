@@ -17,7 +17,7 @@ from dotenv import load_dotenv
 from django.contrib.messages import constants as messages
 load_dotenv()
 
-RAILWAY_URL = os.environ.get('RAILWAY_PUBLIC_DOMAIN', 'localhost')
+RAILWAY_URL = os.environ.get('RAILWAY_DOMAIN', 'localhost')
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
