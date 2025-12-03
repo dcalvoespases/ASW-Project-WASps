@@ -5,7 +5,7 @@ from django.conf import settings
 
 class MediaRootS3Boto3Storage(S3Boto3Storage):
     location = "media"
-    file_overwrite = False
+    file_overwrite = True
 
 class AvatarsStorage(MediaRootS3Boto3Storage):
     location = "media/avatars"
