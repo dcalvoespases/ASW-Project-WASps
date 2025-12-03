@@ -62,6 +62,7 @@
         
     <div class="comment-actions">
         <!-- Votos con imágenes pequeñas -->
+        {% if request.user.is_authenticated %}
         <form method="post" action="{% url 'vote_comment' comment.id %}" style="display:inline;">
             {% csrf_token %}
             <input type="hidden" name="vote_type" value="up">
@@ -79,6 +80,16 @@
                 <img src="{% static 'posts/images/wasp_down.png' %}" alt="▼" width="24" height="24">
             </button>
         </form>
+        {% else %}
+            <!-- Si el usuario no está logueado, muestra los iconos sin funcionalidad -->
+            <button class="vote-btn upvote disabled-vote" disabled>
+                <img src="{% static 'posts/images/wasp_up.png' %}" alt="▲" width="24" height="24">
+            </button>
+            <button class="vote-btn downvote disabled-vote" disabled>
+                <img src="{% static 'posts/images/wasp_down.png' %}" alt="▼" width="24" height="24">
+            </button>
+            <span style="margin-left: 10px; font-size: 13px;"><a href="{% url 'google_login' %}" class="login-link">Inicia sesión</a> para votar</span>
+        {% endif %}
 
         <!-- Guardar -->
         {% if request.user.is_authenticated %}
@@ -148,9 +159,9 @@
     </div>
         
     <!-- Respuestas recursivas -->
-    {% if render_replies and comment.get_replies %}
+    {% if render_replies and comment.replies.all %}
     <div class="replies-section">
-        {% for reply in comment.get_replies %}
+        {% for reply in comment.replies.all %}
             {% include 'comments/_comment_card.html' with comment=reply depth=depth|add:2 post=post reply_to=reply_to render_replies=render_replies show_post_title=False %}
         {% endfor %}
     </div>

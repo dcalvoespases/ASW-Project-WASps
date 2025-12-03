@@ -8,7 +8,7 @@ from django.contrib import messages
 from .models import Post
 import json
 from django.views.decorators.csrf import csrf_exempt
-from django.db.models import Count, F
+from django.db.models import Count, F, Prefetch
 from django.db.models.functions import Coalesce
 from .forms import PostForm
 from django.contrib.auth import get_user_model
@@ -75,7 +75,12 @@ def index(request):
     view = request.GET.get('view', 'posts')
 
     if view == 'comments':
-        comments = Comment.objects.select_related('user').all()
+        comments = Comment.objects.select_related('user').prefetch_related(
+            'upvotes', 'downvotes'
+        ).annotate(
+            upvotes_count=Count('upvotes', distinct=True),
+            downvotes_count=Count('downvotes', distinct=True)
+        ).all()
         # If sorting by descendant replies, compute counts and return a
         # flattened, sorted list (descendant_count desc, created_at desc).
         if sort == 'comentarios':
@@ -213,10 +218,37 @@ def show(request, post_id):
     )
     # support comment sorting via ?sort=nuevo|antiguo|popular|comentarios
     sort = request.GET.get('sort', 'nuevo')
+    # Prefetch replies recursively with their vote counts
+    # We need to build nested Prefetch objects to handle arbitrarily deep nesting
+    def build_replies_prefetch(depth=0, max_depth=10):
+        """Recursively build a Prefetch object for replies with vote counts"""
+        if depth >= max_depth:
+            # Base case: no more prefetching
+            return Prefetch(
+                'replies',
+                queryset=Comment.objects.select_related('user').prefetch_related(
+                    'upvotes', 'downvotes'
+                ).annotate(
+                    upvotes_count=Count('upvotes', distinct=True),
+                    downvotes_count=Count('downvotes', distinct=True)
+                )
+            )
+        # Recursive case: prefetch replies with nested prefetch for their replies
+        nested_prefetch = build_replies_prefetch(depth + 1, max_depth)
+        return Prefetch(
+            'replies',
+            queryset=Comment.objects.select_related('user').prefetch_related(
+                'upvotes', 'downvotes', nested_prefetch
+            ).annotate(
+                upvotes_count=Count('upvotes', distinct=True),
+                downvotes_count=Count('downvotes', distinct=True)
+            )
+        )
+    
     comments = post.comments.filter(parent__isnull=True).select_related(
         'user', 'post__community'
     ).prefetch_related(
-        'upvotes', 'downvotes', 'replies__user', 'replies__upvotes', 'replies__downvotes'
+        'upvotes', 'downvotes', build_replies_prefetch()
     ).annotate(
         upvotes_count=Count('upvotes', distinct=True),
         downvotes_count=Count('downvotes', distinct=True)

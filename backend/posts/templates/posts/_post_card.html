@@ -36,19 +36,6 @@
                 </a>
             {% endif %}
 
-            <div class="post-stats-topright">
-                {% if post.upvotes_count > 0 %}
-                    <span class="post-upvotes" title="Upvotes: {{ post.upvotes_count }}">
-                        ▲ {{ post.upvotes_count }}
-                    </span>
-                {% endif %}
-                {% if post.downvotes_count > 0 %}
-                    <span class="post-downvotes" title="Downvotes: {{ post.downvotes_count }}">
-                        ▼ {{ post.downvotes_count }}
-                    </span>
-                {% endif %}
-            </div>
-
             <!-- Metadatos del post (usuario y fecha) -->
             <div class="post-meta">
                 <div class="post-author-section">
@@ -116,14 +103,14 @@
         </form>
         {% else %}
         <!-- Si el usuario no está logueado, muestra los iconos sin funcionalidad -->
-        <button class="vote-button post-upvote" disabled>
+        <button class="vote-button post-upvote disabled-vote" disabled>
                 <img src="{% static 'posts/images/wasp_up.png' %}" alt="Upvote WASp" width="24" height="24">
             </button>
             <span class="vote-count">{{ post.total_votes }}</span>
-        <button class="vote-button post-downvote" disabled>
+        <button class="vote-button post-downvote disabled-vote" disabled>
             <img src="{% static 'posts/images/wasp_down.png' %}" alt="Downvote WASp" width="24" height="24">
         </button>
-        <small style="margin-left: 10px;"><a href="{% url 'admin:login' %}">Inicia sesión</a> para votar</small>
+        <small style="margin-left: 10px;"><a href="{% url 'google_login' %}" class="login-link">Inicia sesión</a> para votar</small>
         {% endif %}
         <!-- Comentarios: ir al detalle del post; si hay comentarios anclar al primero -->
         {% if post.comments.exists %}
