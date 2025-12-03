@@ -56,6 +56,7 @@ INSTALLED_APPS = [
     'communities',
     'rest_framework',
     'drf_spectacular',
+    'corsheaders',
     'allauth',
     'allauth.account',
     'allauth.socialaccount',
@@ -98,6 +99,7 @@ ACCOUNT_LOGOUT_REDIRECT_URL = '/'
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'corsheaders.middleware.CorsMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -387,4 +389,27 @@ SPECTACULAR_SETTINGS = {
     'POSTPROCESSING_HOOKS': [
         'reddit_project.schema_hooks.reorder_vote_endpoints'
     ],
+}
+
+# CORS Configuration
+# Permitir que el editor online de Swagger (editor.swagger.io) acceda a tu API
+CORS_ALLOWED_ORIGINS = [
+    'http://localhost:3000',
+    'http://localhost:8000',
+    'https://editor.swagger.io',
+    f'https://{RAILWAY_URL}',
+]
+
+# Alternativa más permisiva (no recomendado para producción):
+# CORS_ALLOW_ALL_ORIGINS = True
+
+CORS_ALLOW_CREDENTIALS = True
+CORS_ALLOW_METHODS = [
+    'DELETE',
+    'GET',
+    'OPTIONS',
+    'PATCH',
+    'POST',
+    'PUT',
+]
 }
