@@ -39,8 +39,16 @@ class PostListCreateView(generics.ListCreateAPIView):
         ],
         responses={
             200: PostSerializer(many=True),
-            400: OpenApiResponse(response=ErrorSerializer, description="Bad Request - Invalid parameters"),
-            401: OpenApiResponse(response=ErrorSerializer, description="Unauthorized - Authentication required")
+            400: OpenApiResponse(
+                response=ErrorSerializer, 
+                description="Bad Request - Invalid parameters",
+                examples=[OpenApiExample('errorExample', value={'message': 'Bad Request - Invalid parameters'})]
+            ),
+            401: OpenApiResponse(
+                response=ErrorSerializer, 
+                description="Unauthorized - Authentication required",
+                examples=[OpenApiExample('errorExample', value={'message': 'Unauthorized - Authentication required'})]
+            )
         }
     )
     def get(self, request, *args, **kwargs):
@@ -88,8 +96,16 @@ class PostListCreateView(generics.ListCreateAPIView):
         },
         responses={
             201: PostSerializer,
-            400: OpenApiResponse(response=ErrorSerializer, description="Bad Request - Invalid data"),
-            401: OpenApiResponse(response=ErrorSerializer, description="Unauthorized - Authentication required")
+            400: OpenApiResponse(
+                response=ErrorSerializer, 
+                description="Bad Request - Invalid data",
+                examples=[OpenApiExample('errorExample', value={'message': 'Bad Request - Invalid data'})]
+            ),
+            401: OpenApiResponse(
+                response=ErrorSerializer, 
+                description="Unauthorized - Authentication required",
+                examples=[OpenApiExample('errorExample', value={'message': 'Unauthorized - Authentication required'})]
+            )
         },
         examples=[
             OpenApiExample(
@@ -121,8 +137,16 @@ class PostDetailView(generics.RetrieveUpdateDestroyAPIView):
         description="Get details of a specific post.",
         responses={
             200: PostDetailSerializer,
-            401: OpenApiResponse(response=ErrorSerializer, description="Unauthorized - Authentication required"),
-            404: OpenApiResponse(response=ErrorSerializer, description="Not Found - Post does not exist")
+            401: OpenApiResponse(
+                response=ErrorSerializer, 
+                description="Unauthorized - Authentication required",
+                examples=[OpenApiExample('errorExample', value={'message': 'Unauthorized - Authentication required'})]
+            ),
+            404: OpenApiResponse(
+                response=ErrorSerializer, 
+                description="Not Found - Post does not exist",
+                examples=[OpenApiExample('errorExample', value={'message': 'Not Found - Post does not exist'})]
+            )
         }
     )
     def get(self, request, *args, **kwargs):
@@ -136,10 +160,26 @@ class PostDetailView(generics.RetrieveUpdateDestroyAPIView):
         },
         responses={
             200: PostDetailSerializer,
-            400: OpenApiResponse(response=ErrorSerializer, description="Bad Request - Invalid data"),
-            401: OpenApiResponse(response=ErrorSerializer, description="Unauthorized - Authentication required"),
-            403: OpenApiResponse(response=ErrorSerializer, description="Forbidden - You are not the owner of this post"),
-            404: OpenApiResponse(response=ErrorSerializer, description="Not Found")
+            400: OpenApiResponse(
+                response=ErrorSerializer, 
+                description="Bad Request - Invalid data",
+                examples=[OpenApiExample('errorExample', value={'message': 'Bad Request - Invalid data'})]
+            ),
+            401: OpenApiResponse(
+                response=ErrorSerializer, 
+                description="Unauthorized - Authentication required",
+                examples=[OpenApiExample('errorExample', value={'message': 'Unauthorized - Authentication required'})]
+            ),
+            403: OpenApiResponse(
+                response=ErrorSerializer, 
+                description="Forbidden - You are not the owner of this post",
+                examples=[OpenApiExample('errorExample', value={'message': 'Forbidden - You are not the owner of this post'})]
+            ),
+            404: OpenApiResponse(
+                response=ErrorSerializer, 
+                description="Not Found",
+                examples=[OpenApiExample('errorExample', value={'message': 'Not Found'})]
+            )
         }
     )
     def put(self, request, *args, **kwargs):
@@ -159,9 +199,21 @@ class PostDetailView(generics.RetrieveUpdateDestroyAPIView):
         description="Delete a post. Only the owner can delete it.",
         responses={
             204: OpenApiResponse(description="No Content - Successfully deleted"),
-            401: OpenApiResponse(response=ErrorSerializer, description="Unauthorized - Authentication required"),
-            403: OpenApiResponse(response=ErrorSerializer, description="Forbidden - You are not the owner of this post"),
-            404: OpenApiResponse(response=ErrorSerializer, description="Not Found")
+            401: OpenApiResponse(
+                response=ErrorSerializer, 
+                description="Unauthorized - Authentication required",
+                examples=[OpenApiExample('errorExample', value={'message': 'Unauthorized - Authentication required'})]
+            ),
+            403: OpenApiResponse(
+                response=ErrorSerializer, 
+                description="Forbidden - You are not the owner of this post",
+                examples=[OpenApiExample('errorExample', value={'message': 'Forbidden - You are not the owner of this post'})]
+            ),
+            404: OpenApiResponse(
+                response=ErrorSerializer, 
+                description="Not Found",
+                examples=[OpenApiExample('errorExample', value={'message': 'Not Found'})]
+            )
         }
     )
     def delete(self, request, *args, **kwargs):

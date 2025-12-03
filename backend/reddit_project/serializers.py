@@ -1,8 +1,7 @@
 from rest_framework import serializers
 
 class ErrorSerializer(serializers.Serializer):
-    detail = serializers.CharField(help_text="Error message detailing what went wrong.")
-    code = serializers.CharField(help_text="Error code identifier.", required=False)
+    message = serializers.CharField(help_text="Error message detailing what went wrong.")
 
 class ValidationErrorSerializer(serializers.Serializer):
     detail = serializers.DictField(
