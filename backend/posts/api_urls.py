@@ -11,4 +11,6 @@ urlpatterns = [
     
     # Comments for a post
     path('<int:post_id>/comments/', comment_views.CommentListCreateView.as_view(), name='api_post_comments'),
+    # Nested comment detail for a post: PUT/GET/DELETE on a comment under a post
+    path('<int:post_id>/comments/<int:pk>/', comment_views.CommentDetailView.as_view(), name='api_post_comment_detail'),
 ]
