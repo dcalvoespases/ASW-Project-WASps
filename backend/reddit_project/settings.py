@@ -295,7 +295,7 @@ LOGGING = {
 }
 
 AWS_STORAGE_BUCKET_NAME = "wasps-project-media-files"
-AWS_S3_REGION_NAME = "us-east-1"
+AWS_S3_REGION_NAME = "eu-south-2"
 AWS_DEFAULT_ACL = None
 AWS_QUERYSTRING_AUTH = True
 # Aumentar tiempo de cache a 1 año para imágenes estáticas (31536000 segundos)
