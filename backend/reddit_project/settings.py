@@ -300,7 +300,7 @@ AWS_SECRET_ACCESS_KEY = os.environ.get('AWS_SECRET_ACCESS_KEY')
 AWS_STORAGE_BUCKET_NAME = "wasps-media-files"
 AWS_S3_REGION_NAME = "eu-south-2"
 AWS_DEFAULT_ACL = None
-AWS_QUERYSTRING_AUTH = True
+AWS_QUERYSTRING_AUTH = False
 # Aumentar tiempo de cache a 1 año para imágenes estáticas (31536000 segundos)
 AWS_S3_OBJECT_PARAMETERS = {"CacheControl": "max-age=31536000"}
 AWS_S3_FILE_OVERWRITE = True
