@@ -1,11 +1,12 @@
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework.parsers import JSONParser
 from django.shortcuts import get_object_or_404
-from drf_spectacular.utils import extend_schema, OpenApiResponse, OpenApiExample
+from drf_spectacular.utils import extend_schema, OpenApiResponse, OpenApiExample, OpenApiParameter
 from .models import Comment
 from posts.models import Post
-from .serializers import CommentSerializer
+from .serializers import CommentSerializer, CommentCreateSerializer
 from reddit_project.serializers import ErrorSerializer, ValidationErrorSerializer
 
 class IsOwnerOrReadOnly(permissions.BasePermission):
@@ -15,12 +16,45 @@ class IsOwnerOrReadOnly(permissions.BasePermission):
         return obj.user == request.user
 
 class CommentListCreateView(generics.ListCreateAPIView):
-    serializer_class = CommentSerializer
-    permission_classes = [permissions.IsAuthenticatedOrReadOnly]
+    parser_classes = [JSONParser]  # Only accept JSON for POST requests
+    
+    def get_serializer_class(self):
+        if self.request.method == 'POST':
+            return CommentCreateSerializer
+        return CommentSerializer
+    
+    permission_classes = [permissions.IsAuthenticated]
+
+    def list(self, request, *args, **kwargs):
+        response = super().list(request, *args, **kwargs)
+        
+        # Update count to include nested comments
+        if isinstance(response.data, dict) and 'count' in response.data:
+            post_id = self.kwargs.get('post_id')
+            response.data['count'] = Comment.objects.filter(post_id=post_id).count()
+            
+        return response
 
     def get_queryset(self):
+        from django.db.models import Count
         post_id = self.kwargs.get('post_id')
-        return Comment.objects.filter(post_id=post_id, parent=None).order_by('-created_at')
+        get_object_or_404(Post, pk=post_id)
+        
+        queryset = Comment.objects.filter(post_id=post_id, parent=None)
+        
+        sort = self.request.query_params.get('sort', 'newest')
+        
+        if sort == 'oldest':
+            queryset = queryset.order_by('created_at')
+        elif sort == 'popular':
+            queryset = queryset.annotate(
+                upvote_count=Count('upvotes'),
+                downvote_count=Count('downvotes')
+            ).order_by('-upvote_count', 'downvote_count')
+        else: # newest (default)
+            queryset = queryset.order_by('-created_at')
+            
+        return queryset
 
     def perform_create(self, serializer):
         post_id = self.kwargs.get('post_id')
@@ -29,9 +63,25 @@ class CommentListCreateView(generics.ListCreateAPIView):
 
     @extend_schema(
         summary="List comments for a post",
-        description="Get top-level comments for a specific post.",
+        description="Get top-level comments for a specific post. Replies are nested within each comment.",
+        parameters=[
+            OpenApiParameter(
+                name='sort', 
+                description='Sort comments by: newest (default), oldest, popular (most likes)', 
+                required=False, 
+                type=str,
+                enum=['newest', 'oldest', 'popular']
+            ),
+            OpenApiParameter(
+                name='limit',
+                description='Limit the number of results returned',
+                required=False,
+                type=int
+            ),
+        ],
         responses={
             200: CommentSerializer(many=True),
+            401: OpenApiResponse(response=ErrorSerializer, description="Unauthorized - Authentication required"),
             404: OpenApiResponse(response=ErrorSerializer, description="Not Found - Post does not exist")
         }
     )
@@ -40,11 +90,13 @@ class CommentListCreateView(generics.ListCreateAPIView):
 
     @extend_schema(
         summary="Create a comment",
-        description="Add a comment to a post.",
-        request=CommentSerializer,
+        description="Add a top-level comment to a post. Only accepts application/json.",
+        request={
+            'application/json': CommentCreateSerializer
+        },
         responses={
-            201: CommentSerializer,
-            400: OpenApiResponse(response=ValidationErrorSerializer, description="Validation Error"),
+            201: CommentCreateSerializer,
+            400: OpenApiResponse(response=ErrorSerializer, description="Bad Request - Invalid data"),
             401: OpenApiResponse(response=ErrorSerializer, description="Unauthorized"),
             404: OpenApiResponse(response=ErrorSerializer, description="Not Found - Post does not exist")
         },
@@ -53,70 +105,8 @@ class CommentListCreateView(generics.ListCreateAPIView):
                 'New Comment',
                 value={'content': 'This is a comment'},
                 request_only=True
-            ),
-            OpenApiExample(
-                'Reply to Comment',
-                value={'content': 'This is a reply', 'parent': 123},
-                request_only=True
             )
         ]
     )
     def post(self, request, *args, **kwargs):
         return super().post(request, *args, **kwargs)
-
-class CommentDetailView(generics.RetrieveUpdateDestroyAPIView):
-    queryset = Comment.objects.all()
-    serializer_class = CommentSerializer
-    permission_classes = [permissions.IsAuthenticatedOrReadOnly, IsOwnerOrReadOnly]
-
-    @extend_schema(
-        summary="Retrieve a comment",
-        description="Get details of a comment.",
-        responses={
-            200: CommentSerializer,
-            404: OpenApiResponse(response=ErrorSerializer, description="Not Found")
-        }
-    )
-    def get(self, request, *args, **kwargs):
-        return super().get(request, *args, **kwargs)
-
-    @extend_schema(
-        summary="Update a comment",
-        description="Update a comment. Only the owner can update it.",
-        responses={
-            200: CommentSerializer,
-            400: OpenApiResponse(response=ValidationErrorSerializer, description="Validation Error"),
-            401: OpenApiResponse(response=ErrorSerializer, description="Unauthorized"),
-            403: OpenApiResponse(response=ErrorSerializer, description="Forbidden - You are not the owner"),
-            404: OpenApiResponse(response=ErrorSerializer, description="Not Found")
-        }
-    )
-    def put(self, request, *args, **kwargs):
-        return super().put(request, *args, **kwargs)
-
-    @extend_schema(
-        summary="Partially update a comment",
-        description="Partially update a comment. Only the owner can update it.",
-        responses={
-            200: CommentSerializer,
-            400: OpenApiResponse(response=ValidationErrorSerializer, description="Validation Error"),
-            401: OpenApiResponse(response=ErrorSerializer, description="Unauthorized"),
-            403: OpenApiResponse(response=ErrorSerializer, description="Forbidden - You are not the owner"),
-            404: OpenApiResponse(response=ErrorSerializer, description="Not Found")
-        }
-    )
-    def patch(self, request, *args, **kwargs):
-        return super().patch(request, *args, **kwargs)
-
-    @extend_schema(
-        summary="Delete a comment",
-        description="Delete a comment. Only the owner can delete it.",
-        responses={
-            204: OpenApiResponse(description="No Content - Successfully deleted"),
-            401: OpenApiResponse(response=ErrorSerializer, description="Unauthorized"),
-            403: OpenApiResponse(response=ErrorSerializer, description="Forbidden - You are not the owner"),
-            404: OpenApiResponse(response=ErrorSerializer, description="Not Found")
-        }
-    )
-    def delete(self, request, *args, **kwargs):
-        return super().delete(request, *args, **kwargs)

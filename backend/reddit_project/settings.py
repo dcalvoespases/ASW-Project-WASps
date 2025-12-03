@@ -330,7 +330,6 @@ else:
     }
 
 # Django REST Framework Configuration
-# Django REST Framework Configuration
 REST_FRAMEWORK = {
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
     'DEFAULT_AUTHENTICATION_CLASSES': [
@@ -339,13 +338,13 @@ REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.IsAuthenticatedOrReadOnly',
     ],
-    'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
+    'DEFAULT_PAGINATION_CLASS': 'reddit_project.pagination.StandardResultsSetPagination',
     'PAGE_SIZE': 10,
 }
 
 SPECTACULAR_SETTINGS = {
-    'TITLE': 'WASps Reddit Clone API',
-    'DESCRIPTION': 'API documentation for the WASps Reddit Clone project.',
+    'TITLE': 'WASps API',
+    'DESCRIPTION': 'API documentation WASps.',
     'VERSION': '1.0.0',
     'SERVE_INCLUDE_SCHEMA': False,
     'COMPONENT_SPLIT_REQUEST': True,
@@ -360,4 +359,10 @@ SPECTACULAR_SETTINGS = {
             }
         }
     },
+    'SWAGGER_UI_SETTINGS': {
+        'operationsSorter': None,
+    },
+    'POSTPROCESSING_HOOKS': [
+        'reddit_project.schema_hooks.reorder_vote_endpoints'
+    ],
 }

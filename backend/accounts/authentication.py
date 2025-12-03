@@ -16,6 +16,12 @@ class APIKeyAuthentication(BaseAuthentication):
             api_key = request.query_params.get('api_key')
         
         if not api_key:
+            # If no API key is provided, return None so other authentication classes can try.
+            # However, if this is the only authentication class and it returns None,
+            # DRF will treat the user as AnonymousUser.
+            # If the view requires authentication (IsAuthenticated), DRF will then raise NotAuthenticated (401).
+            # BUT, if IsAuthenticatedOrReadOnly is used, or if we want to force 401 for specific methods,
+            # we rely on the permission class to raise the exception.
             return None
 
         # Si viene en header como "Api-Key <key>", limpiarlo
@@ -28,6 +34,9 @@ class APIKeyAuthentication(BaseAuthentication):
             raise AuthenticationFailed('API Key inválida')
 
         return (user, None)
+
+    def authenticate_header(self, request):
+        return 'Api-Key'
 
 class APIKeyAuthenticationScheme(OpenApiAuthenticationExtension):
     target_class = 'accounts.authentication.APIKeyAuthentication'

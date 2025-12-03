@@ -17,9 +17,10 @@ class IsOwnerOrReadOnly(permissions.BasePermission):
 class PostListCreateView(generics.ListCreateAPIView):
     queryset = Post.objects.all()
     serializer_class = PostSerializer
-    permission_classes = [permissions.IsAuthenticatedOrReadOnly]
     filter_backends = [filters.SearchFilter]
     search_fields = ['title', 'body']
+    
+    permission_classes = [permissions.IsAuthenticated]
 
     @extend_schema(
         summary="List all posts",
@@ -38,33 +39,12 @@ class PostListCreateView(generics.ListCreateAPIView):
         ],
         responses={
             200: PostSerializer(many=True),
-            400: OpenApiResponse(response=ErrorSerializer, description="Bad Request - Invalid parameters")
+            400: OpenApiResponse(response=ErrorSerializer, description="Bad Request - Invalid parameters"),
+            401: OpenApiResponse(response=ErrorSerializer, description="Unauthorized - Authentication required")
         }
     )
     def get(self, request, *args, **kwargs):
         return super().get(request, *args, **kwargs)
-    
-    def list(self, request, *args, **kwargs):
-        # Get the queryset
-        queryset = self.filter_queryset(self.get_queryset())
-        
-        # Apply limit if provided
-        limit = request.query_params.get('limit')
-        if limit:
-            try:
-                limit = int(limit)
-                queryset = queryset[:limit]
-            except ValueError:
-                pass
-        
-        # Paginate if no limit or use default pagination
-        page = self.paginate_queryset(queryset)
-        if page is not None:
-            serializer = self.get_serializer(page, many=True)
-            return self.get_paginated_response(serializer.data)
-
-        serializer = self.get_serializer(queryset, many=True)
-        return Response(serializer.data)
 
     def get_queryset(self):
         from django.db.models import Count
@@ -108,8 +88,8 @@ class PostListCreateView(generics.ListCreateAPIView):
         },
         responses={
             201: PostSerializer,
-            400: OpenApiResponse(response=ValidationErrorSerializer, description="Validation Error"),
-            401: OpenApiResponse(response=ErrorSerializer, description="Unauthorized - Authentication credentials were not provided.")
+            400: OpenApiResponse(response=ErrorSerializer, description="Bad Request - Invalid data"),
+            401: OpenApiResponse(response=ErrorSerializer, description="Unauthorized - Authentication required")
         },
         examples=[
             OpenApiExample(
@@ -130,13 +110,18 @@ class PostListCreateView(generics.ListCreateAPIView):
 class PostDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Post.objects.all()
     serializer_class = PostDetailSerializer
-    permission_classes = [permissions.IsAuthenticatedOrReadOnly, IsOwnerOrReadOnly]
+    
+    def get_permissions(self):
+        if self.request.method in ['PUT', 'PATCH', 'DELETE']:
+            return [permissions.IsAuthenticated(), IsOwnerOrReadOnly()]
+        return [permissions.IsAuthenticated()]
 
     @extend_schema(
         summary="Retrieve a post",
-        description="Get details of a specific post including comments.",
+        description="Get details of a specific post.",
         responses={
             200: PostDetailSerializer,
+            401: OpenApiResponse(response=ErrorSerializer, description="Unauthorized - Authentication required"),
             404: OpenApiResponse(response=ErrorSerializer, description="Not Found - Post does not exist")
         }
     )
@@ -145,38 +130,36 @@ class PostDetailView(generics.RetrieveUpdateDestroyAPIView):
 
     @extend_schema(
         summary="Update a post",
-        description="Update a post. Only the owner can update it.",
+        description="Update a post (supports both full and partial updates). Only the owner can update it. Use delete_image=true to remove the image.",
+        request={
+            'multipart/form-data': PostDetailSerializer
+        },
         responses={
             200: PostDetailSerializer,
-            400: OpenApiResponse(response=ValidationErrorSerializer, description="Validation Error"),
-            401: OpenApiResponse(response=ErrorSerializer, description="Unauthorized"),
+            400: OpenApiResponse(response=ErrorSerializer, description="Bad Request - Invalid data"),
+            401: OpenApiResponse(response=ErrorSerializer, description="Unauthorized - Authentication required"),
             403: OpenApiResponse(response=ErrorSerializer, description="Forbidden - You are not the owner of this post"),
             404: OpenApiResponse(response=ErrorSerializer, description="Not Found")
         }
     )
     def put(self, request, *args, **kwargs):
-        return super().put(request, *args, **kwargs)
-
-    @extend_schema(
-        summary="Partially update a post",
-        description="Partially update a post. Only the owner can update it.",
-        responses={
-            200: PostDetailSerializer,
-            400: OpenApiResponse(response=ValidationErrorSerializer, description="Validation Error"),
-            401: OpenApiResponse(response=ErrorSerializer, description="Unauthorized"),
-            403: OpenApiResponse(response=ErrorSerializer, description="Forbidden - You are not the owner of this post"),
-            404: OpenApiResponse(response=ErrorSerializer, description="Not Found")
-        }
-    )
+        kwargs['partial'] = True  # Allow partial updates
+        return self.update(request, *args, **kwargs)
+    
+    # Disable PATCH method and exclude from schema
+    @extend_schema(exclude=True)
     def patch(self, request, *args, **kwargs):
-        return super().patch(request, *args, **kwargs)
+        return Response(
+            {"detail": "Method PATCH not allowed. Use PUT for updates."},
+            status=status.HTTP_405_METHOD_NOT_ALLOWED
+        )
 
     @extend_schema(
         summary="Delete a post",
         description="Delete a post. Only the owner can delete it.",
         responses={
             204: OpenApiResponse(description="No Content - Successfully deleted"),
-            401: OpenApiResponse(response=ErrorSerializer, description="Unauthorized"),
+            401: OpenApiResponse(response=ErrorSerializer, description="Unauthorized - Authentication required"),
             403: OpenApiResponse(response=ErrorSerializer, description="Forbidden - You are not the owner of this post"),
             404: OpenApiResponse(response=ErrorSerializer, description="Not Found")
         }
@@ -184,45 +167,63 @@ class PostDetailView(generics.RetrieveUpdateDestroyAPIView):
     def delete(self, request, *args, **kwargs):
         return super().delete(request, *args, **kwargs)
 
-class PostVoteView(APIView):
+class PostUpvoteView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     @extend_schema(
-        summary="Vote on a post",
-        description="Upvote or downvote a post. Toggle behavior.",
+        summary="Upvote a post",
+        description="Toggle upvote on a post.",
         request=None,
         responses={
             200: OpenApiResponse(
-                description="Vote successful",
+                description="Upvote successful",
                 examples=[OpenApiExample('Upvoted', value={"message": "Upvoted", "total_votes": 10})]
             ),
-            400: OpenApiResponse(response=ErrorSerializer, description="Bad Request - Invalid action"),
             401: OpenApiResponse(response=ErrorSerializer, description="Unauthorized"),
             404: OpenApiResponse(response=ErrorSerializer, description="Not Found")
         }
     )
-    def post(self, request, pk, action):
+    def post(self, request, pk):
         post = get_object_or_404(Post, pk=pk)
         user = request.user
 
-        if action == 'upvote':
-            if user in post.upvotes.all():
-                post.upvotes.remove(user)
-                message = "Upvote removed"
-            else:
-                post.upvotes.add(user)
-                post.downvotes.remove(user)
-                message = "Upvoted"
-        elif action == 'downvote':
-            if user in post.downvotes.all():
-                post.downvotes.remove(user)
-                message = "Downvote removed"
-            else:
-                post.downvotes.add(user)
-                post.upvotes.remove(user)
-                message = "Downvoted"
+        if user in post.upvotes.all():
+            post.upvotes.remove(user)
+            message = "Upvote removed"
         else:
-            return Response({"error": "Invalid action"}, status=status.HTTP_400_BAD_REQUEST)
+            post.upvotes.add(user)
+            post.downvotes.remove(user)
+            message = "Upvoted"
+
+        return Response({"message": message, "total_votes": post.total_votes()})
+
+class PostDownvoteView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    @extend_schema(
+        summary="Downvote a post",
+        description="Toggle downvote on a post.",
+        request=None,
+        responses={
+            200: OpenApiResponse(
+                description="Downvote successful",
+                examples=[OpenApiExample('Downvoted', value={"message": "Downvoted", "total_votes": 10})]
+            ),
+            401: OpenApiResponse(response=ErrorSerializer, description="Unauthorized"),
+            404: OpenApiResponse(response=ErrorSerializer, description="Not Found")
+        }
+    )
+    def post(self, request, pk):
+        post = get_object_or_404(Post, pk=pk)
+        user = request.user
+
+        if user in post.downvotes.all():
+            post.downvotes.remove(user)
+            message = "Downvote removed"
+        else:
+            post.downvotes.add(user)
+            post.upvotes.remove(user)
+            message = "Downvoted"
 
         return Response({"message": message, "total_votes": post.total_votes()})
 

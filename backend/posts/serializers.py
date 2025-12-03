@@ -56,7 +56,30 @@ class PostSerializer(serializers.ModelSerializer):
         return super().create(validated_data)
 
 class PostDetailSerializer(PostSerializer):
-    comments = CommentSerializer(many=True, read_only=True)
+    delete_image = serializers.BooleanField(write_only=True, required=False, default=False)
     
     class Meta(PostSerializer.Meta):
-        fields = PostSerializer.Meta.fields + ['comments']
+        fields = PostSerializer.Meta.fields + ['delete_image']
+    
+    def update(self, instance, validated_data):
+        delete_image = validated_data.pop('delete_image', False)
+        
+        # Handle image deletion
+        if delete_image:
+            # If delete_image is true, always delete the image and ignore any new image
+            if instance.image:
+                instance.image.delete(save=False)
+            instance.image = None
+            # Remove image from validated_data if it was provided
+            validated_data.pop('image', None)
+        else:
+            # Only update image if a new one is provided
+            if 'image' in validated_data and validated_data['image']:
+                if instance.image:
+                    instance.image.delete(save=False)
+                instance.image = validated_data.pop('image')
+            elif 'image' in validated_data:
+                # Remove image from validated_data if it's empty/None
+                validated_data.pop('image')
+        
+        return super().update(instance, validated_data)

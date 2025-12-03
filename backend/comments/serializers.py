@@ -9,13 +9,14 @@ class CommentSerializer(serializers.ModelSerializer):
     vote_score = serializers.IntegerField(source='score', read_only=True)
     user_vote = serializers.SerializerMethodField()
     is_owner = serializers.SerializerMethodField()
+    is_saved = serializers.SerializerMethodField()
 
     class Meta:
         model = Comment
         fields = [
             'id', 'post', 'user', 'parent', 'content', 
             'created_at', 'updated_at', 'vote_score', 
-            'replies', 'user_vote', 'is_owner'
+            'replies', 'user_vote', 'is_owner', 'is_saved'
         ]
         read_only_fields = ['created_at', 'updated_at', 'user', 'post']
 
@@ -42,7 +43,30 @@ class CommentSerializer(serializers.ModelSerializer):
             return obj.user == request.user
         return False
 
+    @extend_schema_field(OpenApiTypes.BOOL)
+    def get_is_saved(self, obj):
+        request = self.context.get('request')
+        if request and request.user.is_authenticated:
+            return request.user in obj.saved_by.all()
+        return False
+
     def create(self, validated_data):
         request = self.context.get('request')
         validated_data['user'] = request.user
+        return super().create(validated_data)
+
+class CommentCreateSerializer(serializers.ModelSerializer):
+    """Serializer for creating top-level comments only (no parent)"""
+    user = UserSerializer(read_only=True)
+
+    class Meta:
+        model = Comment
+        fields = ['id', 'post', 'user', 'content', 'created_at', 'updated_at']
+        read_only_fields = ['created_at', 'updated_at', 'user', 'post']
+
+    def create(self, validated_data):
+        request = self.context.get('request')
+        validated_data['user'] = request.user
+        # Ensure parent is None for top-level comments
+        validated_data['parent'] = None
         return super().create(validated_data)
