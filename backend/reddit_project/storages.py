@@ -8,7 +8,6 @@ class MediaRootS3Boto3Storage(S3Boto3Storage):
     location = "media"
     file_overwrite = True
     
-    @property
     def url(self, name):
         """Usar CloudFront si está configurado, sino S3 directo"""
         cloudfront_domain = os.environ.get('AWS_CLOUDFRONT_DOMAIN')
