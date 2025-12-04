@@ -75,12 +75,20 @@ def index(request):
     view = request.GET.get('view', 'posts')
 
     if view == 'comments':
-        comments = Comment.objects.select_related('user').prefetch_related(
+        # Base comments queryset: include related post and community to allow
+        # filtering by subscribed communities and to render post info.
+        comments = Comment.objects.select_related('user', 'post', 'post__community').prefetch_related(
             'upvotes', 'downvotes'
         ).annotate(
             upvotes_count=Count('upvotes', distinct=True),
             downvotes_count=Count('downvotes', distinct=True)
         ).all()
+
+        # If scope is 'subscribed', restrict comments to those whose post's
+        # community is one the current user is subscribed to.
+        if scope == 'subscribed' and request.user.is_authenticated:
+            community_ids = request.user.subscribed_communities.values_list('id', flat=True)
+            comments = comments.filter(post__community_id__in=community_ids)
         # If sorting by descendant replies, compute counts and return a
         # flattened, sorted list (descendant_count desc, created_at desc).
         if sort == 'comentarios':
