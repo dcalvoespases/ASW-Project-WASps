@@ -1,0 +1,2226 @@
+openapi: 3.0.3
+info:
+  title: WASps API
+  version: 1.0.0
+  description: API documentation WASps.
+paths:
+  /api/comments/:
+    get:
+      operationId: comments_list
+      description: Retrieve a list of all comments.
+      summary: List all comments
+      parameters:
+        - in: query
+          name: limit
+          schema:
+            type: integer
+          description: Number of comments per page (positive integer).
+        - in: query
+          name: page
+          schema:
+            type: integer
+          description: A page number within the paginated result set.
+        - in: query
+          name: search
+          schema:
+            type: string
+          description: Search in comment body
+        - in: query
+          name: sort
+          schema:
+            type: string
+            enum:
+              - best
+              - most_commented
+              - newest
+              - oldest
+          description:
+            "Sort comments by: newest (default), oldest, most_commented,
+            best"
+        - in: query
+          name: subscribed
+          schema:
+            type: boolean
+          description: Filter by subscribed communities (true/false)
+      tags:
+        - comments
+      security:
+        - ApiKeyAuth: []
+        - ApiKeyAuth: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedCommentList"
+          description: ""
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                ErrorExample:
+                  value:
+                    message: Bad Request - Invalid parameters
+                  summary: errorExample
+          description: Bad Request - Invalid parameters
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                ErrorExample:
+                  value:
+                    message: Unauthorized - Authentication required
+                  summary: errorExample
+          description: Unauthorized - Authentication required
+    post:
+      operationId: comments_create
+      description: Reply a comment. Requires authentication.
+      summary: Reply a comment
+      parameters:
+        - in: query
+          name: parent
+          schema:
+            type: integer
+          description: ID of the comment being replied to
+      tags:
+        - comments
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommentRequest"
+        required: true
+      security:
+        - ApiKeyAuth: []
+        - ApiKeyAuth: []
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Comment"
+          description: ""
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                ErrorExample:
+                  value:
+                    message: Bad Request - Invalid data
+                  summary: errorExample
+          description: Bad Request - Invalid data
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                ErrorExample:
+                  value:
+                    message: Unauthorized - Authentication required
+                  summary: errorExample
+          description: Unauthorized - Authentication required
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                ErrorExample:
+                  value:
+                    message: Forbidden - You are not allowed to reply
+                  summary: errorExample
+          description: Forbidden - You are not allowed to reply
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                ErrorExample:
+                  value:
+                    message: Not Found - Parent comment does not exist
+                  summary: errorExample
+          description: Not Found - Parent comment does not exist
+  /api/comments/{id}/:
+    put:
+      operationId: comments_update
+      description:
+        Update a comment. Requires authentication. Only the owner can update
+        it.
+      summary: Update a comment
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      tags:
+        - comments
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommentRequest"
+        required: true
+      security:
+        - ApiKeyAuth: []
+        - ApiKeyAuth: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Comment"
+          description: ""
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                ErrorExample:
+                  value:
+                    message: Bad Request - Invalid data
+                  summary: errorExample
+          description: Bad Request - Invalid data
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                ErrorExample:
+                  value:
+                    message: Unauthorized - Authentication required
+                  summary: errorExample
+          description: Unauthorized - Authentication required
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                ErrorExample:
+                  value:
+                    message: Forbidden - You are not the owner
+                  summary: errorExample
+          description: Forbidden - You are not the owner
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                ErrorExample:
+                  value:
+                    message: Not Found - Comment does not exist
+                  summary: errorExample
+          description: Not Found - Comment does not exist
+    delete:
+      operationId: comments_destroy
+      description:
+        Delete a comment. Requires authentication. Only the owner can delete
+        it.
+      summary: Delete a comment
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      tags:
+        - comments
+      security:
+        - ApiKeyAuth: []
+        - ApiKeyAuth: []
+      responses:
+        "204":
+          description: No Content - Successfully deleted
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                ErrorExample:
+                  value:
+                    message: Unauthorized - Authentication required
+                  summary: errorExample
+          description: Unauthorized - Authentication required
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                ErrorExample:
+                  value:
+                    message: Forbidden - You are not the owner
+                  summary: errorExample
+          description: Forbidden - You are not the owner
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                ErrorExample:
+                  value:
+                    message: Not Found - Comment does not exist
+                  summary: errorExample
+          description: Not Found - Comment does not exist
+  /api/comments/{id}/save/:
+    post:
+      operationId: comments_save_create
+      description:
+        Toggle save status of a comment for the current user. Requires
+        authentication.
+      summary: Save/Unsave a comment
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      tags:
+        - comments
+      security:
+        - ApiKeyAuth: []
+        - ApiKeyAuth: []
+      responses:
+        "200":
+          description: Save status toggled successfully
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                ErrorExample:
+                  value:
+                    message: Unauthorized - Authentication required
+                  summary: errorExample
+          description: Unauthorized - Authentication required
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                ErrorExample:
+                  value:
+                    message: Not Found - Comment does not exist
+                  summary: errorExample
+          description: Not Found - Comment does not exist
+  /api/comments/{id}/upvote/:
+    post:
+      operationId: comments_upvote_create
+      description:
+        Toggle an upvote for the authenticated user on the given comment.
+        Requires authentication.
+      summary: Upvote a comment
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      tags:
+        - comments
+      security:
+        - ApiKeyAuth: []
+        - ApiKeyAuth: []
+      responses:
+        "200":
+          description: Upvote toggled successfully
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                ErrorExample:
+                  value:
+                    message: Unauthorized - Authentication required
+                  summary: errorExample
+          description: Unauthorized - Authentication required
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                ErrorExample:
+                  value:
+                    message: Not Found - Comment does not exist
+                  summary: errorExample
+          description: Not Found - Comment does not exist
+  /api/comments/{id}/downvote/:
+    post:
+      operationId: comments_downvote_create
+      description:
+        Toggle a downvote for the authenticated user on the given comment.
+        Requires authentication.
+      summary: Downvote a comment
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      tags:
+        - comments
+      security:
+        - ApiKeyAuth: []
+        - ApiKeyAuth: []
+      responses:
+        "200":
+          description: Downvote toggled successfully
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                ErrorExample:
+                  value:
+                    message: Unauthorized - Authentication required
+                  summary: errorExample
+          description: Unauthorized - Authentication required
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                ErrorExample:
+                  value:
+                    message: Not Found - Comment does not exist
+                  summary: errorExample
+          description: Not Found - Comment does not exist
+  /api/communities/:
+    get:
+      operationId: communities_list
+      description: Get a list of communities. Requires Authentication.
+      summary: List all communities
+      parameters:
+        - name: limit
+          required: false
+          in: query
+          description: Number of results to return per page.
+          schema:
+            type: integer
+        - name: page
+          required: false
+          in: query
+          description: A page number within the paginated result set.
+          schema:
+            type: integer
+        - in: query
+          name: search
+          schema:
+            type: string
+          description: Search term
+        - in: query
+          name: sort
+          schema:
+            type: string
+            enum:
+              - alphabetical
+              - most_members
+              - most_posts
+              - newest
+          description: Sort communities
+        - in: query
+          name: subscribed
+          schema:
+            type: boolean
+          description: Filter by subscribed communities (true/false)
+      tags:
+        - communities
+      security:
+        - ApiKeyAuth: []
+        - ApiKeyAuth: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedCommunityList"
+          description: ""
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                Unauthorized:
+                  value:
+                    message: Unauthorized - Authentication required
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                NotFound:
+                  value:
+                    message: Not Found
+          description: Not Found
+    post:
+      operationId: communities_create
+      description:
+        Create a new community. Accepts multipart/form-data for avatar/banner
+        uploads.
+      summary: Create a new community
+      tags:
+        - communities
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/CommunityRequest"
+        required: true
+      security:
+        - ApiKeyAuth: []
+        - ApiKeyAuth: []
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Community"
+          description: ""
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                BadRequest:
+                  value:
+                    message: Bad Request - Invalid data
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                Unauthorized:
+                  value:
+                    message: Unauthorized - Authentication required
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                Forbidden:
+                  value:
+                    message: Forbidden - You are not allowed to perform this action
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                NotFound:
+                  value:
+                    message: Not Found
+          description: Not Found
+  /api/communities/{slug}/:
+    get:
+      operationId: communities_retrieve
+      description: Get details of a specific community.
+      summary: Retrieve community details
+      parameters:
+        - in: path
+          name: slug
+          schema:
+            type: string
+          required: true
+      tags:
+        - communities
+      security:
+        - ApiKeyAuth: []
+        - ApiKeyAuth: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Community"
+          description: ""
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                Unauthorized:
+                  value:
+                    message: Unauthorized - Authentication required
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                NotFound:
+                  value:
+                    message: Not Found
+          description: Not Found
+  /api/communities/{slug}/comments/:
+    get:
+      operationId: communities_comments_list
+      description: Get all comments associated with posts in this community.
+      summary: List community comments
+      parameters:
+        - name: limit
+          required: false
+          in: query
+          description: Number of results to return per page.
+          schema:
+            type: integer
+        - name: page
+          required: false
+          in: query
+          description: A page number within the paginated result set.
+          schema:
+            type: integer
+        - in: path
+          name: slug
+          schema:
+            type: string
+          required: true
+      tags:
+        - communities
+      security:
+        - ApiKeyAuth: []
+        - ApiKeyAuth: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedCommentList"
+          description: ""
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                Unauthorized:
+                  value:
+                    message: Unauthorized - Authentication required
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                NotFound:
+                  value:
+                    message: Not Found
+          description: Not Found
+  /api/communities/{slug}/posts/:
+    get:
+      operationId: communities_posts_list
+      description: Get all posts belonging to a specific community.
+      summary: List community posts
+      parameters:
+        - name: limit
+          required: false
+          in: query
+          description: Number of results to return per page.
+          schema:
+            type: integer
+        - name: page
+          required: false
+          in: query
+          description: A page number within the paginated result set.
+          schema:
+            type: integer
+        - in: path
+          name: slug
+          schema:
+            type: string
+          required: true
+      tags:
+        - communities
+      security:
+        - ApiKeyAuth: []
+        - ApiKeyAuth: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedPostList"
+          description: ""
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                Unauthorized:
+                  value:
+                    message: Unauthorized - Authentication required
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                NotFound:
+                  value:
+                    message: Not Found
+          description: Not Found
+  /api/communities/{slug}/subscribe/:
+    post:
+      operationId: communities_subscribe_create
+      description: Subscribe to a community.
+      summary: Subscribe
+      parameters:
+        - in: path
+          name: slug
+          schema:
+            type: string
+          required: true
+      tags:
+        - communities
+      security:
+        - ApiKeyAuth: []
+        - ApiKeyAuth: []
+      responses:
+        "200":
+          description: Subscribed successfully
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                Unauthorized:
+                  value:
+                    message: Unauthorized - Authentication required
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                Forbidden:
+                  value:
+                    message: Forbidden - You cannot perform this action
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                NotFound:
+                  value:
+                    message: Not Found
+          description: Not Found
+    delete:
+      operationId: communities_subscribe_destroy
+      description: Unsubscribe from a community.
+      summary: Unsubscribe
+      parameters:
+        - in: path
+          name: slug
+          schema:
+            type: string
+          required: true
+      tags:
+        - communities
+      security:
+        - ApiKeyAuth: []
+        - ApiKeyAuth: []
+      responses:
+        "204":
+          description: Unsubscribed successfully (No Content)
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                BadRequest:
+                  value:
+                    message: Bad Request - Owner cannot unsubscribe
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                Unauthorized:
+                  value:
+                    message: Unauthorized - Authentication required
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                Forbidden:
+                  value:
+                    message: Forbidden - You cannot perform this action
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                NotFound:
+                  value:
+                    message: Not Found
+          description: Not Found
+  /api/posts/:
+    get:
+      operationId: posts_list
+      description:
+        Get a list of all posts. Supports filtering by subscribed communities
+        and custom ordering.
+      summary: List all posts
+      parameters:
+        - in: query
+          name: limit
+          schema:
+            type: integer
+          description: Limit the number of results returned
+        - name: page
+          required: false
+          in: query
+          description: A page number within the paginated result set.
+          schema:
+            type: integer
+        - in: query
+          name: search
+          schema:
+            type: string
+          description: Search in title and body
+        - in: query
+          name: sort
+          schema:
+            type: string
+            enum:
+              - best
+              - most_comments
+              - newest
+              - oldest
+          description:
+            "Sort posts by: newest (default), oldest, most_comments, best
+            (most votes)"
+        - in: query
+          name: subscribed
+          schema:
+            type: boolean
+          description: Filter by subscribed communities (true/false)
+      tags:
+        - posts
+      security:
+        - ApiKeyAuth: []
+        - ApiKeyAuth: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedPostList"
+          description: ""
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                ErrorExample:
+                  value:
+                    message: Bad Request - Invalid parameters
+                  summary: errorExample
+          description: Bad Request - Invalid parameters
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                ErrorExample:
+                  value:
+                    message: Unauthorized - Authentication required
+                  summary: errorExample
+          description: Unauthorized - Authentication required
+    post:
+      operationId: posts_create
+      description:
+        Create a new post. Requires authentication. Only accepts multipart/form-data
+        for image uploads.
+      summary: Create a new post
+      tags:
+        - posts
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/PostRequest"
+        required: true
+      security:
+        - ApiKeyAuth: []
+        - ApiKeyAuth: []
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Post"
+          description: ""
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                ErrorExample:
+                  value:
+                    message: Bad Request - Invalid data
+                  summary: errorExample
+          description: Bad Request - Invalid data
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                ErrorExample:
+                  value:
+                    message: Unauthorized - Authentication required
+                  summary: errorExample
+          description: Unauthorized - Authentication required
+  /api/posts/{id}/:
+    get:
+      operationId: posts_retrieve
+      description: Get details of a specific post.
+      summary: Retrieve a post
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      tags:
+        - posts
+      security:
+        - ApiKeyAuth: []
+        - ApiKeyAuth: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PostDetail"
+          description: ""
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                ErrorExample:
+                  value:
+                    message: Unauthorized - Authentication required
+                  summary: errorExample
+          description: Unauthorized - Authentication required
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                ErrorExample:
+                  value:
+                    message: Not Found - Post does not exist
+                  summary: errorExample
+          description: Not Found - Post does not exist
+    put:
+      operationId: posts_update
+      description:
+        Update a post (supports both full and partial updates). Only the
+        owner can update it. Use delete_image=true to remove the image.
+      summary: Update a post
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      tags:
+        - posts
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/PostDetailRequest"
+        required: true
+      security:
+        - ApiKeyAuth: []
+        - ApiKeyAuth: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PostDetail"
+          description: ""
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                ErrorExample:
+                  value:
+                    message: Bad Request - Invalid data
+                  summary: errorExample
+          description: Bad Request - Invalid data
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                ErrorExample:
+                  value:
+                    message: Unauthorized - Authentication required
+                  summary: errorExample
+          description: Unauthorized - Authentication required
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                ErrorExample:
+                  value:
+                    message: Forbidden - You are not the owner of this post
+                  summary: errorExample
+          description: Forbidden - You are not the owner of this post
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                ErrorExample:
+                  value:
+                    message: Not Found
+                  summary: errorExample
+          description: Not Found
+    delete:
+      operationId: posts_destroy
+      description: Delete a post. Only the owner can delete it.
+      summary: Delete a post
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      tags:
+        - posts
+      security:
+        - ApiKeyAuth: []
+        - ApiKeyAuth: []
+      responses:
+        "204":
+          description: No Content - Successfully deleted
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                ErrorExample:
+                  value:
+                    message: Unauthorized - Authentication required
+                  summary: errorExample
+          description: Unauthorized - Authentication required
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                ErrorExample:
+                  value:
+                    message: Forbidden - You are not the owner of this post
+                  summary: errorExample
+          description: Forbidden - You are not the owner of this post
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                ErrorExample:
+                  value:
+                    message: Not Found
+                  summary: errorExample
+          description: Not Found
+  /api/posts/{id}/save/:
+    post:
+      operationId: posts_save_create
+      description: Toggle save status of a post for the current user.
+      summary: Save/Unsave a post
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      tags:
+        - posts
+      security:
+        - ApiKeyAuth: []
+        - ApiKeyAuth: []
+      responses:
+        "200":
+          description: Save successful
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Not Found
+  /api/posts/{id}/upvote/:
+    post:
+      operationId: posts_upvote_create
+      description: Toggle upvote on a post.
+      summary: Upvote a post
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      tags:
+        - posts
+      security:
+        - ApiKeyAuth: []
+        - ApiKeyAuth: []
+      responses:
+        "200":
+          description: Upvote successful
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Not Found
+  /api/posts/{id}/downvote/:
+    post:
+      operationId: posts_downvote_create
+      description: Toggle downvote on a post.
+      summary: Downvote a post
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      tags:
+        - posts
+      security:
+        - ApiKeyAuth: []
+        - ApiKeyAuth: []
+      responses:
+        "200":
+          description: Downvote successful
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Not Found
+  /api/posts/{post_id}/comments/:
+    get:
+      operationId: posts_comments_list
+      description:
+        Get top-level comments for a specific post. Replies are nested
+        within each comment.
+      summary: List comments for a post
+      parameters:
+        - in: query
+          name: limit
+          schema:
+            type: integer
+          description: Limit the number of results returned
+        - name: page
+          required: false
+          in: query
+          description: A page number within the paginated result set.
+          schema:
+            type: integer
+        - in: path
+          name: post_id
+          schema:
+            type: integer
+          required: true
+        - in: query
+          name: sort
+          schema:
+            type: string
+            enum:
+              - newest
+              - oldest
+              - popular
+          description: "Sort comments by: newest (default), oldest, popular (most likes)"
+      tags:
+        - posts
+      security:
+        - ApiKeyAuth: []
+        - ApiKeyAuth: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedCommentList"
+          description: ""
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                ErrorExample:
+                  value:
+                    message: Unauthorized - Authentication required
+                  summary: errorExample
+          description: Unauthorized - Authentication required
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                ErrorExample:
+                  value:
+                    message: Not Found - Post does not exist
+                  summary: errorExample
+          description: Not Found - Post does not exist
+    post:
+      operationId: posts_comments_create
+      description: Add a top-level comment to a post. Only accepts application/json.
+      summary: Create a comment
+      parameters:
+        - in: path
+          name: post_id
+          schema:
+            type: integer
+          required: true
+      tags:
+        - posts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommentCreateRequest"
+            examples:
+              NewComment:
+                value:
+                  content: This is a comment
+                summary: New Comment
+        required: true
+      security:
+        - ApiKeyAuth: []
+        - ApiKeyAuth: []
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommentCreate"
+          description: ""
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                ErrorExample:
+                  value:
+                    message: Bad Request - Invalid data
+                  summary: errorExample
+          description: Bad Request - Invalid data
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                ErrorExample:
+                  value:
+                    message: Unauthorized - Authentication required
+                  summary: errorExample
+          description: Unauthorized - Authentication required
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                ErrorExample:
+                  value:
+                    message: Not Found - Post does not exist
+                  summary: errorExample
+          description: Not Found - Post does not exist
+  /api/users/{username}/:
+    get:
+      operationId: users_retrieve
+      description: Gets the public profile details of a specific user by their username.
+      summary: Show user profile
+      parameters:
+        - in: path
+          name: username
+          schema:
+            type: string
+          required: true
+      tags:
+        - profile
+      security:
+        - ApiKeyAuth: []
+        - ApiKeyAuth: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicUser"
+          description: ""
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                Unauthorized:
+                  value:
+                    message: Unauthorized - Authentication required
+          description: Unauthorized - Authentication required
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                NotFound:
+                  value:
+                    message: Not found
+                  summary: Not Found
+          description: Not Found
+    put:
+      operationId: users_update
+      description:
+        Updates the authenticated user's profile. Allows changing name,
+        bio, avatar, and banner.
+      summary: Update user profile
+      parameters:
+        - in: path
+          name: username
+          schema:
+            type: string
+          required: true
+      tags:
+        - profile
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/UserProfileUpdateRequest"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/UserProfileUpdateRequest"
+      security:
+        - ApiKeyAuth: []
+        - ApiKeyAuth: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfileUpdate"
+          description: ""
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                BadRequest:
+                  value:
+                    message: Bad Request - Invalid data
+                  summary: Bad Request
+          description: Bad Request - Invalid data
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                Unauthorized:
+                  value:
+                    message: Unauthorized - Authentication required
+          description: Unauthorized - Authentication required
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                Forbidden:
+                  value:
+                    message: Forbidden - You are not the owner of this post
+          description: Forbidden - You are not the owner of this post
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                NotFound:
+                  value:
+                    message: Not found
+                  summary: Not Found
+          description: Not Found
+  /api/users/{username}/comments/:
+    get:
+      operationId: users_comments_list
+      description: Gets a list of all comments written by a specific user.
+      summary: Show user's comments
+      parameters:
+        - name: limit
+          required: false
+          in: query
+          description: Number of results to return per page.
+          schema:
+            type: integer
+        - name: page
+          required: false
+          in: query
+          description: A page number within the paginated result set.
+          schema:
+            type: integer
+        - in: path
+          name: username
+          schema:
+            type: string
+          required: true
+      tags:
+        - profile
+      security:
+        - ApiKeyAuth: []
+        - ApiKeyAuth: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedCommentList"
+          description: ""
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                Unauthorized:
+                  value:
+                    message: Unauthorized - Authentication required
+          description: Unauthorized - Authentication required
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                NotFound:
+                  value:
+                    message: Not found
+                  summary: Not Found
+          description: Not Found
+  /api/users/{username}/posts/:
+    get:
+      operationId: users_posts_list
+      description: Gets a list of all posts created by a specific user.
+      summary: Show user's posts
+      parameters:
+        - name: limit
+          required: false
+          in: query
+          description: Number of results to return per page.
+          schema:
+            type: integer
+        - name: page
+          required: false
+          in: query
+          description: A page number within the paginated result set.
+          schema:
+            type: integer
+        - in: path
+          name: username
+          schema:
+            type: string
+          required: true
+      tags:
+        - profile
+      security:
+        - ApiKeyAuth: []
+        - ApiKeyAuth: []
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedPostList"
+          description: ""
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                Unauthorized:
+                  value:
+                    message: Unauthorized - Authentication required
+          description: Unauthorized - Authentication required
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                NotFound:
+                  value:
+                    message: Not found
+                  summary: Not Found
+          description: Not Found
+  /api/users/{username}/saved/:
+    get:
+      operationId: users_saved_retrieve
+      description:
+        Gets the posts and comments saved by the authenticated user. Only
+        the user themself can view this list.
+      summary: Show user's saved content
+      parameters:
+        - in: path
+          name: username
+          schema:
+            type: string
+          required: true
+      tags:
+        - profile
+      security:
+        - ApiKeyAuth: []
+        - ApiKeyAuth: []
+      responses:
+        "200":
+          description: A list of saved posts and comments.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                Unauthorized:
+                  value:
+                    message: Unauthorized - Authentication required
+          description: Unauthorized - Authentication required
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                Forbidden:
+                  value:
+                    message: Forbidden - You are not the owner of this post
+          description: Forbidden - You are not the owner of this post
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                NotFound:
+                  value:
+                    message: Not found
+                  summary: Not Found
+          description: Not Found
+components:
+  examples:
+    error400:
+      value:
+        message: Bad Request - Invalid data
+    error401:
+      value:
+        message: Unauthorized - Authentication required
+    error403:
+      value:
+        message: Forbidden - You are not the owner
+    error404:
+      value:
+        message: Not Found - Resource does not exist
+  schemas:
+    Comment:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        post:
+          type: integer
+          readOnly: true
+        user:
+          allOf:
+            - $ref: "#/components/schemas/User"
+          readOnly: true
+        parent:
+          type: integer
+          readOnly: true
+          nullable: true
+        content:
+          type: string
+          maxLength: 10000
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        vote_score:
+          type: integer
+          readOnly: true
+        replies:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          readOnly: true
+        user_vote:
+          type: integer
+          readOnly: true
+        is_owner:
+          type: boolean
+          readOnly: true
+        is_saved:
+          type: boolean
+          readOnly: true
+      required:
+        - content
+        - created_at
+        - id
+        - is_owner
+        - is_saved
+        - parent
+        - post
+        - replies
+        - updated_at
+        - user
+        - user_vote
+        - vote_score
+    CommentCreate:
+      type: object
+      description: Serializer for creating top-level comments only (no parent)
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        post:
+          type: integer
+          readOnly: true
+        user:
+          allOf:
+            - $ref: "#/components/schemas/User"
+          readOnly: true
+        content:
+          type: string
+          maxLength: 10000
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+        - content
+        - created_at
+        - id
+        - post
+        - updated_at
+        - user
+    CommentCreateRequest:
+      type: object
+      description: Serializer for creating top-level comments only (no parent)
+      properties:
+        content:
+          type: string
+          minLength: 1
+          maxLength: 10000
+      required:
+        - content
+    CommentRequest:
+      type: object
+      properties:
+        content:
+          type: string
+          minLength: 1
+          maxLength: 10000
+      required:
+        - content
+    Community:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          description:
+            El ID único de la comunidad (p.ej. 'tecnologia'). Sin espacios,
+            solo letras, números y guiones bajos.
+          pattern: ^[a-zA-Z0-9_]+$
+          maxLength: 50
+        display_name:
+          type: string
+          description: El nombre público de la comunidad (p.ej. 'Tecnología y Gadgets')
+          maxLength: 45
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        avatar_url:
+          type: string
+          format: uri
+          nullable: true
+          description: Sube un avatar para la comunidad (opcional)
+        banner_url:
+          type: string
+          format: uri
+          nullable: true
+          description: Sube un banner para la comunidad (opcional)
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        owner_username:
+          type: string
+          readOnly: true
+        subscribers_count:
+          type: integer
+          readOnly: true
+        posts_count:
+          type: integer
+          readOnly: true
+        is_subscribed:
+          type: boolean
+          readOnly: true
+        is_owner:
+          type: boolean
+          readOnly: true
+      required:
+        - created_at
+        - id
+        - is_owner
+        - is_subscribed
+        - name
+        - owner_username
+        - posts_count
+        - slug
+        - subscribers_count
+    CommunityRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          description:
+            El ID único de la comunidad (p.ej. 'tecnologia'). Sin espacios,
+            solo letras, números y guiones bajos.
+          pattern: ^[a-zA-Z0-9_]+$
+          maxLength: 50
+        display_name:
+          type: string
+          description: El nombre público de la comunidad (p.ej. 'Tecnología y Gadgets')
+          maxLength: 45
+        avatar_url:
+          type: string
+          format: binary
+          nullable: true
+          description: Sube un avatar para la comunidad (opcional)
+        banner_url:
+          type: string
+          format: binary
+          nullable: true
+          description: Sube un banner para la comunidad (opcional)
+      required:
+        - name
+    Error:
+      type: object
+      properties:
+        detail:
+          type: string
+          description: Error message detailing what went wrong.
+      required:
+        - detail
+    PaginatedCommentList:
+      type: object
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/Comment"
+    PaginatedCommunityList:
+      type: object
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/Community"
+    PaginatedPostList:
+      type: object
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/Post"
+    Post:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        user:
+          allOf:
+            - $ref: "#/components/schemas/User"
+          readOnly: true
+        community:
+          type: integer
+        community_name:
+          type: string
+          readOnly: true
+        community_slug:
+          type: string
+          readOnly: true
+        title:
+          type: string
+          maxLength: 300
+        body:
+          type: string
+          nullable: true
+        url:
+          type: string
+          format: uri
+          nullable: true
+          maxLength: 200
+        image:
+          type: string
+          format: uri
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        vote_score:
+          type: integer
+          readOnly: true
+        comment_count:
+          type: integer
+          readOnly: true
+        is_owner:
+          type: boolean
+          readOnly: true
+        user_vote:
+          type: integer
+          readOnly: true
+        is_saved:
+          type: boolean
+          readOnly: true
+      required:
+        - comment_count
+        - community
+        - community_name
+        - community_slug
+        - created_at
+        - id
+        - is_owner
+        - is_saved
+        - title
+        - user
+        - user_vote
+        - vote_score
+    PostDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        user:
+          allOf:
+            - $ref: "#/components/schemas/User"
+          readOnly: true
+        community:
+          type: integer
+        community_name:
+          type: string
+          readOnly: true
+        community_slug:
+          type: string
+          readOnly: true
+        title:
+          type: string
+          maxLength: 300
+        body:
+          type: string
+          nullable: true
+        url:
+          type: string
+          format: uri
+          nullable: true
+          maxLength: 200
+        image:
+          type: string
+          format: uri
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        vote_score:
+          type: integer
+          readOnly: true
+        comment_count:
+          type: integer
+          readOnly: true
+        is_owner:
+          type: boolean
+          readOnly: true
+        user_vote:
+          type: integer
+          readOnly: true
+        is_saved:
+          type: boolean
+          readOnly: true
+      required:
+        - comment_count
+        - community
+        - community_name
+        - community_slug
+        - created_at
+        - id
+        - is_owner
+        - is_saved
+        - title
+        - user
+        - user_vote
+        - vote_score
+    PostDetailRequest:
+      type: object
+      properties:
+        community:
+          type: integer
+        title:
+          type: string
+          minLength: 1
+          maxLength: 300
+        body:
+          type: string
+          nullable: true
+        url:
+          type: string
+          format: uri
+          nullable: true
+          maxLength: 200
+        image:
+          type: string
+          format: binary
+          nullable: true
+        delete_image:
+          type: boolean
+          writeOnly: true
+          default: false
+      required:
+        - community
+        - title
+    PostRequest:
+      type: object
+      properties:
+        community:
+          type: integer
+        title:
+          type: string
+          minLength: 1
+          maxLength: 300
+        body:
+          type: string
+          nullable: true
+        url:
+          type: string
+          format: uri
+          nullable: true
+          maxLength: 200
+        image:
+          type: string
+          format: binary
+          nullable: true
+      required:
+        - community
+        - title
+    PublicUser:
+      type: object
+      description: |-
+        Serializer para mostrar la información pública de un usuario.
+        Es de solo lectura y expone campos seguros.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          readOnly: true
+          title: Nombre de usuario
+          description:
+            Username único del usuario. Se genera automáticamente desde
+            el email y NO se puede cambiar.
+        name:
+          type: string
+          readOnly: true
+          title: Nombre para mostrar
+          description:
+            Nombre que se muestra en el perfil. Si está vacío, se muestra
+            el username.
+        bio:
+          type: string
+          readOnly: true
+          title: Biografía
+          description: Biografía o descripción del usuario
+        avatar_url:
+          type: string
+          format: uri
+          readOnly: true
+          description:
+            URL de la imagen de perfil. Puede ser sincronizada desde Google
+            o subida por el usuario.
+        banner_url:
+          type: string
+          format: uri
+          readOnly: true
+          description: URL de la imagen de banner del perfil. Subida por el usuario.
+        date_joined:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Fecha de alta
+        post_count:
+          type: integer
+          readOnly: true
+        comment_count:
+          type: integer
+          readOnly: true
+      required:
+        - avatar_url
+        - banner_url
+        - bio
+        - comment_count
+        - date_joined
+        - id
+        - name
+        - post_count
+        - username
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          title: Nombre de usuario
+          description:
+            Username único del usuario. Se genera automáticamente desde
+            el email y NO se puede cambiar.
+          maxLength: 60
+        avatar_url:
+          type: string
+          format: uri
+          description:
+            URL de la imagen de perfil. Puede ser sincronizada desde Google
+            o subida por el usuario.
+          maxLength: 2000
+      required:
+        - id
+        - username
+    UserProfileUpdate:
+      type: object
+      description: |-
+        Serializer para actualizar el perfil de un usuario.
+        Permite modificar 'name', 'bio', y subir nuevas imágenes para 'avatar' y 'banner'.
+      properties:
+        name:
+          type: string
+          title: Nombre para mostrar
+          description:
+            Nombre que se muestra en el perfil. Si está vacío, se muestra
+            el username.
+          maxLength: 150
+        bio:
+          type: string
+          title: Biografía
+          description: Biografía o descripción del usuario
+          maxLength: 500
+    UserProfileUpdateRequest:
+      type: object
+      description: |-
+        Serializer para actualizar el perfil de un usuario.
+        Permite modificar 'name', 'bio', y subir nuevas imágenes para 'avatar' y 'banner'.
+      properties:
+        name:
+          type: string
+          title: Nombre para mostrar
+          description:
+            Nombre que se muestra en el perfil. Si está vacío, se muestra
+            el username.
+          maxLength: 150
+        bio:
+          type: string
+          title: Biografía
+          description: Biografía o descripción del usuario
+          maxLength: 500
+        avatar:
+          type: string
+          format: binary
+          writeOnly: true
+          description: Sube una nueva imagen de avatar.
+        banner:
+          type: string
+          format: binary
+          writeOnly: true
+          description: Sube una nueva imagen de banner.
+        clear_avatar:
+          type: boolean
+          writeOnly: true
+          description: Marca para eliminar el avatar actual.
+        clear_banner:
+          type: boolean
+          writeOnly: true
+          description: Marca para eliminar el banner actual.
+    UserRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+          title: Nombre de usuario
+          description:
+            Username único del usuario. Se genera automáticamente desde
+            el email y NO se puede cambiar.
+          maxLength: 60
+        avatar_url:
+          type: string
+          format: uri
+          description:
+            URL de la imagen de perfil. Puede ser sincronizada desde Google
+            o subida por el usuario.
+          maxLength: 2000
+      required:
+        - username
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: "Token format: Api-Key <your-api-key>"
