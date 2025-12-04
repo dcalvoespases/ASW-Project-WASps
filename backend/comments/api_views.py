@@ -167,7 +167,16 @@ class CommentDetailView(generics.RetrieveUpdateDestroyAPIView):
         }
     )
     def put(self, request, *args, **kwargs):
-        return super().put(request, *args, **kwargs)
+        # Prevent changing the parent via the update endpoint: only allow content to be edited.
+        data = request.data.copy() if hasattr(request, 'data') else {}
+        # Remove parent if present in the payload
+        data.pop('parent', None)
+
+        instance = self.get_object()
+        serializer = self.get_serializer(instance, data=data)
+        serializer.is_valid(raise_exception=True)
+        self.perform_update(serializer)
+        return Response(serializer.data)
 
     @extend_schema(
         summary="Delete a comment",
@@ -287,6 +296,9 @@ class AllCommentsListView(generics.ListCreateAPIView):
 
     @extend_schema(
         summary="Reply a comment",
+        parameters=[
+            OpenApiParameter(name='parent', description='ID of the comment being replied to', required=False, type=OpenApiTypes.INT),
+        ],
         request=CommentSerializer,
         responses={
             201: CommentSerializer,
@@ -315,9 +327,17 @@ class AllCommentsListView(generics.ListCreateAPIView):
     def post(self, request, *args, **kwargs):
         data = request.data.copy() if hasattr(request, 'data') else {}
 
-        parent_id = data.get('parent')
+        # Require parent id as a URL parameter (preferred) or query parameter.
+        # Do NOT accept 'parent' in the JSON body for replies — clients must use the
+        # route /api/comments/<parent_id>/reply/ or ?parent=<id>.
+        parent_id = kwargs.get('pk') or request.query_params.get('parent')
+
         if parent_id is None:
-            return Response({'detail': 'parent is required to create a reply via this endpoint'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'detail': 'parent id is required as URL parameter or query parameter'}, status=status.HTTP_400_BAD_REQUEST)
+
+        # Reject client-provided parent in body to avoid confusion
+        if 'parent' in data:
+            return Response({'detail': 'Do not include parent in request body; supply it as URL or query parameter'}, status=status.HTTP_400_BAD_REQUEST)
 
         try:
             parent_id_int = int(parent_id)
@@ -335,6 +355,45 @@ class AllCommentsListView(generics.ListCreateAPIView):
             serializer.save(parent=parent, post=parent.post, user=request.user)
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+    class ReplyCreateView(generics.CreateAPIView):
+        """Create a reply to an existing comment.
+
+        This view only supports POST and requires the parent comment id to be
+        provided as a path parameter (preferred) or as a query parameter `?parent=`.
+        The request body must contain only `content`.
+        """
+        serializer_class = CommentCreateSerializer
+        permission_classes = [permissions.IsAuthenticated]
+        parser_classes = [parsers.JSONParser]
+
+        def post(self, request, *args, **kwargs):
+            data = request.data.copy() if hasattr(request, 'data') else {}
+
+            parent_id = kwargs.get('pk') or request.query_params.get('parent')
+            if parent_id is None:
+                return Response({'detail': 'parent id is required as URL parameter or query parameter'}, status=status.HTTP_400_BAD_REQUEST)
+
+            # Reject parent supplied in body
+            if 'parent' in data:
+                return Response({'detail': 'Do not include parent in request body; supply it as URL or query parameter'}, status=status.HTTP_400_BAD_REQUEST)
+
+            try:
+                parent_id_int = int(parent_id)
+            except (TypeError, ValueError):
+                return Response({'detail': 'Invalid parent id; must be an integer'}, status=status.HTTP_400_BAD_REQUEST)
+
+            parent = Comment.objects.filter(pk=parent_id_int).first()
+            if not parent:
+                return Response({'detail': 'Parent comment not found'}, status=status.HTTP_404_NOT_FOUND)
+
+            data['post'] = parent.post.id
+
+            serializer = self.get_serializer(data=data, context={'request': request})
+            serializer.is_valid(raise_exception=True)
+            serializer.save(parent=parent, post=parent.post, user=request.user)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
 
     @extend_schema(
         summary="List all comments",
