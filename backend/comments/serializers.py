@@ -18,7 +18,8 @@ class CommentSerializer(serializers.ModelSerializer):
             'created_at', 'updated_at', 'vote_score', 
             'replies', 'user_vote', 'is_owner', 'is_saved'
         ]
-        read_only_fields = ['created_at', 'updated_at', 'user', 'post']
+
+        read_only_fields = ['created_at', 'updated_at', 'user', 'post', 'parent']
 
     @extend_schema_field(serializers.ListField(child=serializers.DictField())) # Recursive type hint is tricky, using DictField for simplicity or 'CommentSerializer' string if supported
     def get_replies(self, obj):

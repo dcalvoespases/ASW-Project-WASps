@@ -74,13 +74,13 @@ class UserProfileDetailView(generics.RetrieveUpdateAPIView):
             200: PublicUserSerializer,
             401: OpenApiResponse(
                 response=ErrorSerializer, 
-                description="Unauthorized - Invalid or missing API Key",
-                examples=[OpenApiExample('Unauthorized', value={'detail': 'Authentication credentials were not provided.'})]
+                description="Unauthorized - Authentication required",
+                examples=[OpenApiExample('Unauthorized', value={'message': 'Unauthorized - Authentication required'})]
             ),
             404: OpenApiResponse(
                 response=ErrorSerializer, 
-                description="Not Found - User not found",
-                examples=[OpenApiExample('Not Found', value={'detail': 'Not found.'})]
+                description="Not Found",
+                examples=[OpenApiExample('Not Found', value={'message': 'Not found'})]
             ),
         }
     )
@@ -96,22 +96,22 @@ class UserProfileDetailView(generics.RetrieveUpdateAPIView):
             400: OpenApiResponse(
                 response=ErrorSerializer, 
                 description="Bad Request - Invalid data",
-                examples=[OpenApiExample('Bad Request', value={'detail': 'Invalid input.'})]
+                examples=[OpenApiExample('Bad Request', value={'message': 'Bad Request - Invalid data'})]
             ),
             401: OpenApiResponse(
                 response=ErrorSerializer, 
-                description="Unauthorized - Invalid or missing API Key",
-                examples=[OpenApiExample('Unauthorized', value={'detail': 'Authentication credentials were not provided.'})]
+                description="Unauthorized - Authentication required",
+                examples=[OpenApiExample('Unauthorized', value={'message': 'Unauthorized - Authentication required'})]
             ),
             403: OpenApiResponse(
                 response=ErrorSerializer, 
-                description="Forbidden - You are not the owner of this profile",
-                examples=[OpenApiExample('Forbidden', value={'detail': 'You do not have permission to perform this action.'})]
+                description="Forbidden - You are not the owner of this post",
+                examples=[OpenApiExample('Forbidden', value={'message': 'Forbidden - You are not the owner of this post'})]
             ),
             404: OpenApiResponse(
                 response=ErrorSerializer, 
-                description="Not Found - User not found",
-                examples=[OpenApiExample('Not Found', value={'detail': 'Not found.'})]
+                description="Not Found",
+                examples=[OpenApiExample('Not Found', value={'message': 'Not found'})]
             ),
         }
     )
@@ -143,13 +143,13 @@ class UserPostListView(generics.ListAPIView):
             200: PostSerializer(many=True),
             401: OpenApiResponse(
                 response=ErrorSerializer, 
-                description="Unauthorized - Invalid or missing API Key",
-                examples=[OpenApiExample('Unauthorized', value={'detail': 'Authentication credentials were not provided.'})]
+                description="Unauthorized - Authentication required",
+                examples=[OpenApiExample('Unauthorized', value={'message': 'Unauthorized - Authentication required'})]
             ),
             404: OpenApiResponse(
                 response=ErrorSerializer, 
-                description="Not Found - User not found",
-                examples=[OpenApiExample('Not Found', value={'detail': 'Not found.'})]
+                description="Not Found",
+                examples=[OpenApiExample('Not Found', value={'message': 'Not found'})]
             ),
         }
     )
@@ -177,13 +177,13 @@ class UserCommentListView(generics.ListAPIView):
             200: CommentSerializer(many=True),
             401: OpenApiResponse(
                 response=ErrorSerializer, 
-                description="Unauthorized - Invalid or missing API Key",
-                examples=[OpenApiExample('Unauthorized', value={'detail': 'Authentication credentials were not provided.'})]
+                description="Unauthorized - Authentication required",
+                examples=[OpenApiExample('Unauthorized', value={'message': 'Unauthorized - Authentication required'})]
             ),
             404: OpenApiResponse(
                 response=ErrorSerializer, 
-                description="Not Found - User not found",
-                examples=[OpenApiExample('Not Found', value={'detail': 'Not found.'})]
+                description="Not Found",
+                examples=[OpenApiExample('Not Found', value={'message': 'Not found'})]
             ),
         }
     )
@@ -206,18 +206,18 @@ class UserSavedContentView(APIView):
             200: OpenApiResponse(description="A list of saved posts and comments."),
             401: OpenApiResponse(
                 response=ErrorSerializer, 
-                description="Unauthorized - Invalid or missing API Key",
-                examples=[OpenApiExample('Unauthorized', value={'detail': 'Authentication credentials were not provided.'})]
+                description="Unauthorized - Authentication required",
+                examples=[OpenApiExample('Unauthorized', value={'message': 'Unauthorized - Authentication required'})]
             ),
             403: OpenApiResponse(
                 response=ErrorSerializer, 
-                description="Forbidden - You cannot view another user's saved content",
-                examples=[OpenApiExample('Forbidden', value={'detail': 'You do not have permission to perform this action.'})]
+                description="Forbidden - You are not the owner of this post",
+                examples=[OpenApiExample('Forbidden', value={'message': 'Forbidden - You are not the owner of this post'})]
             ),
             404: OpenApiResponse(
                 response=ErrorSerializer, 
-                description="Not Found - User not found",
-                examples=[OpenApiExample('Not Found', value={'detail': 'Not found.'})]
+                description="Not Found",
+                examples=[OpenApiExample('Not Found', value={'message': 'Not found'})]
             ),
         }
     )
