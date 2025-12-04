@@ -9,6 +9,8 @@ from .models import Post
 import json
 from django.views.decorators.csrf import csrf_exempt
 from django.db.models import Count, F, Prefetch, OuterRef, Subquery
+import unicodedata
+import re
 from django.db.models.functions import Coalesce
 from .forms import PostForm
 from django.contrib.auth import get_user_model
@@ -191,16 +193,23 @@ def index(request):
 def search(request):
     # texto que viene del input name="q"
     query = (request.GET.get('q') or '').strip()
-
     posts = Post.objects.none()
     comments = Comment.objects.none()
 
+    def _strip_accents(text):
+        if not text:
+            return ''
+        # Normalize to NFD and remove combining diacritical marks
+        normalized = unicodedata.normalize('NFD', text)
+        without_accents = ''.join(ch for ch in normalized if not unicodedata.combining(ch))
+        # Collapse whitespace and lowercase for safer comparison
+        return re.sub(r"\s+", ' ', without_accents).strip().lower()
+
     if query:
-        # Buscar en título y cuerpo del post con counts precomputados
-        posts = Post.objects.filter(
-            Q(title__icontains=query) |
-            Q(body__icontains=query)
-        ).select_related('community', 'user').prefetch_related(
+        nq = _strip_accents(query)
+
+        # Load candidates with annotations, then filter in Python using normalized strings
+        posts_qs = Post.objects.select_related('community', 'user').prefetch_related(
             'upvotes', 'downvotes', 'comments'
         ).annotate(
             upvotes_count=Count('upvotes', distinct=True),
@@ -208,15 +217,23 @@ def search(request):
             comments_count=Count('comments', distinct=True)
         )
 
-        # Buscar en el contenido del comentario con counts precomputados
-        comments = Comment.objects.filter(
-            Q(content__icontains=query)
-        ).select_related('post', 'post__community', 'user').prefetch_related(
+        posts = []
+        for p in posts_qs:
+            hay = ' '.join(filter(None, [p.title or '', p.body or '']))
+            if nq in _strip_accents(hay):
+                posts.append(p)
+
+        comments_qs = Comment.objects.select_related('post', 'post__community', 'user').prefetch_related(
             'upvotes', 'downvotes'
         ).annotate(
             upvotes_count=Count('upvotes', distinct=True),
             downvotes_count=Count('downvotes', distinct=True)
         )
+
+        comments = []
+        for c in comments_qs:
+            if nq in _strip_accents(c.content or ''):
+                comments.append(c)
 
     context = {
         'query': query,   # 🔴 ojo: ahora se llama 'query'
