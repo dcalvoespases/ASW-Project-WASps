@@ -95,6 +95,11 @@
     background-color: var(--color-vote-up-strong);
     border-color: var(--color-vote-up-strong);
 }
+.post-upvote:hover:not(.disabled-vote),
+.post-upvote.disabled-vote:hover {
+    background-color: var(--color-vote-up-strong);
+    border-color: var(--color-vote-up-strong);
+}
 
 /* --- Al final del archivo para máxima prioridad --- */
 .post-upvote.voted, .vote-button.post-upvote.voted {
