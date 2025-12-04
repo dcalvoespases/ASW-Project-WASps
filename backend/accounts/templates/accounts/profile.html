@@ -102,7 +102,7 @@
             {% if user_comments %}
                 <div class="user-comments-list">
                     {% for comment in user_comments %}
-                        {% include 'comments/_comment_card.html' with comment=comment depth=0 reply_to=reply_to render_replies=False %}
+                        {% include 'comments/_comment_card.html' with comment=comment depth=0 reply_to=reply_to show_post_title=True render_replies=False %}
                     {% endfor %}
                 </div>
             {% else %}
@@ -130,7 +130,7 @@
                 {% if saved_comments %}
                     <div class="saved-comments-list">
                         {% for comment in saved_comments %}
-                            {% include 'comments/_comment_card.html' with comment=comment depth=0 reply_to=reply_to render_replies=False %}
+                            {% include 'comments/_comment_card.html' with comment=comment depth=0 reply_to=reply_to show_post_title=True render_replies=False %}
                         {% endfor %}
                     </div>
                 {% endif %}

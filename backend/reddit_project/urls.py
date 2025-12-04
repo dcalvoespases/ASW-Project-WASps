@@ -28,8 +28,12 @@ urlpatterns = [
     path('api/redoc/', SpectacularRedocView.as_view(url_name='schema'), name='redoc'),
     
     # ===== API ROUTES =====
+    path('api/users/', include('accounts.api_urls')),
     path('api/posts/', include('posts.api_urls')),
     path('api/comments/', include('comments.api_urls')),
+
+    # ===== API ROUTES =====
+    path('api/communities/', include('communities.api_urls')),
 
     # ===== FAVICON  =====
     path(
