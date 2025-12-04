@@ -55,7 +55,10 @@ class UserProfileDetailView(generics.RetrieveUpdateAPIView):
         return PublicUserSerializer
 
     def update(self, request, *args, **kwargs):
-        # Verificar que solo puede editar su propio perfil
+        # Primero verificar si el usuario existe (en get_object se verifica y lanza 404 si no existe)
+        obj = self.get_object()
+        
+        # Luego verificar que solo puede editar su propio perfil
         username = kwargs.get('username')
         if username != request.user.username:
             return Response(
