@@ -32,6 +32,9 @@ urlpatterns = [
     path('api/posts/', include('posts.api_urls')),
     path('api/comments/', include('comments.api_urls')),
 
+    # ===== API ROUTES =====
+    path('api/communities/', include('communities.api_urls')),
+
     # ===== FAVICON  =====
     path(
         'favicon.ico',
