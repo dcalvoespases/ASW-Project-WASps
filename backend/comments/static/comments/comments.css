@@ -151,6 +151,18 @@ tipografía, etc.) que estos estilos de comentarios necesitan.
   text-decoration: underline;
 }
 
+.login-link {
+  color: var(--color-wasp-yellow);
+  font-weight: 500;
+  text-decoration: none;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.login-link:hover {
+  color: var(--color-wasp-yellow-dark);
+  text-decoration: underline;
+}
+
 .new-comment-form textarea {
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -300,15 +312,55 @@ tipografía, etc.) que estos estilos de comentarios necesitan.
   border-radius: var(--radius-sm);
 }
 
-.vote-btn.upvote:hover {
+.vote-btn.upvote:hover:not(.disabled-vote) {
   opacity:1; background-color: var(--color-vote-up-strong); transform: scale(1.05);
 }
 
-.vote-btn.downvote:hover {
+.vote-btn.downvote:hover:not(.disabled-vote) {
   opacity:1; background-color: var(--color-vote-down-strong); transform: scale(1.05);
 }
 
-.vote-btn:focus-visible {
+.vote-btn.disabled-vote {
+  cursor: not-allowed;
+  opacity: 0.7 !important;
+  background-color: transparent !important;
+  border-color: transparent !important;
+  color: var(--color-text-secondary) !important;
+}
+
+.vote-btn.disabled-vote:hover,
+.vote-btn.disabled-vote:focus-visible {
+  background-color: transparent !important;
+  transform: none !important;
+  border-color: transparent !important;
+  opacity: 0.7 !important;
+}
+
+.reply-with-login {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.reply-with-login .login-interact {
+  font-size: var(--font-size-sm);
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Disabled reply button look & prevent hover effect */
+.btn-reply-link.disabled-reply {
+  cursor: not-allowed;
+  opacity: 0.6;
+  background: transparent;
+  border-radius: var(--radius-sm);
+}
+.btn-reply-link.disabled-reply:hover {
+  background: transparent;
+  color: var(--color-text-secondary);
+}
+
+.vote-btn:focus-visible:not(.disabled-vote) {
   outline: var(--focus-outline);
   outline-offset: 2px;
 }
@@ -324,14 +376,14 @@ tipografía, etc.) que estos estilos de comentarios necesitan.
   border: 1px solid var(--color-vote-down);
 }
 
-.vote-btn.voted:hover,
-.vote-btn.voted:focus-visible {
+.vote-btn.voted:hover:not(.disabled-vote),
+.vote-btn.voted:focus-visible:not(.disabled-vote) {
   background-color: var(--color-vote-up-strong);
   border-color: var(--color-vote-up-strong);
 }
 
-.vote-btn.unvoted:hover,
-.vote-btn.unvoted:focus-visible {
+.vote-btn.unvoted:hover:not(.disabled-vote),
+.vote-btn.unvoted:focus-visible:not(.disabled-vote) {
   background-color: var(--color-vote-down-strong);
   border-color: var(--color-vote-down-strong);
 }

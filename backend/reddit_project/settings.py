@@ -17,7 +17,7 @@ from dotenv import load_dotenv
 from django.contrib.messages import constants as messages
 load_dotenv()
 
-RAILWAY_URL = os.environ.get('RAILWAY_PUBLIC_DOMAIN', 'localhost')
+RAILWAY_URL = os.environ.get('RAILWAY_DOMAIN', 'localhost')
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -56,6 +56,7 @@ INSTALLED_APPS = [
     'communities',
     'rest_framework',
     'drf_spectacular',
+    'corsheaders',
     'allauth',
     'allauth.account',
     'allauth.socialaccount',
@@ -98,6 +99,7 @@ ACCOUNT_LOGOUT_REDIRECT_URL = '/'
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'corsheaders.middleware.CorsMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -294,10 +296,13 @@ LOGGING = {
     },
 }
 
-AWS_STORAGE_BUCKET_NAME = "wasps-project-media-files"
-AWS_S3_REGION_NAME = "us-east-1"
+# AWS S3 Configuration
+AWS_ACCESS_KEY_ID = os.environ.get('AWS_ACCESS_KEY_ID')
+AWS_SECRET_ACCESS_KEY = os.environ.get('AWS_SECRET_ACCESS_KEY')
+AWS_STORAGE_BUCKET_NAME = "wasps-media-files"
+AWS_S3_REGION_NAME = "eu-south-2"
 AWS_DEFAULT_ACL = None
-AWS_QUERYSTRING_AUTH = True
+AWS_QUERYSTRING_AUTH = False
 # Aumentar tiempo de cache a 1 año para imágenes estáticas (31536000 segundos)
 AWS_S3_OBJECT_PARAMETERS = {"CacheControl": "max-age=31536000"}
 AWS_S3_FILE_OVERWRITE = True
@@ -314,11 +319,15 @@ if DEBUG:
         },
     }
 else:
-    # CloudFront CDN Configuration (opcional - descomenta si tienes CloudFront configurado)
-    # AWS_CLOUDFRONT_DOMAIN = os.environ.get('AWS_CLOUDFRONT_DOMAIN', None)
-    # Si tienes CloudFront, usa: MEDIA_URL = f"https://{AWS_CLOUDFRONT_DOMAIN}/"
-    # Sino, usa S3 directo:
-    MEDIA_URL = f"https://{AWS_STORAGE_BUCKET_NAME}.s3.{AWS_S3_REGION_NAME}.amazonaws.com/"
+    # CloudFront CDN Configuration
+    AWS_CLOUDFRONT_DOMAIN = os.environ.get('AWS_CLOUDFRONT_DOMAIN', None)
+    
+    if AWS_CLOUDFRONT_DOMAIN:
+        # Si tienes CloudFront, usa CloudFront
+        MEDIA_URL = f"https://{AWS_CLOUDFRONT_DOMAIN}/"
+    else:
+        # Si no, usa S3 directo
+        MEDIA_URL = f"https://{AWS_STORAGE_BUCKET_NAME}.s3.{AWS_S3_REGION_NAME}.amazonaws.com/"
 
     STORAGES = {
         "default": {
@@ -381,3 +390,24 @@ SPECTACULAR_SETTINGS = {
         'reddit_project.schema_hooks.reorder_vote_endpoints'
     ],
 }
+
+# CORS Configuration
+# Permitir que el editor online de Swagger (editor.swagger.io) acceda a tu API
+CORS_ALLOWED_ORIGINS = [
+    'http://localhost:8000',
+    'https://editor.swagger.io',
+    f'https://{RAILWAY_URL}',
+]
+
+# Alternativa más permisiva (no recomendado para producción):
+# CORS_ALLOW_ALL_ORIGINS = True
+
+CORS_ALLOW_CREDENTIALS = True
+CORS_ALLOW_METHODS = [
+    'DELETE',
+    'GET',
+    'OPTIONS',
+    'PATCH',
+    'POST',
+    'PUT',
+]

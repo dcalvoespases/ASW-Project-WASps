@@ -1,13 +1,14 @@
-from rest_framework import generics, permissions, status
+from rest_framework import generics, permissions, status, parsers
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.parsers import JSONParser
 from django.shortcuts import get_object_or_404
-from drf_spectacular.utils import extend_schema, OpenApiResponse, OpenApiExample, OpenApiParameter
+from drf_spectacular.utils import extend_schema, OpenApiResponse, OpenApiExample, OpenApiParameter, OpenApiTypes
 from .models import Comment
 from posts.models import Post
 from .serializers import CommentSerializer, CommentCreateSerializer
 from reddit_project.serializers import ErrorSerializer, ValidationErrorSerializer
+from .utils import compute_descendant_counts
 
 class IsOwnerOrReadOnly(permissions.BasePermission):
     def has_object_permission(self, request, view, obj):
@@ -59,7 +60,7 @@ class CommentListCreateView(generics.ListCreateAPIView):
     def perform_create(self, serializer):
         post_id = self.kwargs.get('post_id')
         post = get_object_or_404(Post, pk=post_id)
-        serializer.save(post=post)
+        serializer.save(post=post, user=self.request.user)
 
     @extend_schema(
         summary="List comments for a post",
@@ -105,17 +106,17 @@ class CommentListCreateView(generics.ListCreateAPIView):
         responses={
             201: CommentCreateSerializer,
             400: OpenApiResponse(
-                response=ErrorSerializer, 
+                response=ErrorSerializer,
                 description="Bad Request - Invalid data",
                 examples=[OpenApiExample('errorExample', value={'message': 'Bad Request - Invalid data'})]
             ),
             401: OpenApiResponse(
-                response=ErrorSerializer, 
-                description="Unauthorized",
-                examples=[OpenApiExample('errorExample', value={'message': 'Unauthorized'})]
+                response=ErrorSerializer,
+                description="Unauthorized - Authentication required",
+                examples=[OpenApiExample('errorExample', value={'message': 'Unauthorized - Authentication required'})]
             ),
             404: OpenApiResponse(
-                response=ErrorSerializer, 
+                response=ErrorSerializer,
                 description="Not Found - Post does not exist",
                 examples=[OpenApiExample('errorExample', value={'message': 'Not Found - Post does not exist'})]
             )
@@ -130,3 +131,390 @@ class CommentListCreateView(generics.ListCreateAPIView):
     )
     def post(self, request, *args, **kwargs):
         return super().post(request, *args, **kwargs)
+
+class CommentDetailView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = Comment.objects.all()
+    serializer_class = CommentSerializer
+    permission_classes = [permissions.IsAuthenticatedOrReadOnly, IsOwnerOrReadOnly]
+    parser_classes = [parsers.JSONParser]
+    http_method_names = ['put', 'delete', 'head', 'options']
+
+    @extend_schema(
+        summary="Update a comment",
+        description="Update a comment. Requires authentication. Only the owner can update it.",
+        responses={
+            200: CommentSerializer,
+            400: OpenApiResponse(
+                response=ErrorSerializer,
+                description="Bad Request - Invalid data",
+                examples=[OpenApiExample('errorExample', value={'message': 'Bad Request - Invalid data'})]
+            ),
+            401: OpenApiResponse(
+                response=ErrorSerializer,
+                description="Unauthorized - Authentication required",
+                examples=[OpenApiExample('errorExample', value={'message': 'Unauthorized - Authentication required'})]
+            ),
+            403: OpenApiResponse(
+                response=ErrorSerializer,
+                description="Forbidden - You are not the owner",
+                examples=[OpenApiExample('errorExample', value={'message': 'Forbidden - You are not the owner'})]
+            ),
+            404: OpenApiResponse(
+                response=ErrorSerializer,
+                description="Not Found - Comment does not exist",
+                examples=[OpenApiExample('errorExample', value={'message': 'Not Found - Comment does not exist'})]
+            )
+        }
+    )
+    def put(self, request, *args, **kwargs):
+        return super().put(request, *args, **kwargs)
+
+    @extend_schema(
+        summary="Delete a comment",
+        description="Delete a comment. Requires authentication. Only the owner can delete it.",
+        responses={
+            204: OpenApiResponse(description="No Content - Successfully deleted"),
+            401: OpenApiResponse(
+                response=ErrorSerializer,
+                description="Unauthorized - Authentication required",
+                examples=[OpenApiExample('errorExample', value={'message': 'Unauthorized - Authentication required'})]
+            ),
+            403: OpenApiResponse(
+                response=ErrorSerializer,
+                description="Forbidden - You are not the owner",
+                examples=[OpenApiExample('errorExample', value={'message': 'Forbidden - You are not the owner'})]
+            ),
+            404: OpenApiResponse(
+                response=ErrorSerializer,
+                description="Not Found - Comment does not exist",
+                examples=[OpenApiExample('errorExample', value={'message': 'Not Found - Comment does not exist'})]
+            )
+        }
+    )
+    def delete(self, request, *args, **kwargs):
+        return super().delete(request, *args, **kwargs)
+
+
+class AllCommentsListView(generics.ListCreateAPIView):
+    """Reply a comment. Requires authentication."""
+    serializer_class = CommentSerializer
+    permission_classes = [permissions.IsAuthenticated]
+    parser_classes = [parsers.JSONParser]
+
+    def get_queryset(self):
+        queryset = Comment.objects.select_related('post', 'user').all()
+
+        search = self.request.query_params.get('search')
+        if search:
+            queryset = queryset.filter(content__icontains=search)
+
+        subscribed = self.request.query_params.get('subscribed')
+        if subscribed is not None and subscribed.lower() == 'true':
+            if self.request.user.is_authenticated:
+                subscribed_communities = self.request.user.subscribed_communities.all()
+                queryset = queryset.filter(post__community__in=subscribed_communities)
+            else:
+                return queryset.none()
+
+        sort = self.request.query_params.get('sort', 'newest')
+        if sort == 'oldest':
+            queryset = queryset.order_by('created_at')
+        elif sort == 'best':
+            from django.db.models import Count
+            queryset = queryset.annotate(
+                upvote_count=Count('upvotes'),
+                downvote_count=Count('downvotes')
+            ).order_by('-upvote_count', 'downvote_count')
+        elif sort == 'most_commented':
+            all_comments = list(queryset)
+            counts = compute_descendant_counts(all_comments)
+            sorted_comments = sorted(
+                all_comments,
+                key=lambda c: (-counts.get(c.id, 0), -c.created_at.timestamp())
+            )
+            return sorted_comments
+        else:
+            queryset = queryset.order_by('-created_at')
+
+        return queryset
+
+    def list(self, request, *args, **kwargs):
+        sort = request.query_params.get('sort', 'newest')
+        allowed_sorts = {'newest', 'oldest', 'most_commented', 'best'}
+        if sort not in allowed_sorts:
+            return Response({'detail': 'Invalid sort parameter'}, status=status.HTTP_400_BAD_REQUEST)
+
+        subscribed = request.query_params.get('subscribed')
+        if subscribed is not None and subscribed.lower() not in ('true', 'false'):
+            return Response({'detail': 'Invalid subscribed parameter; use true or false'}, status=status.HTTP_400_BAD_REQUEST)
+
+        limit = request.query_params.get('limit')
+        page = request.query_params.get('page')
+
+        if limit is None:
+            return super().list(request, *args, **kwargs)
+        
+        try:
+            limit_int = int(limit)
+            if limit_int <= 0:
+                raise ValueError()
+        except (TypeError, ValueError):
+            return Response({'detail': 'Invalid limit parameter; must be a positive integer'}, status=status.HTTP_400_BAD_REQUEST)
+
+        if page is None:
+            page_int = 1
+        else:
+            try:
+                page_int = int(page)
+                if page_int <= 0:
+                    raise ValueError()
+            except (TypeError, ValueError):
+                return Response({'detail': 'Invalid page parameter; must be a positive integer'}, status=status.HTTP_400_BAD_REQUEST)
+
+        qs_or_list = self.get_queryset()
+
+        start = (page_int - 1) * limit_int
+        end = start + limit_int
+
+        if isinstance(qs_or_list, list):
+            page_slice = qs_or_list[start:end]
+        else:
+
+            page_slice = qs_or_list[start:end]
+
+        serializer = self.get_serializer(page_slice, many=True)
+        return Response(serializer.data)
+
+    @extend_schema(
+        summary="Reply a comment",
+        request=CommentSerializer,
+        responses={
+            201: CommentSerializer,
+            400: OpenApiResponse(
+                response=ErrorSerializer,
+                description="Bad Request - Invalid data",
+                examples=[OpenApiExample('errorExample', value={'message': 'Bad Request - Invalid data'})]
+            ),
+            401: OpenApiResponse(
+                response=ErrorSerializer,
+                description="Unauthorized - Authentication required",
+                examples=[OpenApiExample('errorExample', value={'message': 'Unauthorized - Authentication required'})]
+            ),
+            403: OpenApiResponse(
+                response=ErrorSerializer,
+                description="Forbidden - You are not allowed to reply",
+                examples=[OpenApiExample('errorExample', value={'message': 'Forbidden - You are not allowed to reply'})]
+            ),
+            404: OpenApiResponse(
+                response=ErrorSerializer,
+                description="Not Found - Parent comment does not exist",
+                examples=[OpenApiExample('errorExample', value={'message': 'Not Found - Parent comment does not exist'})]
+            )
+        }
+    )
+    def post(self, request, *args, **kwargs):
+        data = request.data.copy() if hasattr(request, 'data') else {}
+
+        parent_id = data.get('parent')
+        if parent_id is None:
+            return Response({'detail': 'parent is required to create a reply via this endpoint'}, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            parent_id_int = int(parent_id)
+        except (TypeError, ValueError):
+            return Response({'detail': 'Invalid parent id; must be an integer'}, status=status.HTTP_400_BAD_REQUEST)
+
+        parent = Comment.objects.filter(pk=parent_id_int).first()
+        if not parent:
+            return Response({'detail': 'Parent comment not found'}, status=status.HTTP_404_NOT_FOUND)
+
+        data['post'] = parent.post.id
+
+        serializer = CommentSerializer(data=data, context={'request': request})
+        if serializer.is_valid():
+            serializer.save(parent=parent, post=parent.post, user=request.user)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    @extend_schema(
+        summary="List all comments",
+        description="Retrieve a list of all comments.",
+        parameters=[
+            OpenApiParameter(name='search', description='Search in comment body', required=False, type=OpenApiTypes.STR),
+            OpenApiParameter(name='sort', description='Sort comments by: newest (default), oldest, most_commented, best', required=False, type=OpenApiTypes.STR, enum=['newest', 'oldest', 'most_commented', 'best']),
+            OpenApiParameter(name='subscribed', description='Filter by subscribed communities (true/false)', required=False, type=OpenApiTypes.BOOL),
+            OpenApiParameter(name='limit', description='Number of comments per page (positive integer).', required=False, type=OpenApiTypes.INT),
+            OpenApiParameter(name='page', description='A page number within the paginated result set.', required=False, type=OpenApiTypes.INT),
+        ],
+        responses={
+            200: CommentSerializer(many=True),
+            400: OpenApiResponse(
+                response=ErrorSerializer,
+                description="Bad Request - Invalid parameters",
+                examples=[OpenApiExample('errorExample', value={'message': 'Bad Request - Invalid parameters'})]
+            ),
+            401: OpenApiResponse(
+                response=ErrorSerializer,
+                description="Unauthorized - Authentication required",
+                examples=[OpenApiExample('errorExample', value={'message': 'Unauthorized - Authentication required'})]
+            )
+        }
+    )
+    def get(self, request, *args, **kwargs):
+        return super().get(request, *args, **kwargs)
+
+
+class CommentUpvoteView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+    parser_classes = [parsers.JSONParser]
+
+    @extend_schema(
+        summary="Upvote a comment",
+        description="Toggle an upvote for the authenticated user on the given comment. Requires authentication.",
+        request=None,
+        responses={
+            200: OpenApiResponse(
+                description="Upvote toggled successfully",
+                examples=[
+                    OpenApiExample('Upvoted', value={"message": "Upvoted", "vote_score": 1})
+                ]
+            ),
+            401: OpenApiResponse(
+                response=ErrorSerializer,
+                description="Unauthorized - Authentication required",
+                examples=[OpenApiExample('errorExample', value={'message': 'Unauthorized - Authentication required'})]
+            ),
+            404: OpenApiResponse(
+                response=ErrorSerializer,
+                description="Not Found - Comment does not exist",
+                examples=[OpenApiExample('errorExample', value={'message': 'Not Found - Comment does not exist'})]
+            )
+        }
+    )
+    def post(self, request, pk):
+        if request.data:
+            return Response(
+                {'detail': 'This endpoint does not accept a request body.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        comment = get_object_or_404(Comment, pk=pk)
+        user = request.user
+        
+        if user in comment.upvotes.all():
+            comment.upvotes.remove(user)
+            message = "Upvote removed"
+        else:
+            comment.upvotes.add(user)
+            comment.downvotes.remove(user)
+            message = "Upvoted"
+        
+        return Response(
+            {"message": message, "vote_score": comment.score},
+            status=status.HTTP_200_OK
+        )
+
+
+class CommentDownvoteView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+    parser_classes = [parsers.JSONParser]
+
+    @extend_schema(
+        summary="Downvote a comment",
+        description="Toggle a downvote for the authenticated user on the given comment. Requires authentication.",
+        request=None,
+        responses={
+            200: OpenApiResponse(
+                description="Downvote toggled successfully",
+                examples=[
+                    OpenApiExample('Downvoted', value={"message": "Downvoted", "vote_score": -1})
+                ]
+            ),
+            401: OpenApiResponse(
+                response=ErrorSerializer,
+                description="Unauthorized - Authentication required",
+                examples=[OpenApiExample('errorExample', value={'message': 'Unauthorized - Authentication required'})]
+            ),
+            404: OpenApiResponse(
+                response=ErrorSerializer,
+                description="Not Found - Comment does not exist",
+                examples=[OpenApiExample('errorExample', value={'message': 'Not Found - Comment does not exist'})]
+            )
+        }
+    )
+    def post(self, request, pk):
+        if request.data:
+            return Response(
+                {'detail': 'This endpoint does not accept a request body.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        comment = get_object_or_404(Comment, pk=pk)
+        user = request.user
+        
+        if user in comment.downvotes.all():
+            comment.downvotes.remove(user)
+            message = "Downvote removed"
+        else:
+            comment.downvotes.add(user)
+            comment.upvotes.remove(user)
+            message = "Downvoted"
+        
+        return Response(
+            {"message": message, "vote_score": comment.score},
+            status=status.HTTP_200_OK
+        )
+
+
+class CommentSaveView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+    parser_classes = [parsers.JSONParser]
+
+    @extend_schema(
+        summary="Save/Unsave a comment",
+        description="Toggle save status of a comment for the current user. Requires authentication.",
+        request=None,
+        responses={
+            200: OpenApiResponse(
+                description="Save status toggled successfully",
+                examples=[
+                    OpenApiExample('Saved', value={"message": "Comment saved", "is_saved": True})
+                ]
+            ),
+            401: OpenApiResponse(
+                response=ErrorSerializer,
+                description="Unauthorized - Authentication required",
+                examples=[OpenApiExample('errorExample', value={'message': 'Unauthorized - Authentication required'})]
+            ),
+            404: OpenApiResponse(
+                response=ErrorSerializer,
+                description="Not Found - Comment does not exist",
+                examples=[OpenApiExample('errorExample', value={'message': 'Not Found - Comment does not exist'})]
+            )
+        }
+    )
+    def post(self, request, pk):
+        if request.data:
+            return Response(
+                {'detail': 'This endpoint does not accept a request body.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+
+        comment = get_object_or_404(Comment, pk=pk)
+        user = request.user
+
+
+        if user in comment.saved_by.all():
+            comment.saved_by.remove(user)
+            saved = False
+            message = "Comment unsaved"
+        else:
+            comment.saved_by.add(user)
+            saved = True
+            message = "Comment saved"
+
+        return Response(
+            {"message": message, "is_saved": saved},
+            status=status.HTTP_200_OK
+        )

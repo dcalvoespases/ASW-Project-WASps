@@ -107,7 +107,6 @@ def profile_edit(request, username):
     return render(request, 'accounts/profile_edit.html', context)
 
 
-@login_required
 def profile(request, username):
     """
     CONTROLLER ACTION: profile
