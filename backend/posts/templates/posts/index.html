@@ -28,7 +28,7 @@
                 <button type="submit" name="scope" value="local" class="btn {% if scope == 'local' %}active{% endif %}">
                     Local
                 </button>
-                <button type="submit" name="scope" value="subscribed" class="btn {% if scope == 'subscribed' %}active{% endif %}">
+                <button type="submit" name="scope" value="subscribed" class="btn {% if scope == 'subscribed' %}active{% endif %}" {% if not user.is_authenticated %}disabled title="Inicia sesión para ver tus comunidades suscritas"{% endif %}>
                     Suscritos
                 </button>
             </div>
