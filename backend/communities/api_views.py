@@ -59,7 +59,6 @@ class CommunityListCreateView(generics.ListCreateAPIView):
         if subscribed and subscribed.lower() == 'true':
             queryset = queryset.filter(subscribers=self.request.user)
 
-        # Lógica para 'sort'
         sort = self.request.query_params.get('sort', 'members')
         if sort == 'newest':
             queryset = queryset.order_by('-created_at')
@@ -102,7 +101,6 @@ class CommunityListCreateView(generics.ListCreateAPIView):
         community.subscribers.add(self.request.user)
 
 
-# ... (El resto de clases Detail, PostList, etc. se quedan exactamente igual que antes) ...
 class CommunityDetailView(generics.RetrieveAPIView):
     queryset = Community.objects.all()
     serializer_class = CommunitySerializer
@@ -191,6 +189,10 @@ class CommunitySubscribeView(APIView):
         description="Unsubscribe from a community.",
         responses={
             204: OpenApiResponse(description="Unsubscribed successfully (No Content)"),
+            400: OpenApiResponse(
+                response=ErrorSerializer, 
+                description="Bad Request (Owner cannot unsubscribe)"
+            ),
             401: OpenApiResponse(response=ErrorSerializer, description="Unauthenticated"),
             403: OpenApiResponse(response=ErrorSerializer, description="Forbidden"),
             404: OpenApiResponse(response=ErrorSerializer, description="Not Found"),
@@ -199,5 +201,10 @@ class CommunitySubscribeView(APIView):
     def delete(self, request, slug):
         """Unsubscribe from a community"""
         community = get_object_or_404(Community, slug=slug)
+        if community.owner == request.user:
+            return Response(
+                {'detail': 'Cannot unsuscribe from your own community.'}, 
+                status=status.HTTP_400_BAD_REQUEST
+            )
         community.subscribers.remove(request.user)
         return Response(status=status.HTTP_204_NO_CONTENT)
