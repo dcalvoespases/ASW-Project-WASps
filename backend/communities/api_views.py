@@ -31,7 +31,7 @@ class CommunityListCreateView(generics.ListCreateAPIView):
                 description='Sort communities', 
                 required=False, 
                 type=str,
-                enum=['most_members', 'mosts_posts', 'newest', 'alphabetical']
+                enum=['most_members', 'most_posts', 'newest', 'alphabetical']
             ),
             OpenApiParameter(
                 name='subscribed', 
@@ -43,7 +43,16 @@ class CommunityListCreateView(generics.ListCreateAPIView):
         ],
         responses={
             200: CommunitySerializer(many=True),
-            401: OpenApiResponse(response=ErrorSerializer, description="Unauthenticated"),
+            401: OpenApiResponse(
+                response=ErrorSerializer, 
+                description="Unauthorized - Authentication required",
+                examples=[OpenApiExample('errorExample', value={'message': 'Unauthorized'})]
+            ),
+            404: OpenApiResponse(
+                response=ErrorSerializer, 
+                description="Not Found - No communities match the criteria",
+                examples=[OpenApiExample('errorExample', value={'message': 'Not Found'})]
+            )
         }
     )
     def get(self, request, *args, **kwargs):
@@ -59,26 +68,43 @@ class CommunityListCreateView(generics.ListCreateAPIView):
         if subscribed and subscribed.lower() == 'true':
             queryset = queryset.filter(subscribers=self.request.user)
 
-        sort = self.request.query_params.get('sort', 'members')
+        sort = self.request.query_params.get('sort', 'most_members')
         if sort == 'newest':
             queryset = queryset.order_by('-created_at')
         elif sort == 'alphabetical':
             queryset = queryset.order_by('name')
-        elif sort == 'posts':
+        elif sort == 'most_posts':
             queryset = queryset.order_by('-posts_count', 'name')
-        else:
+        else: 
             queryset = queryset.order_by('-subscribers_count', 'name')
         return queryset
 
     @extend_schema(
         summary="Create a new community",
-        description="Create a new community.",
+        description="Create a new community. Accepts multipart/form-data for avatar/banner uploads.",
         request={'multipart/form-data': CommunitySerializer},
         responses={
             201: CommunitySerializer,
-            400: OpenApiResponse(response=ErrorSerializer, description="Bad Request"),
-            401: OpenApiResponse(response=ErrorSerializer, description="Unauthenticated"),
-            403: OpenApiResponse(response=ErrorSerializer, description="Forbidden"),
+            400: OpenApiResponse(
+                response=ErrorSerializer, 
+                description="Bad Request - Invalid data",
+                examples=[OpenApiExample('errorExample', value={'message': 'Bad Request'})]
+            ),
+            401: OpenApiResponse(
+                response=ErrorSerializer, 
+                description="Unauthorized - Authentication required",
+                examples=[OpenApiExample('errorExample', value={'message': 'Unauthorized'})]
+            ),
+            403: OpenApiResponse(
+                response=ErrorSerializer, 
+                description="Forbidden",
+                examples=[OpenApiExample('errorExample', value={'message': 'Forbidden'})]
+            ),
+            404: OpenApiResponse(
+                response=ErrorSerializer, 
+                description="Not Found",
+                examples=[OpenApiExample('errorExample', value={'message': 'Not Found'})]
+            ),
         },
         examples=[
             OpenApiExample(
@@ -112,8 +138,16 @@ class CommunityDetailView(generics.RetrieveAPIView):
         description="Get details of a specific community.",
         responses={
             200: CommunitySerializer,
-            401: OpenApiResponse(response=ErrorSerializer, description="Unauthenticated"),
-            404: OpenApiResponse(response=ErrorSerializer, description="Not Found"),
+            401: OpenApiResponse(
+                response=ErrorSerializer, 
+                description="Unauthorized - Authentication required",
+                examples=[OpenApiExample('errorExample', value={'message': 'Unauthorized'})]
+            ),
+            404: OpenApiResponse(
+                response=ErrorSerializer, 
+                description="Not Found - Community does not exist",
+                examples=[OpenApiExample('errorExample', value={'message': 'Not Found'})]
+            )
         }
     )
     def get(self, request, *args, **kwargs):
@@ -129,8 +163,16 @@ class CommunityPostListView(generics.ListAPIView):
         description="Get all posts belonging to a specific community.",
         responses={
             200: PostSerializer(many=True),
-            401: OpenApiResponse(response=ErrorSerializer, description="Unauthenticated"),
-            404: OpenApiResponse(response=ErrorSerializer, description="Not Found (Community does not exist)"),
+            401: OpenApiResponse(
+                response=ErrorSerializer, 
+                description="Unauthorized - Authentication required",
+                examples=[OpenApiExample('errorExample', value={'message': 'Unauthorized'})]
+            ),
+            404: OpenApiResponse(
+                response=ErrorSerializer, 
+                description="Not Found - Community does not exist",
+                examples=[OpenApiExample('errorExample', value={'message': 'Not Found'})]
+            )
         }
     )
     def get(self, request, *args, **kwargs):
@@ -151,8 +193,16 @@ class CommunityCommentListView(generics.ListAPIView):
         description="Get all comments associated with posts in this community.",
         responses={
             200: CommentSerializer(many=True),
-            401: OpenApiResponse(response=ErrorSerializer, description="Unauthenticated"),
-            404: OpenApiResponse(response=ErrorSerializer, description="Not Found (Community does not exist)"),
+            401: OpenApiResponse(
+                response=ErrorSerializer, 
+                description="Unauthorized - Authentication required",
+                examples=[OpenApiExample('errorExample', value={'message': 'Unauthorized'})]
+            ),
+            404: OpenApiResponse(
+                response=ErrorSerializer, 
+                description="Not Found - Community does not exist",
+                examples=[OpenApiExample('errorExample', value={'message': 'Not Found'})]
+            )
         }
     )
     def get(self, request, *args, **kwargs):
@@ -173,9 +223,21 @@ class CommunitySubscribeView(APIView):
         request=None, 
         responses={
             200: OpenApiResponse(description="Subscribed successfully"),
-            401: OpenApiResponse(response=ErrorSerializer, description="Unauthenticated"),
-            403: OpenApiResponse(response=ErrorSerializer, description="Forbidden"),
-            404: OpenApiResponse(response=ErrorSerializer, description="Not Found"),
+            401: OpenApiResponse(
+                response=ErrorSerializer, 
+                description="Unauthorized - Authentication required",
+                examples=[OpenApiExample('errorExample', value={'message': 'Unauthorized'})]
+            ),
+            403: OpenApiResponse(
+                response=ErrorSerializer, 
+                description="Forbidden",
+                examples=[OpenApiExample('errorExample', value={'message': 'Forbidden'})]
+            ),
+            404: OpenApiResponse(
+                response=ErrorSerializer, 
+                description="Not Found - Community does not exist",
+                examples=[OpenApiExample('errorExample', value={'message': 'Not Found'})]
+            )
         }
     )
     def post(self, request, slug):
@@ -191,11 +253,24 @@ class CommunitySubscribeView(APIView):
             204: OpenApiResponse(description="Unsubscribed successfully (No Content)"),
             400: OpenApiResponse(
                 response=ErrorSerializer, 
-                description="Bad Request (Owner cannot unsubscribe)"
+                description="Bad Request - Owner cannot unsubscribe",
+                examples=[OpenApiExample('errorExample', value={'message': 'Cannot unsubscribe from your own community.'})]
             ),
-            401: OpenApiResponse(response=ErrorSerializer, description="Unauthenticated"),
-            403: OpenApiResponse(response=ErrorSerializer, description="Forbidden"),
-            404: OpenApiResponse(response=ErrorSerializer, description="Not Found"),
+            401: OpenApiResponse(
+                response=ErrorSerializer, 
+                description="Unauthorized - Authentication required",
+                examples=[OpenApiExample('errorExample', value={'message': 'Unauthorized'})]
+            ),
+            403: OpenApiResponse(
+                response=ErrorSerializer, 
+                description="Forbidden",
+                examples=[OpenApiExample('errorExample', value={'message': 'Forbidden'})]
+            ),
+            404: OpenApiResponse(
+                response=ErrorSerializer, 
+                description="Not Found - Community does not exist",
+                examples=[OpenApiExample('errorExample', value={'message': 'Not Found'})]
+            )
         }
     )
     def delete(self, request, slug):
@@ -203,7 +278,7 @@ class CommunitySubscribeView(APIView):
         community = get_object_or_404(Community, slug=slug)
         if community.owner == request.user:
             return Response(
-                {'detail': 'Cannot unsuscribe from your own community.'}, 
+                {'detail': 'Cannot unsubscribe from your own community.'}, 
                 status=status.HTTP_400_BAD_REQUEST
             )
         community.subscribers.remove(request.user)
