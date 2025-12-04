@@ -127,12 +127,17 @@
         {% endif %}
         <!-- Comentarios: ir al detalle del post; si hay comentarios anclar al primero -->
         {% if post.comments.exists %}
-            {% with first_comment=post.comments.first %}
-                <a href="{% url 'posts_show' post.id %}?view=comments#comment-{{ first_comment.id }}" class="comments-button" title="Comentarios" style="display: inline-flex; align-items: center; gap: 4px;">
+            {% if post.first_comment_id %}
+                <a href="{% url 'posts_show' post.id %}?view=comments&sort={{ comments_sort }}#comment-{{ post.first_comment_id }}" class="comments-button" title="Comentarios" style="display: inline-flex; align-items: center; gap: 4px;">
                     <img src="{% static 'posts/images/comment_icon.png' %}" alt="Comentarios" width="24" height="20">
                     <span class="comments-count" style="margin-left: 2px;">{{ post.comments.count }}</span>
                 </a>
-            {% endwith %}
+            {% else %}
+                <a href="{% url 'posts_show' post.id %}?view=comments&sort={{ comments_sort }}" class="comments-button" title="Comentarios" style="display: inline-flex; align-items: center; gap: 4px;">
+                    <img src="{% static 'posts/images/comment_icon.png' %}" alt="Comentarios" width="24" height="20">
+                    <span class="comments-count" style="margin-left: 2px;">{{ post.comments.count }}</span>
+                </a>
+            {% endif %}
         {% else %}
             <a href="{% url 'posts_show' post.id %}?view=comments" class="comments-button" title="Comentarios" style="display: inline-flex; align-items: center; gap: 4px;">
                 <img src="{% static 'posts/images/comment_icon.png' %}" alt="Comentarios" width="24" height="20">
