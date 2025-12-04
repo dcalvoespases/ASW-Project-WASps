@@ -27,6 +27,19 @@
                         {{ post.title }}
                     </a>
                 </h3>
+                <!-- Votos en esquina superior derecha -->
+                <div class="post-stats-topright">
+                    {% if post.upvotes_count > 0 %}
+                        <span class="post-upvotes" title="Upvotes: {{ post.upvotes_count }}">
+                            ▲ {{ post.upvotes_count }}
+                        </span>
+                    {% endif %}
+                    {% if post.downvotes_count > 0 %}
+                        <span class="post-downvotes" title="Downvotes: {{ post.downvotes_count }}">
+                            ▼ {{ post.downvotes_count }}
+                        </span>
+                    {% endif %}
+                </div>
             </div>
 
             <!-- URL del post (si existe) -->
