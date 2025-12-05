@@ -1,0 +1,41 @@
+:root {
+  --color-primary: #2180a1;
+  --color-primary-hover: #1a7490;
+  --color-background: #fcfcf9;
+  --color-surface: #ffffff;
+  --color-text: #134252;
+  --color-text-secondary: #626c71;
+  --color-border: #e0e0e0;
+  --color-error: #c0152f;
+  --color-success: #218081;
+
+  --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-size-base: 14px;
+  --spacing-lg: 16px;
+  --radius-md: 8px;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  color: var(--color-text);
+  background-color: var(--color-background);
+}
+
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: inherit;
+}
