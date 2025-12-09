@@ -1,14 +1,27 @@
+import type { ReactNode } from 'react'
 import { createBrowserRouter, RouteObject } from 'react-router-dom'
 import ProtectedRoute from '@/shared/components/ProtectedRoute'
+import { Navbar } from '@/shared/components/Navbar'
+import PostsList from '@/features/posts/pages/PostsList'
 
-// Rutas públicas (sin importar aún, las crearemos después)
-// Por ahora usamos placeholders para testing
+// Layout principal con Navbar
+// eslint-disable-next-line react-refresh/only-export-components
+const MainLayout = ({ children }: { children: ReactNode }) => (
+  <div>
+    <Navbar />
+    {children}
+  </div>
+)
 
 const routes: RouteObject[] = [
   // ===== RUTAS PÚBLICAS =====
   {
     path: '/',
-    element: <div className="p-8"><h1>Home Page (próximamente)</h1></div>,
+    element: (
+      <MainLayout>
+        <PostsList />
+      </MainLayout>
+    ),
   },
   {
     path: '/login',
@@ -20,56 +33,78 @@ const routes: RouteObject[] = [
   },
   {
     path: '/communities',
-    element: <div className="p-8"><h1>Communities Page (próximamente)</h1></div>,
+    element: (
+      <MainLayout>
+        <div className="p-8"><h1>Communities Page (próximamente)</h1></div>
+      </MainLayout>
+    ),
   },
   {
     path: '/communities/:id',
-    element: <div className="p-8"><h1>Community Detail Page (próximamente)</h1></div>,
+    element: (
+      <MainLayout>
+        <div className="p-8"><h1>Community Detail Page (próximamente)</h1></div>
+      </MainLayout>
+    ),
   },
   {
     path: '/posts/:id',
-    element: <div className="p-8"><h1>Post Detail Page (próximamente)</h1></div>,
+    element: (
+      <MainLayout>
+        <div className="p-8"><h1>Post Detail Page (próximamente)</h1></div>
+      </MainLayout>
+    ),
   },
 
   // ===== RUTAS PROTEGIDAS =====
   {
     path: '/profile',
     element: (
-      <ProtectedRoute>
-        <div className="p-8"><h1>Profile Page (próximamente)</h1></div>
-      </ProtectedRoute>
+      <MainLayout>
+        <ProtectedRoute>
+          <div className="p-8"><h1>Profile Page (próximamente)</h1></div>
+        </ProtectedRoute>
+      </MainLayout>
     ),
   },
   {
     path: '/profile/edit',
     element: (
-      <ProtectedRoute>
-        <div className="p-8"><h1>Profile Edit Page (próximamente)</h1></div>
-      </ProtectedRoute>
+      <MainLayout>
+        <ProtectedRoute>
+          <div className="p-8"><h1>Profile Edit Page (próximamente)</h1></div>
+        </ProtectedRoute>
+      </MainLayout>
     ),
   },
   {
     path: '/posts/new',
     element: (
-      <ProtectedRoute>
-        <div className="p-8"><h1>Create Post Page (próximamente)</h1></div>
-      </ProtectedRoute>
+      <MainLayout>
+        <ProtectedRoute>
+          <div className="p-8"><h1>Create Post Page (próximamente)</h1></div>
+        </ProtectedRoute>
+      </MainLayout>
     ),
   },
   {
     path: '/posts/:id/edit',
     element: (
-      <ProtectedRoute>
-        <div className="p-8"><h1>Edit Post Page (próximamente)</h1></div>
-      </ProtectedRoute>
+      <MainLayout>
+        <ProtectedRoute>
+          <div className="p-8"><h1>Edit Post Page (próximamente)</h1></div>
+        </ProtectedRoute>
+      </MainLayout>
     ),
   },
   {
     path: '/communities/new',
     element: (
-      <ProtectedRoute>
-        <div className="p-8"><h1>Create Community Page (próximamente)</h1></div>
-      </ProtectedRoute>
+      <MainLayout>
+        <ProtectedRoute>
+          <div className="p-8"><h1>Create Community Page (próximamente)</h1></div>
+        </ProtectedRoute>
+      </MainLayout>
     ),
   },
 

@@ -395,8 +395,19 @@ SPECTACULAR_SETTINGS = {
 # Permitir que el editor online de Swagger (editor.swagger.io) acceda a tu API
 CORS_ALLOWED_ORIGINS = [
     'http://localhost:8000',
+    'http://localhost:3000',
     'https://editor.swagger.io',
     f'https://{RAILWAY_URL}',
+]
+# Permitir envío de credenciales desde el frontend (cookies, Authorization header)
+CORS_ALLOW_CREDENTIALS = True
+
+# Asegurar que headers comunes como Authorization y Content-Type están permitidos
+from corsheaders.defaults import default_headers
+
+CORS_ALLOW_HEADERS = list(default_headers) + [
+    'authorization',
+    'content-type',
 ]
 
 # Alternativa más permisiva (no recomendado para producción):
