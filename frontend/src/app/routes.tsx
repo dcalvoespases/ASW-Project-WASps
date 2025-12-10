@@ -2,20 +2,24 @@ import type { ReactElement } from 'react'
 import { createBrowserRouter, RouteObject, Outlet } from 'react-router-dom'
 import ProtectedRoute from '@/shared/components/ProtectedRoute'
 import { Navbar } from '@/shared/components/Navbar'
+import { Footer } from '@/shared/components/Footer'
 
 // Importaciones de páginas (simuladas o reales)
 import PostsList from '@/features/posts/pages/PostsList'
 import LoginPage from '@/features/accounts/pages/LoginPage'
 
-// 1. Layout Principal: Contiene el Navbar y el Outlet donde se cargan las páginas
+// 1. Layout Principal: Contiene el Navbar, contenido, y Footer
 // eslint-disable-next-line react-refresh/only-export-components
 const MainLayout = (): ReactElement => (
-  <div className="min-h-screen bg-gray-50">
+  <div className="app-container">
     <Navbar />
-    <main className="container mx-auto py-4">
-      {/* Las rutas hijas se renderizan aquí dinámicamente */}
-      <Outlet />
-    </main>
+    <div className="main-layout">
+      <main>
+        {/* Las rutas hijas se renderizan aquí dinámicamente */}
+        <Outlet />
+      </main>
+    </div>
+    <Footer />
   </div>
 )
 
