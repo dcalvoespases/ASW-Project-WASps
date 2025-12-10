@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 
 from django.core.management.base import BaseCommand, CommandError
@@ -8,64 +9,86 @@ from accounts.models import CustomUser
 
 
 class Command(BaseCommand):
-    help = 'Crea o actualiza usuarios de desarrollo desde un JSON (email, username, api_key, name).'
+    help = 'Sincroniza usuarios mock desde mock_users.json en la raíz del proyecto'
 
     def add_arguments(self, parser):
         parser.add_argument(
-            '--file', '-f', type=str, default='dev/mock_users.json',
-            help='Ruta al archivo JSON con usuarios de mock.'
+            '--file', '-f', type=str, default=None,
+            help='Ruta al archivo JSON con usuarios de mock (si no se proporciona, busca en raíz).'
         )
 
     def handle(self, *args, **options):
-        file_path = Path(options['file'])
-        if not file_path.exists():
-            raise CommandError(f'File not found: {file_path}')
+        from django.conf import settings
+
+        # Determinar ruta del JSON
+        if options['file']:
+            json_path = options['file']
+        else:
+            # El JSON está dos niveles arriba de settings.BASE_DIR (backend/)
+            # Estructura: root/dev/mock_users.json y root/backend/settings.py
+            json_path = os.path.join(settings.BASE_DIR.parent, 'dev', 'mock_users.json')
+
+        self.stdout.write(f"📂 Buscando JSON en: {json_path}")
+
+        if not os.path.exists(json_path):
+            raise CommandError(f'❌ No se encontró el archivo: {json_path}')
 
         try:
-            data = json.loads(file_path.read_text(encoding='utf-8'))
+            with open(json_path, 'r', encoding='utf-8') as f:
+                users_data = json.load(f)
         except Exception as e:
-            raise CommandError(f'Error reading JSON file: {e}')
+            raise CommandError(f'❌ Error leyendo JSON: {e}')
 
-        created = 0
-        updated = 0
+        count_created = 0
+        count_updated = 0
 
         with transaction.atomic():
-            for entry in data:
-                email = entry.get('email')
-                username = entry.get('username')
-                api_key = entry.get('api_key')
-                name = entry.get('name', '')
+            for u_data in users_data:
+                username = u_data.get('username')
+                email = u_data.get('email')
+                api_key = u_data.get('api_key')
+                name = u_data.get('name', '')
 
-                if not email or not username or not api_key:
-                    self.stdout.write(self.style.WARNING(f'Skipping invalid entry: {entry}'))
+                if not username or not email or not api_key:
+                    self.stdout.write(self.style.WARNING(f'⚠️  Entrada incompleta (saltada): {u_data}'))
                     continue
 
-                user, created_flag = CustomUser.objects.get_or_create(
+                # Buscamos por email (más robusto que username)
+                user, created = CustomUser.objects.get_or_create(
                     email=email,
-                    defaults={'username': username, 'name': name}
+                    defaults={
+                        'username': username,
+                        'name': name,
+                        'api_key': api_key,
+                    }
                 )
 
+                # Verificar si necesitamos actualizar username, name o api_key
                 changed = False
                 if user.username != username:
                     user.username = username
                     changed = True
-
+                if user.name != name:
+                    user.name = name
+                    changed = True
                 if user.api_key != api_key:
                     user.api_key = api_key
                     changed = True
 
-                if name and user.name != name:
-                    user.name = name
-                    changed = True
-
                 if changed:
                     user.save()
+                    if not created:
+                        count_updated += 1
+                        self.stdout.write(f"   ✏️  Token/datos actualizados para: {username}")
 
-                if created_flag:
-                    created += 1
-                    self.stdout.write(self.style.SUCCESS(f'Created user: {username} ({email})'))
-                else:
-                    updated += 1
-                    self.stdout.write(self.style.SUCCESS(f'Updated user: {username} ({email})'))
+                if created:
+                    user.set_unusable_password()  # No password login
+                    user.save()
+                    count_created += 1
+                    self.stdout.write(self.style.SUCCESS(f"   ✨ Usuario creado: {username}"))
 
-        self.stdout.write(self.style.NOTICE(f'Done. Created: {created}, Updated: {updated}'))
+        self.stdout.write(
+            self.style.SUCCESS(
+                f'✅ Sincronización completa. Creados: {count_created}, Actualizados: {count_updated}'
+            )
+        )

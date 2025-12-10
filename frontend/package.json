@@ -4,8 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc && vite build",
+    "gen:mock-users": "node ../scripts/generateMockUsers.js",
+    "dev": "npm run gen:mock-users && vite",
+    "build": "npm run gen:mock-users && tsc && vite build",
     "preview": "vite preview",
     "lint": "eslint src --ext .ts,.tsx",
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\"",
