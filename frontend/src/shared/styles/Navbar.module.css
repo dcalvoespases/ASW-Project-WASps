@@ -1,0 +1,94 @@
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  height: 58px;
+  background: linear-gradient(135deg, #1A1A1B 0%, #0A0A0A 100%);
+  border-bottom: 3px solid var(--color-wasp-yellow);
+  box-shadow: var(--shadow-soft);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.headerContent {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 100%;
+  flex: 1;
+}
+
+.logoLink {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.headerLogoImg {
+  height: 38px;
+  width: auto;
+  object-fit: contain;
+}
+
+.headerTitle {
+  color: var(--color-wasp-yellow);
+  font-size: 32px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  text-shadow: 0 0 20px rgba(245, 184, 0, 0.3);
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: 16px;
+}
+
+.headerRight {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+}
+
+.btn {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.btnPrimary {
+  background-color: var(--color-wasp-yellow);
+  color: #000;
+}
+
+.btnPrimary:hover {
+  background-color: var(--color-wasp-yellow-light);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(245, 184, 0, 0.3);
+}
+
+.btnSecondary {
+  background-color: transparent;
+  color: var(--color-text-primary);
+  border: 2px solid var(--color-border);
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
+.btnSecondary:hover {
+  border-color: var(--color-wasp-yellow-dark);
+  color: var(--color-wasp-yellow);
+}
