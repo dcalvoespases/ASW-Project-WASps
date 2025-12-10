@@ -3,6 +3,7 @@ import { RouterProvider } from 'react-router-dom'
 import { router } from './routes'
 import { useAuthStore } from './store'
 import './App.css'
+import '../shared/styles/search.css'
 
 function App() {
   // Cargar usuario desde localStorage al iniciar
