@@ -9,37 +9,19 @@ import defaultAvatar from '@/shared/assets/images/default_avatar.png';
 export const CommunitiesList = () => {
   const [communities, setCommunities] = useState<Community[]>([]);
   const [scope, setScope] = useState('local');
-  const [sort, setSort] = useState('miembros');
+  const [sort, setSort] = useState<'alphabetical' | 'most_members' | 'most_posts' | 'newest'>('most_members');
   const [loading, setLoading] = useState(true);
   const user = useAuthStore((state) => state.user);
 
   useEffect(() => {
     fetchData();
-  }, [scope, sort]);
+  }, [scope, sort, user]);
 
   const fetchData = async () => {
     setLoading(true);
     try {
-      let sortParam: string;
-      switch(sort) {
-        case 'miembros':
-          sortParam = 'most_members';
-          break;
-        case 'publicaciones':
-          sortParam = 'most_posts';
-          break;
-        case 'nuevo':
-          sortParam = 'newest';
-          break;
-        case 'alfabetico':
-          sortParam = 'alphabetical';
-          break;
-        default:
-          sortParam = 'most_members';
-      }
-
       const data = await communityService.getAll({ 
-        sort: sortParam as any,
+        sort,
         subscribed: scope === 'suscritos'
       });
       setCommunities(data.results);
@@ -99,16 +81,17 @@ export const CommunitiesList = () => {
             <div className={styles.sortSelector}>
                 <label htmlFor="sort">Ordenar:</label>
                 <select 
-                id="sort"
-                className={styles.select}
-                name="sort"
-                value={sort}
-                onChange={(e) => setSort(e.target.value)}
+                    id="sort"
+                    className={styles.select}
+                    name="sort"
+                    value={sort}
+                    onChange={(e) => setSort(e.target.value as any)}
                 >
-                <option value="miembros">Más Miembros</option>
-                <option value="publicaciones">Más Publicaciones</option>
-                <option value="nuevo">Nuevas</option>
-                <option value="alfabetico">Alfabético (A-Z)</option>
+                    {/* CAMBIO 2: Opciones alineadas con el endpoint de comunidades */}
+                    <option value="most_members">Más Miembros</option>
+                    <option value="most_posts">Más Publicaciones</option>
+                    <option value="newest">Nuevas</option>
+                    <option value="alphabetical">Alfabético (A-Z)</option>
                 </select>
             </div>
         </div>

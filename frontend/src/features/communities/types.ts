@@ -21,3 +21,9 @@ export interface PaginatedCommunityList {
   previous: string | null;
   results: Community[];
 }
+
+export interface CommunityFilters {
+  sort?: 'newest' | 'oldest' | 'top' | 'most_members' | 'most_posts' | 'alphabetical';
+  subscribed?: boolean;
+  page?: number;
+}
