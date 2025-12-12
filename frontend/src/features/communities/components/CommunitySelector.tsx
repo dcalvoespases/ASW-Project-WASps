@@ -9,12 +9,13 @@ interface CommunitySelectorProps {
 export const CommunitySelector: React.FC<CommunitySelectorProps> = ({ onSelect, selectedCommunityId }) => {
     const [communities, setCommunities] = useState<Community[]>([]);
     const [loading, setLoading] = useState(true);
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const [searchTerm, setSearchTerm] = useState('');
 
     useEffect(() => {
         const fetchCommunities = async () => {
             try {
-                const data = await communitiesService.getCommunities({ limit: 100 }); // Fetch enough for now
+                const data = await communitiesService.getCommunities({ limit: 100 });
                 setCommunities(data.results);
             } catch (error) {
                 console.error("Failed to fetch communities", error);
@@ -31,24 +32,21 @@ export const CommunitySelector: React.FC<CommunitySelectorProps> = ({ onSelect, 
 
     return (
         <div className="community-selector">
-            <label htmlFor="community-select" className="block text-sm font-medium text-gray-700 mb-1">
-                Choose a community
-            </label>
             <select
                 id="community-select"
                 value={selectedCommunityId || ''}
                 onChange={(e) => onSelect(e.target.value)}
-                className="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border"
                 disabled={loading}
+                className="form-select" // Added class for potential global styling if needed, but parent handles it mostly
             >
-                <option value="" disabled>Select a community</option>
+                <option value="" disabled>Selecciona una comunidad</option>
                 {filteredCommunities.map((community) => (
-                    <option key={community.id} value={community.slug}>
+                    <option key={community.id} value={community.id}>
                         {community.name}
                     </option>
                 ))}
             </select>
-            {loading && <span className="text-xs text-gray-500">Loading communities...</span>}
+            {loading && <span style={{ fontSize: '12px', color: 'var(--color-text-secondary)' }}>Cargando comunidades...</span>}
         </div>
     );
 };

@@ -1,0 +1,235 @@
+import React, { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { Post, postsService } from '../services/posts.service';
+import { PostCard } from '../components/PostCard';
+
+import { useAuthStore } from '@/app/store';
+import './FeedPage.css';
+
+export const FeedPage: React.FC = () => {
+    const [posts, setPosts] = useState<Post[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [page, setPage] = useState(1);
+    const [totalPages, setTotalPages] = useState(1);
+    const [limit, setLimit] = useState(10);
+    const [searchParams, setSearchParams] = useSearchParams();
+    const { user } = useAuthStore();
+
+    // Get params from URL or defaults
+    const sort = searchParams.get('sort') || 'newest';
+    const subscribed = searchParams.get('subscribed') === 'true';
+
+    useEffect(() => {
+        const fetchPosts = async () => {
+            setLoading(true);
+            try {
+                console.log('Fetching posts with params:', { sort, subscribed: subscribed && !!user, page, limit });
+                const data = await postsService.getPosts({
+                    sort,
+                    subscribed: subscribed && !!user,
+                    page,
+                    limit
+                });
+                console.log('Posts fetched:', data);
+                setPosts(data.posts);
+                setTotalPages(Math.ceil(data.count / limit));
+            } catch (error: any) {
+                console.error("Failed to fetch posts", error);
+                console.error("Error response:", error.response?.data);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchPosts();
+    }, [sort, subscribed, user, page, limit]);
+
+    // Reset page when filters or limit change
+    useEffect(() => {
+        setPage(1);
+    }, [sort, subscribed, limit]);
+
+    const handleFeedTypeChange = (type: 'global' | 'subscribed') => {
+        setSearchParams(prev => {
+            if (type === 'subscribed') {
+                prev.set('subscribed', 'true');
+            } else {
+                prev.delete('subscribed');
+            }
+            return prev;
+        });
+    };
+
+    const handleSortChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+        const newSort = e.target.value;
+        setSearchParams(prev => {
+            prev.set('sort', newSort);
+            return prev;
+        });
+    };
+
+    const handlePageChange = (newPage: number) => {
+        if (newPage >= 1 && newPage <= totalPages) {
+            setPage(newPage);
+            window.scrollTo(0, 0);
+        }
+    };
+
+    const handleLimitChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+        const newLimit = parseInt(e.target.value, 10);
+        setLimit(newLimit);
+    };
+
+    const handleVote = async (postId: number, direction: 'up' | 'down') => {
+        if (!user) return; // Redirect to login?
+
+        // Optimistic update
+        setPosts(currentPosts =>
+            currentPosts.map(post => {
+                if (post.id === postId) {
+                    const isUp = direction === 'up';
+                    const voteValue = isUp ? 1 : -1;
+
+                    let newVote = voteValue;
+                    let scoreDiff = 0;
+
+                    if (post.user_vote === voteValue) {
+                        // Toggling off
+                        newVote = 0;
+                        scoreDiff = -voteValue;
+                    } else if (post.user_vote === 0) {
+                        // New vote
+                        newVote = voteValue;
+                        scoreDiff = voteValue;
+                    } else {
+                        // Changing vote (e.g. up to down)
+                        newVote = voteValue;
+                        scoreDiff = 2 * voteValue;
+                    }
+
+                    return {
+                        ...post,
+                        user_vote: newVote,
+                        vote_score: post.vote_score + scoreDiff
+                    };
+                }
+                return post;
+            })
+        );
+
+        try {
+            const action = direction === 'up' ? 'upvote' : 'downvote';
+            await postsService.votePost(postId, action);
+        } catch (error) {
+            console.error('Failed to vote:', error);
+        }
+    };
+
+    const handleDelete = async (postId: number) => {
+        try {
+            await postsService.deletePost(postId);
+            // Remove post from the list
+            setPosts(currentPosts => currentPosts.filter(p => p.id !== postId));
+        } catch (error) {
+            console.error('Failed to delete post:', error);
+            alert('Failed to delete post');
+        }
+    };
+
+    return (
+        <div className="feed-page">
+            <div className="feed-header">
+                <div className="feed-filters">
+                    <div className="feed-type-toggles">
+                        <button
+                            className={`feed-toggle ${!subscribed ? 'active' : ''}`}
+                            onClick={() => handleFeedTypeChange('global')}
+                        >
+                            Global
+                        </button>
+                        {user && (
+                            <button
+                                className={`feed-toggle ${subscribed ? 'active' : ''}`}
+                                onClick={() => handleFeedTypeChange('subscribed')}
+                            >
+                                Subscribed
+                            </button>
+                        )}
+                    </div>
+
+                    <div className="sort-selector">
+                        <span className="sort-label">Sort by:</span>
+                        <select
+                            value={sort}
+                            onChange={handleSortChange}
+                            className="sort-select"
+                        >
+                            <option value="newest">Newest</option>
+                            <option value="oldest">Oldest</option>
+                            <option value="most_comments">Most Comments</option>
+                            <option value="best">Best</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div className="feed-content">
+                {loading ? (
+                    <div className="loading">Loading posts...</div>
+                ) : posts.length === 0 ? (
+                    <div className="no-posts">No posts found</div>
+                ) : (
+                    <>
+                        <div className="posts-list">
+                            {posts.map(post => (
+                                <PostCard
+                                    key={post.id}
+                                    post={post}
+                                    onVote={handleVote}
+                                    onDelete={handleDelete}
+                                />
+                            ))}
+                        </div>
+
+                        <div className="pagination">
+                            {totalPages > 1 && (
+                                <>
+                                    <button
+                                        className="pagination-btn"
+                                        disabled={page === 1}
+                                        onClick={() => handlePageChange(page - 1)}
+                                    >
+                                        <span>←</span> Previous
+                                    </button>
+                                    <span className="pagination-info">
+                                        Page {page} of {totalPages}
+                                    </span>
+                                    <button
+                                        className="pagination-btn"
+                                        disabled={page === totalPages}
+                                        onClick={() => handlePageChange(page + 1)}
+                                    >
+                                        Next <span>→</span>
+                                    </button>
+                                </>
+                            )}
+                            <div className={`pagination-limit ${totalPages > 1 ? 'with-separator' : ''}`}>
+                                <label htmlFor="limit-select">Posts per page:</label>
+                                <select
+                                    id="limit-select"
+                                    value={limit}
+                                    onChange={handleLimitChange}
+                                    className="limit-select"
+                                >
+                                    <option value="10">10</option>
+                                    <option value="20">20</option>
+                                    <option value="50">50</option>
+                                </select>
+                            </div>
+                        </div>
+                    </>
+                )}
+            </div>
+        </div>
+    );
+};
