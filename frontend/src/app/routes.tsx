@@ -6,6 +6,7 @@ import { Footer } from '@/shared/components/Footer'
 
 // Importaciones de páginas (simuladas o reales)
 import PostsList from '@/features/posts/pages/PostsList'
+import { CreatePostPage } from '@/features/posts/pages/CreatePostPage'
 import LoginPage from '@/features/accounts/pages/LoginPage'
 import { CommunitiesList } from '@/features/communities/pages/CommunitiesList'
 import { CreateCommunityPage } from '@/features/communities/pages/CreateCommunityPage'; 
@@ -42,8 +43,8 @@ const routes: RouteObject[] = [
       },
       {
         // Nota: Cambiado a :slug como recomendación, pero puedes dejar :id si prefieres
-        path: '/communities/:slug', 
-        element: <CommunityDetail />
+        path: '/communities/:slug',
+        element: <div className="p-8"><h1>Community Detail Page</h1></div>,
       },
       {
         path: '/posts/:id',
@@ -69,7 +70,7 @@ const routes: RouteObject[] = [
           },
           {
             path: '/posts/new',
-            element: <div className="p-8"><h1>Create Post Page</h1></div>,
+            element: <CreatePostPage />,
           },
           {
             path: '/posts/:id/edit',
