@@ -7,6 +7,7 @@ import { Footer } from '@/shared/components/Footer'
 // Importaciones de páginas (simuladas o reales)
 import PostsList from '@/features/posts/pages/PostsList'
 import LoginPage from '@/features/accounts/pages/LoginPage'
+import { CommunitiesList } from '@/features/communities/pages/CommunitiesList'
 
 // 1. Layout Principal: Contiene el Navbar, contenido, y Footer
 // eslint-disable-next-line react-refresh/only-export-components
@@ -35,7 +36,7 @@ const routes: RouteObject[] = [
       },
       {
         path: '/communities',
-        element: <div className="p-8"><h1>Communities Page</h1></div>,
+        element: <CommunitiesList />, // <-- Aquí conectas tu componente real
       },
       {
         // Nota: Cambiado a :slug como recomendación, pero puedes dejar :id si prefieres
