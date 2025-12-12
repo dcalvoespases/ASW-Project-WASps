@@ -1,0 +1,167 @@
+/* Cabecera de la página */
+
+.container {
+  max-width: 1200px; /* Ancho máximo para que no se estire en pantallas grandes */
+  margin: 40px auto; /* 40px arriba/abajo, AUTO a los lados (esto lo centra) */
+  padding: 0 20px;   /* Un poco de espacio interno para móviles */
+  width: 100%;
+}
+
+.pageHeader {
+  margin-bottom: 24px;
+}
+
+.pageHeader h1 {
+  color: var(--color-wasp-yellow);
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+/* Barra de Filtros */
+.filtersBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding: 16px;
+  background-color: var(--color-surface);
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+}
+
+.scopeButtons {
+  display: flex;
+  gap: 8px;
+}
+
+.filterBtn {
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  background-color: transparent;
+  color: var(--color-text-secondary);
+  border: 2px solid var(--color-border);
+  border-radius: 4px;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+
+.filterBtn:hover:not(:disabled) {
+  background-color: var(--color-surface-hover);
+  border-color: var(--color-wasp-yellow-dark);
+  color: var(--color-text-primary);
+}
+
+.filterBtnActive {
+  composes: filterBtn; /* Hereda estilos base */
+  background-color: var(--color-wasp-yellow);
+  color: #000;
+  border-color: var(--color-wasp-yellow);
+}
+
+.sortSelector {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.select {
+  padding: 8px 12px;
+  background-color: var(--color-bg-dark);
+  color: var(--color-text-primary);
+  border: 2px solid var(--color-border);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+/* Tabla */
+.tableContainer {
+  background-color: #222;
+  border-radius: 8px;
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table thead {
+  background-color: #2a2a2a;
+}
+
+.table th {
+  text-align: left;
+  padding: 12px 16px;
+  font-size: 0.8rem;
+  color: #aaa;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.table td {
+  padding: 12px 16px;
+  vertical-align: middle;
+  border-bottom: 1px solid #333;
+  color: var(--color-text-primary);
+}
+
+.table tr:hover {
+  background-color: rgba(245, 184, 0, 0.05);
+}
+
+/* Celdas específicas */
+.cellName {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--color-border);
+}
+
+.displayName {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+}
+
+.cellAction button {
+  padding: 6px 12px;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  border: none;
+  font-weight: 600;
+}
+
+.subscribeBtn {
+  background-color: var(--color-wasp-yellow);
+  color: black;
+}
+
+.subscribedBtn {
+  background-color: #444;
+  color: white;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .filtersBar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .table th, .table td {
+    font-size: 0.75rem;
+    padding: 8px;
+  }
+}

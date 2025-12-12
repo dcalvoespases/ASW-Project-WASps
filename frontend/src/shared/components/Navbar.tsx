@@ -26,11 +26,12 @@ export const Navbar = () => {
 
         {/* Acciones principales (Comunidades, Crear Post, etc.) */}
         <nav className={styles.headerActions}>
-          <Link to="/communities" className={`${styles.btn} ${styles.btnSecondary}`}>
-            Comunidades
-          </Link>
+          
           {user ? (
             <>
+              <Link to="/communities" className={`${styles.btn} ${styles.btnSecondary}`}>
+                Comunidades
+              </Link>
               <Link to="/posts/new" className={`${styles.btn} ${styles.btnPrimary}`}>
                 Crear Post
               </Link>
