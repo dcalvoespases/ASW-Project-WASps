@@ -5,76 +5,72 @@ import { Community } from '../types';
 import { Post } from '@/features/posts/types';
 import { useAuthStore } from '@/app/store';
 
+import styles from '../styles/CommunityDetail.module.css';
+import defaultAvatar from '@/shared/assets/images/default_avatar.png'; // Ajusta ruta si es necesario
+import defaultBanner from '@/shared/assets/images/default_banner.png'; // Ajusta ruta si es necesario
+
 export const CommunityDetail = () => {
   const { slug } = useParams<{ slug: string }>();
   const [community, setCommunity] = useState<Community | null>(null);
   const [posts, setPosts] = useState<Post[]>([]);
   const [view, setView] = useState<'posts' | 'comments'>('posts');
-  const [sort, setSort] = useState<'newest' | 'oldest' | 'most_commented' | 'top'>('newest');
+  const [sort, setSort] = useState<'newest' | 'oldest' | 'most_comments' | 'best'>('newest');
   const [loading, setLoading] = useState(true);
   const [subscribing, setSubscribing] = useState(false);
   const user = useAuthStore((state) => state.user);
 
   useEffect(() => {
-    if (slug) {
-      fetchCommunityData();
-    }
+    if (slug) fetchCommunityData();
   }, [slug, sort]);
 
   const fetchCommunityData = async () => {
     if (!slug) return;
-    
     setLoading(true);
     try {
-      // #302: Fetch community details
+      // #302: Obtener detalles
       const communityData = await communityService.getBySlug(slug);
       setCommunity(communityData);
 
-      // #304: Display the community's specific feed
+      // #304: Obtener feed
       if (view === 'posts') {
         const postsData = await communityService.getPosts(slug, { sort });
         setPosts(postsData.results);
       }
     } catch (error) {
-      console.error('❌ Error cargando datos de la comunidad:', error);
+      console.error('❌ Error cargando datos:', error);
     } finally {
       setLoading(false);
     }
   };
 
-  // #303 & #305: Implement Subscribe/Unsubscribe with optimistic UI update
+  // #303 & #305: Lógica de suscripción optimista
   const handleSubscribeToggle = async () => {
     if (!community || !slug) return;
-
     setSubscribing(true);
     
-    // #305: Update UI optimistically
-    const previousState = community.is_subscribed;
+    // Guardar estado previo por si falla
+    const previousIsSubscribed = community.is_subscribed;
     const previousCount = community.subscribers_count;
     
+    // Actualización Optimista
     setCommunity({
       ...community,
-      is_subscribed: !previousState,
-      subscribers_count: previousState 
-        ? previousCount - 1 
-        : previousCount + 1
+      is_subscribed: !previousIsSubscribed,
+      subscribers_count: previousIsSubscribed ? previousCount - 1 : previousCount + 1
     });
 
     try {
-      // #303: POST/DELETE .../subscribe/
-      if (previousState) {
+      if (previousIsSubscribed) {
         await communityService.unsubscribe(slug);
-        console.log('✅ Desuscrito exitosamente');
       } else {
         await communityService.subscribe(slug);
-        console.log('✅ Suscrito exitosamente');
       }
     } catch (error) {
-      console.error('❌ Error al cambiar suscripción:', error);
-      // Revert optimistic update on error
+      // Revertir si hay error
+      console.error('Error suscripción:', error);
       setCommunity({
         ...community,
-        is_subscribed: previousState,
+        is_subscribed: previousIsSubscribed,
         subscribers_count: previousCount
       });
     } finally {
@@ -82,183 +78,140 @@ export const CommunityDetail = () => {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="container">
-        <div className="no-posts">
-          <p>Cargando comunidad...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!community) {
-    return (
-      <div className="container">
-        <div className="no-posts">
-          <p>Comunidad no encontrada</p>
-        </div>
-      </div>
-    );
-  }
+  if (loading) return <div className={styles.container}><p style={{padding: '20px'}}>Cargando...</p></div>;
+  if (!community) return <div className={styles.container}><p style={{padding: '20px'}}>Comunidad no encontrada</p></div>;
 
   return (
     <>
-      {/* Community Header */}
-      <div className="c-header">
-        <div className="c-banner">
+      {/* === HEADER (Equivalente a .c-header en tu HTML) === */}
+      <div className={styles.header}>
+        <div className={styles.banner}>
           <img
-            src={community.banner_url || '/img/default_avatar.png'}
-            alt={`${community.name} banner`}
-            className="c-banner__img"
-            onError={(e) => {
-              e.currentTarget.src = '/img/default_banner.png';
-            }}
+            src={community.banner_url || defaultBanner}
+            alt="Banner"
+            className={styles.bannerImg}
+            onError={(e) => { e.currentTarget.src = defaultBanner; }}
           />
         </div>
 
-        <div className="c-header__content">
-          <div className="c-title">
-            <div className="c-avatar">
+        <div className={styles.headerContent}>
+          <div className={styles.titleWrapper}>
+            <div className={styles.avatarContainer}>
               <img
-                src={community.avatar_url || '/img/default_avatar.png'}
-                alt={`${community.name} avatar`}
-                className="c-avatar__img"
-                onError={(e) => {
-                  e.currentTarget.src = '/img/default_avatar.png';
-                }}
+                src={community.avatar_url || defaultAvatar}
+                alt="Avatar"
+                className={styles.avatarImg}
+                onError={(e) => { e.currentTarget.src = defaultAvatar; }}
               />
             </div>
-
-            <h1 className="c-title__name">{community.display_name}</h1>
-            <div className="c-title__slug">c/{community.slug}</div>
+            
+            <div className={styles.titleText}>
+              <h1 className={styles.displayName}>{community.display_name || community.name}</h1>
+              <div className={styles.slug}>c/{community.slug}</div>
+            </div>
+            
+             {/* Botón de suscripción */}
+             <div style={{marginLeft: 'auto'}}>
+                {user && !community.is_owner && (
+                  <button
+                    onClick={handleSubscribeToggle}
+                    disabled={subscribing}
+                    className={community.is_subscribed ? styles.subscribedBtn : styles.subscribeBtn}
+                  >
+                    {community.is_subscribed ? 'Unido ✓' : 'Unirse'}
+                  </button>
+                )}
+                {!user && (
+                    <Link to="/login" className={styles.subscribeBtn}>Unirse</Link>
+                )}
+             </div>
           </div>
 
-          {/* Subscribe/Unsubscribe Button */}
-          <div className="c-actions">
-            <div className="c-badge">
-              {community.subscribers_count} {community.subscribers_count === 1 ? 'suscriptor' : 'suscriptores'}
-            </div>
-            <div className="c-badge">
-              {community.posts_count} {community.posts_count === 1 ? 'publicación' : 'publicaciones'}
-            </div>
-
-            {user && !community.is_owner && (
-              <button
-                onClick={handleSubscribeToggle}
-                disabled={subscribing}
-                className={`btn ${community.is_subscribed ? 'btn-secondary' : 'btn-primary'}`}
-                style={{ marginLeft: 'auto' }}
-              >
-                {subscribing ? (
-                  <>
-                    <span className="spinner"></span>
-                    {community.is_subscribed ? 'Desinscribiendo...' : 'Suscribiendo...'}
-                  </>
-                ) : (
-                  <>
-                    {community.is_subscribed ? 'Suscrito ✓' : 'Unirse'}
-                  </>
-                )}
-              </button>
-            )}
-
-            {!user && (
-              <Link to="/login" className="btn btn-primary" style={{ marginLeft: 'auto' }}>
-                Unirse
-              </Link>
-            )}
-
-            {community.is_owner && (
-              <div className="btn btn-disabled" style={{ marginLeft: 'auto' }}>
-                Admin
-              </div>
-            )}
+          <div className={styles.actions}>
+             {/* Badges de contadores */}
+            <span className={styles.badge}>
+              {community.subscribers_count} Miembros
+            </span>
+            <span className={styles.badge}>
+              {community.posts_count} Publicaciones
+            </span>
           </div>
         </div>
       </div>
 
-      {/* Filters Bar */}
-      <div className="container">
-        <div className="filters-bar">
-          {/* View Tabs */}
-          <div className="scope-form">
-            <div className="scope-buttons">
-              <button
-                type="button"
-                className={`btn ${view === 'posts' ? 'active' : ''}`}
-                onClick={() => setView('posts')}
-              >
-                Publicaciones
-              </button>
-              <button
-                type="button"
-                className={`btn ${view === 'comments' ? 'active' : ''}`}
-                onClick={() => setView('comments')}
-              >
-                Comentarios
-              </button>
-            </div>
+      {/* === CONTENEDOR PRINCIPAL === */}
+      <div className={styles.container}>
+        
+        {/* === BARRA DE FILTROS (Equivalente a .filters-bar) === */}
+        <div className={styles.filtersBar}>
+          <div className={styles.tabs}>
+            <button
+              className={`${styles.tabBtn} ${view === 'posts' ? styles.activeTab : ''}`}
+              onClick={() => setView('posts')}
+            >
+              Publicaciones
+            </button>
+            <button
+              className={`${styles.tabBtn} ${view === 'comments' ? styles.activeTab : ''}`}
+              onClick={() => setView('comments')}
+            >
+              Comentarios
+            </button>
           </div>
 
-          {/* Sort Selector */}
-          <div className="sort-form">
-            <div className="sort-selector">
-              <label htmlFor="sort">Ordenar:</label>
-              <select
-                id="sort"
-                name="sort"
+          <div className={styles.sortSelector}>
+            <select
                 value={sort}
                 onChange={(e) => setSort(e.target.value as any)}
-              >
+            >
+                {/* El 'value' es lo que se envía a la API, el texto es lo que ve el usuario */}
                 <option value="newest">Nuevo</option>
                 <option value="oldest">Antiguo</option>
-                <option value="most_commented">Más Comentado</option>
-                <option value="top">El mejor de todos los tiempos</option>
-              </select>
-            </div>
-          </div>
+                <option value="most_comments">Más Comentado</option>
+                <option value="best">El mejor de todos los tiempos</option>
+            </select>
+        </div>
         </div>
 
-        {/* Posts Container */}
+        {/* === LISTA DE POSTS === */}
         {view === 'posts' && (
-          <div className="community-posts-container">
+          <div>
             {posts.length > 0 ? (
               posts.map((post) => (
-                <div key={post.id} className="post-card">
-                  {/* Post Card - Por ahora simplificado */}
-                  <div style={{ padding: '16px', marginBottom: '8px', backgroundColor: 'var(--color-surface)', borderRadius: '8px' }}>
-                    <h3 style={{ margin: '0 0 8px 0', color: 'var(--color-wasp-yellow)' }}>
-                      <Link to={`/posts/${post.id}`} style={{ color: 'inherit' }}>
+                // Aquí iría tu componente <PostCard /> extraído
+                <div key={post.id} className={styles.postCard}>
+                  <div style={{ padding: '8px 16px' }}>
+                     <p style={{fontSize: '12px', color: '#888', marginBottom: '4px'}}>
+                        Publicado por u/{post.author_username} hace ...
+                     </p>
+                     <h3 style={{ margin: '0 0 8px 0', fontSize: '18px' }}>
+                      <Link to={`/posts/${post.id}`} style={{ color: '#fff', textDecoration: 'none' }}>
                         {post.title}
                       </Link>
                     </h3>
-                    <div style={{ fontSize: '14px', color: 'var(--color-text-secondary)' }}>
-                      por {post.author_username} • {post.comment_count} comentarios • {post.score} puntos
+                    <div style={{ display: 'flex', gap: '8px' }}>
+                        {post.image && <img src={post.image} style={{maxHeight: '300px', borderRadius: '4px'}} />}
                     </div>
-                    {post.content && (
-                      <p style={{ marginTop: '12px', color: 'var(--color-text-primary)' }}>
-                        {post.content.substring(0, 200)}
-                        {post.content.length > 200 ? '...' : ''}
-                      </p>
-                    )}
+                    {post.content && <p style={{color: '#ccc', fontSize: '14px'}}>{post.content.substring(0, 150)}...</p>}
+                    
+                    <div style={{marginTop: '12px', fontSize: '12px', color: '#888', fontWeight: 'bold'}}>
+                        💬 {post.comment_count} Comentarios
+                    </div>
                   </div>
                 </div>
               ))
             ) : (
-              <div className="no-posts">
+              <div className={styles.noPosts}>
                 <p>No hay publicaciones en esta comunidad todavía.</p>
+                <Link to="/posts/new" style={{color: '#f5b800', fontWeight: 'bold'}}>¡Sé el primero en publicar!</Link>
               </div>
             )}
           </div>
         )}
 
-        {/* Comments View */}
         {view === 'comments' && (
-          <div className="community-comments-container">
-            <div className="no-posts">
-              <p>Vista de comentarios - Por implementar</p>
-            </div>
+          <div className={styles.noPosts}>
+            <p>Vista de comentarios en desarrollo 🚧</p>
           </div>
         )}
       </div>

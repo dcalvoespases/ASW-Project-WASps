@@ -396,6 +396,7 @@ SPECTACULAR_SETTINGS = {
 CORS_ALLOWED_ORIGINS = [
     'http://localhost:8000',
     'http://localhost:3000',
+    'http://localhost:3001',  # Puerto del frontend Vite
     'https://editor.swagger.io',
     f'https://{RAILWAY_URL}',
 ]

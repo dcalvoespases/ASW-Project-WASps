@@ -9,6 +9,7 @@ import PostsList from '@/features/posts/pages/PostsList'
 import LoginPage from '@/features/accounts/pages/LoginPage'
 import { CommunitiesList } from '@/features/communities/pages/CommunitiesList'
 import { CreateCommunityPage } from '@/features/communities/pages/CreateCommunityPage'; 
+import { CommunityDetail } from '@/features/communities/pages/CommunityDetail'
 
 // 1. Layout Principal: Contiene el Navbar, contenido, y Footer
 // eslint-disable-next-line react-refresh/only-export-components
@@ -42,7 +43,7 @@ const routes: RouteObject[] = [
       {
         // Nota: Cambiado a :slug como recomendación, pero puedes dejar :id si prefieres
         path: '/communities/:slug', 
-        element: <div className="p-8"><h1>Community Detail Page</h1></div>,
+        element: <CommunityDetail />
       },
       {
         path: '/posts/:id',
