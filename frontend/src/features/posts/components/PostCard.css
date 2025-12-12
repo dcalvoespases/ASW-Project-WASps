@@ -1,0 +1,201 @@
+/* PostCard.css */
+
+.post-card {
+    display: flex;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-left: 3px solid var(--color-wasp-yellow-dark);
+    border-radius: 8px;
+    margin-bottom: 10px;
+    overflow: hidden;
+    transition: all 0.2s;
+}
+
+.post-card:hover {
+    border-left-color: var(--color-wasp-yellow);
+    border-color: var(--color-wasp-yellow-dark);
+    background-color: var(--color-surface-hover);
+}
+
+/* Vote Section */
+.vote-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    padding: 8px 4px;
+    background-color: rgba(0, 0, 0, 0.1);
+}
+
+.vote-button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--color-text-secondary);
+    font-size: 16px;
+    padding: 2px 4px;
+    border-radius: 4px;
+    transition: all 0.2s;
+}
+
+.vote-button:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.vote-button.upvote.voted {
+    color: var(--color-upvote);
+}
+
+.vote-button.downvote.voted {
+    color: #FF6B35;
+}
+
+.vote-count {
+    font-size: 14px;
+    font-weight: bold;
+    margin: 4px 0;
+    color: var(--color-text-primary);
+}
+
+.vote-count.up {
+    color: var(--color-upvote);
+}
+
+.vote-count.down {
+    color: #FF6B35;
+}
+
+/* Content Section */
+.post-content {
+    flex: 1;
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+}
+
+.post-header {
+    font-size: 12px;
+    color: var(--color-text-secondary);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.post-community {
+    color: var(--color-text-primary);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.post-community:hover {
+    text-decoration: underline;
+}
+
+.post-author {
+    color: var(--color-text-secondary);
+}
+
+.post-main {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.post-body-container {
+    flex: 1;
+}
+
+.post-title-link {
+    text-decoration: none;
+    color: inherit;
+}
+
+.post-title {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--color-text-primary);
+    margin: 0 0 8px 0;
+    line-height: 1.2;
+}
+
+.post-preview {
+    font-size: 14px;
+    color: var(--color-text-secondary);
+    margin: 0 0 8px 0;
+}
+
+.post-link {
+    font-size: 12px;
+    color: var(--color-wasp-yellow);
+    text-decoration: none;
+}
+
+.post-link:hover {
+    text-decoration: underline;
+}
+
+.post-thumbnail {
+    width: 100px;
+    height: 75px;
+    border-radius: 4px;
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 1px solid var(--color-border);
+}
+
+.post-thumbnail img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Footer */
+.post-footer {
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.post-action,
+.comments-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--color-text-secondary);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 6px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.2s;
+    text-decoration: none;
+}
+
+.post-action:hover,
+.comments-btn:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.save-button.saved {
+    color: var(--color-wasp-yellow);
+}
+
+.edit-button {
+    color: var(--color-wasp-yellow);
+}
+
+.edit-button:hover {
+    background-color: rgba(245, 184, 0, 0.1);
+}
+
+.delete-button {
+    color: #ff4444;
+}
+
+.delete-button:hover {
+    background-color: rgba(255, 68, 68, 0.1);
+}

@@ -20,4 +20,3 @@ export interface Post {
     user_vote: number; // 1 (up), -1 (down), 0 (none)
     is_saved: boolean;
 }
-}
