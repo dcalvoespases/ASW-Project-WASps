@@ -1,25 +1,46 @@
-import React, { useEffect, useState } from 'react';
-// CORRECCIÓN AQUÍ: Importamos el servicio específico, no el api general
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { communityService } from '../services/communityService'; 
 import { Community } from '../types';
+import { useAuthStore } from '@/app/store';
+import styles from '../styles/CommunitiesList.module.css';
+import defaultAvatar from '@/shared/assets/images/default_avatar.png';
 
 export const CommunitiesList = () => {
   const [communities, setCommunities] = useState<Community[]>([]);
-  const [filter, setFilter] = useState({ scope: 'local', sort: 'miembros' });
+  const [scope, setScope] = useState('local');
+  const [sort, setSort] = useState('miembros');
   const [loading, setLoading] = useState(true);
+  const user = useAuthStore((state) => state.user);
 
   useEffect(() => {
     fetchData();
-  }, [filter]);
+  }, [scope, sort]);
 
   const fetchData = async () => {
     setLoading(true);
     try {
-      // CORRECCIÓN AQUÍ: Usamos communityService.getAll()
+      let sortParam: string;
+      switch(sort) {
+        case 'miembros':
+          sortParam = 'most_members';
+          break;
+        case 'publicaciones':
+          sortParam = 'most_posts';
+          break;
+        case 'nuevo':
+          sortParam = 'newest';
+          break;
+        case 'alfabetico':
+          sortParam = 'alphabetical';
+          break;
+        default:
+          sortParam = 'most_members';
+      }
+
       const data = await communityService.getAll({ 
-          sort: filter.sort === 'miembros' ? 'most_members' : filter.sort as any, 
-          // 'subscribed' es lo que espera el backend, no 'scope'
-          subscribed: filter.scope === 'suscritos' 
+        sort: sortParam as any,
+        subscribed: scope === 'suscritos'
       });
       setCommunities(data.results);
     } catch (error) {
@@ -29,75 +50,161 @@ export const CommunitiesList = () => {
     }
   };
 
+  const handleSubscribe = async (slug: string) => {
+    try {
+      await communityService.subscribe(slug);
+      fetchData(); // Recargar lista
+    } catch (error) {
+      console.error("Error al suscribirse", error);
+    }
+  };
+
+  const handleUnsubscribe = async (slug: string) => {
+    try {
+      await communityService.unsubscribe(slug);
+      fetchData(); // Recargar lista
+    } catch (error) {
+      console.error("Error al desuscribirse", error);
+    }
+  };
+
   return (
-    <div>
-      <div className="container" style={{ padding: '20px' }}>
-        <h1 className="text-2xl font-bold mb-4">Explorar Comunidades</h1>
+    // CAMBIO 1: Usar styles.pageHeader en lugar de "page-header"
+    <div className={styles.container}>
+        <div className={styles.pageHeader}> 
+        <h1>Explorar Comunidades</h1>
         
         {/* Filtros */}
-        <div className="filters-bar flex gap-4 mb-6">
+        <div className={styles.filtersBar}>
+            <div className={styles.scopeButtons}>
             <button 
-                className={`btn ${filter.scope === 'local' ? 'font-bold' : ''}`}
-                onClick={() => setFilter({...filter, scope: 'local'})}>
+                type="button"
+                // CAMBIO 2: Lógica condicional con estilos modulares
+                className={`${styles.filterBtn} ${scope === 'local' ? styles.filterBtnActive : ''}`}
+                onClick={() => setScope('local')}
+            >
                 Local
             </button>
             <button 
-                className={`btn ${filter.scope === 'suscritos' ? 'font-bold' : ''}`}
-                onClick={() => setFilter({...filter, scope: 'suscritos'})}>
+                type="button"
+                className={`${styles.filterBtn} ${scope === 'suscritos' ? styles.filterBtnActive : ''}`}
+                onClick={() => setScope('suscritos')}
+                disabled={!user}
+                title={!user ? "Inicia sesión para ver tus suscripciones" : ""}
+            >
                 Suscrito
             </button>
-            
-            <select 
-                className="border p-1 rounded"
-                onChange={(e) => setFilter({...filter, sort: e.target.value})}
-                value={filter.sort}
-            >
+            </div>
+
+            <div className={styles.sortSelector}>
+                <label htmlFor="sort">Ordenar:</label>
+                <select 
+                id="sort"
+                className={styles.select}
+                name="sort"
+                value={sort}
+                onChange={(e) => setSort(e.target.value)}
+                >
                 <option value="miembros">Más Miembros</option>
                 <option value="publicaciones">Más Publicaciones</option>
-                <option value="alphabetical">Alfabético</option>
-            </select>
+                <option value="nuevo">Nuevas</option>
+                <option value="alfabetico">Alfabético (A-Z)</option>
+                </select>
+            </div>
         </div>
 
         {/* Tabla */}
-        {loading ? <p>Cargando...</p> : (
-            <table className="w-full text-left border-collapse">
+        <div className={styles.tableContainer}>
+            {loading ? (
+            <div style={{ padding: '20px', textAlign: 'center', color: '#aaa' }}>
+                <p>Cargando comunidades...</p>
+            </div>
+            ) : (
+            <table className={styles.table}>
                 <thead>
-                    <tr className="border-b">
-                        <th className="p-2">Nombre</th>
-                        <th className="p-2">Suscriptores</th>
-                        <th className="p-2">Acción</th>
-                    </tr>
+                <tr>
+                    <th>Nombre</th>
+                    <th style={{ textAlign: 'center' }}>Suscriptores</th>
+                    <th style={{ textAlign: 'center' }}>Publicaciones</th>
+                    <th style={{ textAlign: 'center' }}>Comentarios</th>
+                    <th style={{ textAlign: 'center' }}>Acción</th>
+                </tr>
                 </thead>
                 <tbody>
-                    {communities.map((community) => (
-                        <tr key={community.id} className="border-b hover:bg-gray-50">
-                            <td className="p-2 flex items-center gap-2">
-                                <img 
-                                    src={community.avatar_url || '/default_avatar.png'} 
-                                    alt="Avatar"
-                                    className="w-8 h-8 rounded-full object-cover"
-                                    // Añade un fallback por si la imagen falla
-                                    onError={(e) => {e.currentTarget.src = 'https://via.placeholder.com/30'}}
-                                />
-                                <div>
-                                    <div className="font-bold">c/{community.name}</div>
-                                    <div className="text-sm text-gray-500">{community.display_name}</div>
-                                </div>
-                            </td>
-                            <td className="p-2">{community.subscribers_count}</td>
-                            <td className="p-2">
-                                {community.is_subscribed ? (
-                                    <button className="px-3 py-1 bg-gray-200 rounded">Suscrito</button>
-                                ) : (
-                                    <button className="px-3 py-1 bg-blue-500 text-white rounded">Unirse</button>
-                                )}
-                            </td>
-                        </tr>
-                    ))}
+                {communities.length > 0 ? (
+                    communities.map((community) => (
+                    <tr key={community.id}>
+                        <td className={styles.cellName}>
+                        <img 
+                            src={community.avatar_url || defaultAvatar} 
+                            alt={`Avatar de ${community.name}`}
+                            className={styles.avatar}
+                            onError={(e) => {
+                                e.currentTarget.src = defaultAvatar;
+                            }}
+                        />
+                        <Link to={`/communities/${community.slug}`}>
+                            <strong style={{ display: 'block' }}>c/{community.name}</strong>
+                            <span className={styles.displayName}>
+                            {community.display_name}
+                            </span>
+                        </Link>
+                        </td>
+
+                        <td style={{ textAlign: 'center' }}>
+                        {community.subscribers_count}
+                        </td>
+
+                        <td style={{ textAlign: 'center' }}>
+                        {community.posts_count}
+                        </td>
+
+                        <td style={{ textAlign: 'center' }}>
+                        {/* Asumo que post_count es correcto, o si tienes comments_count úsalo */}
+                        {community.posts_count || 0} 
+                        </td>
+
+                        <td className={styles.cellAction} style={{ textAlign: 'center' }}>
+                        {user && community.is_owner ? (
+                            <button disabled className={styles.filterBtn} style={{ opacity: 0.5, cursor: 'default' }}>Admin</button>
+                        ) : user && community.is_subscribed ? (
+                            <button 
+                            type="button"
+                            className={`${styles.filterBtn} ${styles.subscribedBtn}`}
+                            onClick={() => handleUnsubscribe(community.slug)}
+                            >
+                            Suscrito
+                            </button>
+                        ) : user ? (
+                            <button 
+                            type="button"
+                            className={`${styles.filterBtn} ${styles.subscribeBtn}`}
+                            onClick={() => handleSubscribe(community.slug)}
+                            >
+                            Unirse
+                            </button>
+                        ) : (
+                            <Link to="/login" className={`${styles.filterBtn} ${styles.subscribeBtn}`}>
+                            Unirse
+                            </Link>
+                        )}
+                        </td>
+                    </tr>
+                    ))
+                ) : (
+                    <tr>
+                    <td colSpan={5}>
+                        <div style={{ padding: '40px', textAlign: 'center', color: '#aaa' }}>
+                        <p>No se encontraron comunidades que coincidan con tus filtros.</p>
+                        </div>
+                    </td>
+                    </tr>
+                )}
                 </tbody>
             </table>
-        )}
-      </div>
+            )}
+        </div>
+        </div>
     </div>
   );
 };

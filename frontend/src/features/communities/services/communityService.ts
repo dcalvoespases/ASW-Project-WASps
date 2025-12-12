@@ -1,6 +1,7 @@
 // src/features/communities/services/communityService.ts
 import api from '@/shared/services/api'; // Importamos tu instancia configurada
 import { Community, PaginatedCommunityList, CommunityFilters } from '../types';
+import { PaginatedPostList, PostFilters } from '@/features/posts/types';
 
 // URL base para este feature
 const COMMUNITIES_URL = '/communities/';
@@ -34,9 +35,9 @@ export const communityService = {
    * IMPORTANTE: Se usa FormData porque hay subida de imágenes
    */
   create: async (data: FormData) => {
-    const response = await api.post<Community>(COMMUNITIES_URL, data, {
+    const response = await api.post<Community>('/communities/', data, {
       headers: {
-        'Content-Type': 'multipart/form-data', // Sobrescribe el header JSON por defecto
+        'Content-Type': 'multipart/form-data', 
       },
     });
     return response.data;
@@ -64,10 +65,9 @@ export const communityService = {
    * Obtener los posts de una comunidad específica
    * GET /api/communities/{slug}/posts/
    */
-  getPosts: async (slug: string, page = 1) => {
-     // Nota: Deberías importar el tipo PaginatedPostList de features/posts/types.ts si existe
-     const response = await api.get(`${COMMUNITIES_URL}${slug}/posts/`, {
-         params: { page }
+  getPosts: async (slug: string, filters: PostFilters = {}) => {
+     const response = await api.get<PaginatedPostList>(`${COMMUNITIES_URL}${slug}/posts/`, {
+         params: filters
      });
      return response.data;
   }
