@@ -57,7 +57,17 @@ export const accountsService = {
    */
   getUserPosts: async (username: string): Promise<UserPost[]> => {
     const response = await api.get<{ results: UserPost[] }>(`/users/${username}/posts/`)
-    return response.data.results || []
+    const posts = response.data.results || []
+    
+    // Construir URLs completas para las imágenes de los usuarios
+    return posts.map(post => ({
+      ...post,
+      user: {
+        ...post.user,
+        avatar_url: post.user.avatar_url ? buildMediaUrl(post.user.avatar_url) : undefined
+      },
+      image: post.image ? buildMediaUrl(post.image) : undefined
+    }))
   },
 
   /**
@@ -65,7 +75,16 @@ export const accountsService = {
    */
   getUserComments: async (username: string): Promise<UserComment[]> => {
     const response = await api.get<{ results: UserComment[] }>(`/users/${username}/comments/`)
-    return response.data.results || []
+    const comments = response.data.results || []
+    
+    // Construir URLs completas para las imágenes de los usuarios
+    return comments.map(comment => ({
+      ...comment,
+      user: {
+        ...comment.user,
+        avatar_url: comment.user.avatar_url ? buildMediaUrl(comment.user.avatar_url) : undefined
+      }
+    }))
   },
 
   /**
@@ -78,7 +97,14 @@ export const accountsService = {
     const savedPosts = response.data.saved_posts || []
     return savedPosts.map((post: any, index: number) => ({
       id: index,
-      post: post,
+      post: {
+        ...post,
+        user: {
+          ...post.user,
+          avatar_url: post.user?.avatar_url ? buildMediaUrl(post.user.avatar_url) : undefined
+        },
+        image: post.image ? buildMediaUrl(post.image) : undefined
+      },
       saved_at: new Date().toISOString()
     }))
   },
