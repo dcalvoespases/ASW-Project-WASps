@@ -31,10 +31,21 @@ export const ProfileDropdown = () => {
     }
   }
 
-  const handleProfileNavigation = () => {
-    // Cerrar dropdown al navegar
-    if (profileDropdownRef.current) {
-      profileDropdownRef.current.open = false
+  const handleViewProfile = () => {
+    if (user?.username) {
+      navigate(`/profile/${user.username}`)
+      if (profileDropdownRef.current) {
+        profileDropdownRef.current.open = false
+      }
+    }
+  }
+
+  const handleEditProfile = () => {
+    if (user?.username) {
+      navigate(`/profile/${user.username}/edit`)
+      if (profileDropdownRef.current) {
+        profileDropdownRef.current.open = false
+      }
     }
   }
 
@@ -45,12 +56,12 @@ export const ProfileDropdown = () => {
       </summary>
       {user ? (
         <div className={styles.menu}>
-          <a href="#profile" className={styles.item} onClick={handleProfileNavigation}>
+          <button className={styles.item} onClick={handleViewProfile}>
             👁️ Ver Perfil
-          </a>
-          <a href="#edit-profile" className={styles.item} onClick={handleProfileNavigation}>
+          </button>
+          <button className={styles.item} onClick={handleEditProfile}>
             ✏️ Editar Perfil
-          </a>
+          </button>
           <hr className={styles.divider} />
           <button onClick={handleLogout} className={`${styles.item} ${styles.logout}`}>
             🚪 Cerrar Sesión

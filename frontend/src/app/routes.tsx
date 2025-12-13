@@ -6,10 +6,10 @@ import { Footer } from '@/shared/components/Footer'
 
 // Importaciones de páginas (simuladas o reales)
 import PostsList from '@/features/posts/pages/PostsList'
-import LoginPage from '@/features/accounts/pages/LoginPage'
 import { CommunitiesList } from '@/features/communities/pages/CommunitiesList'
 import { CreateCommunityPage } from '@/features/communities/pages/CreateCommunityPage'; 
 import { CommunityDetail } from '@/features/communities/pages/CommunityDetail'
+import { ProfilePage, EditProfilePage } from '@/features/accounts'
 
 // 1. Layout Principal: Contiene el Navbar, contenido, y Footer
 // eslint-disable-next-line react-refresh/only-export-components
@@ -49,6 +49,10 @@ const routes: RouteObject[] = [
         path: '/posts/:id',
         element: <div className="p-8"><h1>Post Detail Page</h1></div>,
       },
+      {
+        path: '/profile/:username',
+        element: <ProfilePage />,
+      },
 
       // ===== RUTAS PROTEGIDAS (Hijas del Layout + Protegidas) =====
       // Creamos un "grupo" intermedio que verifica la autenticación
@@ -60,12 +64,8 @@ const routes: RouteObject[] = [
         ),
         children: [
           {
-            path: '/profile',
-            element: <div className="p-8"><h1>Profile Page</h1></div>,
-          },
-          {
-            path: '/profile/edit',
-            element: <div className="p-8"><h1>Profile Edit Page</h1></div>,
+            path: '/profile/:username/edit',
+            element: <EditProfilePage />,
           },
           {
             path: '/posts/new',
@@ -88,7 +88,7 @@ const routes: RouteObject[] = [
   // Estas quedan fuera del bloque de MainLayout
   {
     path: '/login',
-    element: <LoginPage />,
+    element: <div className="p-8"><h1>Login Page</h1></div>,
   },
   {
     path: '/register',
