@@ -23,7 +23,13 @@ def custom_exception_handler(exc, context):
         
         # Usar el mensaje personalizado si existe, sino usar el detalle original
         if status_code in error_messages:
-            response.data = {'message': error_messages[status_code]}
+            if status_code == status.HTTP_400_BAD_REQUEST:
+                response.data = {
+                    'message': error_messages[status_code],
+                    'errors': response.data
+                }
+            else:
+                response.data = {'message': error_messages[status_code]}
         elif 'detail' in response.data:
             response.data['message'] = response.data['detail']
             del response.data['detail']
