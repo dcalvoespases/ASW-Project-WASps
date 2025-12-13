@@ -40,7 +40,6 @@ export const MOCK_USERS: MockUser[] = ${JSON.stringify(
       email: u.email,
       name: u.name,
       token: u.api_key, // Mapeamos api_key del JSON al campo 'token' que usa el front
-      avatar: 'https://i.pravatar.cc/150?u=' + u.username
     })),
     null,
     2
