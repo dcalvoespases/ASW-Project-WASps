@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import api from '@/shared/services/api'
 import { useAuthStore } from '@/app/store'
+import { useTranslation } from 'react-i18next'
 
 interface Post {
   id: number
@@ -9,6 +10,7 @@ interface Post {
 
 export const PostsList = () => {
   const { user } = useAuthStore()
+  const { t } = useTranslation()
   const [posts, setPosts] = useState<Post[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -60,22 +62,22 @@ export const PostsList = () => {
   }, [user])
 
   if (!user) {
-    return <div className="p-8">selecciona usuario para ver posts y comentarios</div>
+    return <div className="p-8">{t('posts_list.select_user')}</div>
   }
 
   if (isLoading) {
-    return <div className="p-8">Cargando posts...</div>
+    return <div className="p-8">{t('feed.loading_posts')}</div>
   }
 
   if (error) {
-    return <div className="p-8 text-red-600">Error: {error}</div>
+    return <div className="p-8 text-red-600">{t('common.error')}: {error}</div>
   }
 
   return (
     <div className="p-8">
-      <h2 className="text-xl font-semibold mb-4">Posts</h2>
+      <h2 className="text-xl font-semibold mb-4">{t('posts_list.title')}</h2>
       {posts.length === 0 ? (
-        <div>No hay posts disponibles.</div>
+        <div>{t('posts_list.no_posts')}</div>
       ) : (
         <ul className="space-y-2">
           {posts.map((p) => (

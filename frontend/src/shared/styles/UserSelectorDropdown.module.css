@@ -25,7 +25,7 @@
   background: #252525;
 }
 
-.dropdown[open] > .button {
+.dropdown[open]>.button {
   background: #2a2a2a;
   border-color: var(--color-wasp-yellow);
 }
@@ -67,4 +67,10 @@
   color: var(--color-wasp-yellow);
   border-left: 3px solid var(--color-wasp-yellow);
   padding-left: 9px;
+}
+
+.dropup {
+  top: auto;
+  bottom: calc(100% + 6px);
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.6);
 }

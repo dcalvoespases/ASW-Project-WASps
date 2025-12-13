@@ -5,7 +5,10 @@ import { Navbar } from '@/shared/components/Navbar'
 import { Footer } from '@/shared/components/Footer'
 
 // Importaciones de páginas (simuladas o reales)
-import PostsList from '@/features/posts/pages/PostsList'
+import { FeedPage } from '@/features/posts/pages/FeedPage'
+import { CreatePostPage } from '@/features/posts/pages/CreatePostPage'
+import { PostDetailPage } from '@/features/posts/pages/PostDetailPage'
+import { EditPostPage } from '@/features/posts/pages/EditPostPage'
 import LoginPage from '@/features/accounts/pages/LoginPage'
 import { CommunitiesList } from '@/features/communities/pages/CommunitiesList'
 import { CreateCommunityPage } from '@/features/communities/pages/CreateCommunityPage'; 
@@ -34,7 +37,7 @@ const routes: RouteObject[] = [
       // ===== RUTAS PÚBLICAS (Hijas directas del Layout) =====
       {
         path: '/',
-        element: <PostsList />,
+        element: <FeedPage />,
       },
       {
         path: '/communities',
@@ -42,12 +45,12 @@ const routes: RouteObject[] = [
       },
       {
         // Nota: Cambiado a :slug como recomendación, pero puedes dejar :id si prefieres
-        path: '/communities/:slug', 
-        element: <CommunityDetail />
+        path: '/communities/:slug',
+        element: <div className="p-8"><h1>Community Detail Page</h1></div>,
       },
       {
         path: '/posts/:id',
-        element: <div className="p-8"><h1>Post Detail Page</h1></div>,
+        element: <PostDetailPage />,
       },
 
       // ===== RUTAS PROTEGIDAS (Hijas del Layout + Protegidas) =====
@@ -69,11 +72,11 @@ const routes: RouteObject[] = [
           },
           {
             path: '/posts/new',
-            element: <div className="p-8"><h1>Create Post Page</h1></div>,
+            element: <CreatePostPage />,
           },
           {
             path: '/posts/:id/edit',
-            element: <div className="p-8"><h1>Edit Post Page</h1></div>,
+            element: <EditPostPage />,
           },
           {
             path: '/communities/new',
