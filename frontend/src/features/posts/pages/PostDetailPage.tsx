@@ -3,12 +3,14 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { Post, postsService } from '../services/posts.service';
 import { useAuthStore } from '@/app/store';
 import { PostCard } from '../components/PostCard';
+import { useTranslation } from 'react-i18next';
 import './FeedPage.css';
 
 export const PostDetailPage: React.FC = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const { user } = useAuthStore();
+    const { t } = useTranslation();
     const [post, setPost] = useState<Post | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -21,14 +23,14 @@ export const PostDetailPage: React.FC = () => {
                 setPost(data);
             } catch (err) {
                 console.error("Failed to fetch post", err);
-                setError("Failed to load post");
+                setError(t('common.error_loading'));
             } finally {
                 setLoading(false);
             }
         };
 
         fetchPost();
-    }, [id]);
+    }, [id, t]);
 
     const handleDelete = async (postId: number) => {
         try {
@@ -36,7 +38,7 @@ export const PostDetailPage: React.FC = () => {
             navigate('/');
         } catch (err) {
             console.error("Failed to delete post", err);
-            alert("Failed to delete post");
+            alert(t('common.error_deleting'));
         }
     };
 
@@ -75,25 +77,34 @@ export const PostDetailPage: React.FC = () => {
         }
     };
 
-    if (loading) return <div className="loading">Loading post...</div>;
-    if (error || !post) return <div className="no-posts">{error || "Post not found"}</div>;
+    const handleSave = () => {
+        if (!post) return;
+        setPost(prev => prev ? ({
+            ...prev,
+            is_saved: !prev.is_saved
+        }) : null);
+    };
+
+    if (loading) return <div className="loading">{t('common.loading')}</div>;
+    if (error || !post) return <div className="no-posts">{error || t('post.not_found')}</div>;
 
     return (
         <div className="post-detail-container">
-            <Link to="/" className="btn-back">← Volver a los posts</Link>
+            <Link to="/" className="btn-back">← {t('common.back_to_posts')}</Link>
 
             <div className="post-detail-card">
                 <PostCard
                     post={post}
                     onVote={handleVote}
                     onDelete={handleDelete}
+                    onSave={handleSave}
                     isDetail={true}
                 />
 
                 {/* Comments section placeholder - to be implemented */}
                 <div style={{ marginTop: '20px', padding: '20px', backgroundColor: 'var(--color-surface)', borderRadius: '8px', border: '1px solid var(--color-border)' }}>
-                    <h3>Comments ({post.comment_count})</h3>
-                    <p style={{ color: 'var(--color-text-secondary)' }}>Comments section coming soon...</p>
+                    <h3>{t('post.comments')} ({post.comment_count})</h3>
+                    <p style={{ color: 'var(--color-text-secondary)' }}>{t('post.comments_coming_soon')}</p>
                 </div>
             </div>
         </div>

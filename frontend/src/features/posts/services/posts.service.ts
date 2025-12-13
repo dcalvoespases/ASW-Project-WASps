@@ -68,5 +68,10 @@ export const postsService = {
             },
         });
         return response.data;
+    },
+
+    savePost: async (id: number) => {
+        const response = await api.post(`/posts/${id}/save/`);
+        return response.data;
     }
 };

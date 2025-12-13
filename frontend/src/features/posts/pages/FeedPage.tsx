@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Post, postsService } from '../services/posts.service';
 import { PostCard } from '../components/PostCard';
+import { useTranslation } from 'react-i18next';
 
 import { useAuthStore } from '@/app/store';
 import './FeedPage.css';
@@ -14,6 +15,7 @@ export const FeedPage: React.FC = () => {
     const [limit, setLimit] = useState(10);
     const [searchParams, setSearchParams] = useSearchParams();
     const { user } = useAuthStore();
+    const { t } = useTranslation();
 
     // Get params from URL or defaults
     const sort = searchParams.get('sort') || 'newest';
@@ -136,6 +138,21 @@ export const FeedPage: React.FC = () => {
         }
     };
 
+    const handleSave = (postId: number) => {
+        // Update the post's saved status
+        setPosts(currentPosts =>
+            currentPosts.map(post => {
+                if (post.id === postId) {
+                    return {
+                        ...post,
+                        is_saved: !post.is_saved
+                    };
+                }
+                return post;
+            })
+        );
+    };
+
     return (
         <div className="feed-page">
             <div className="feed-header">
@@ -145,29 +162,29 @@ export const FeedPage: React.FC = () => {
                             className={`feed-toggle ${!subscribed ? 'active' : ''}`}
                             onClick={() => handleFeedTypeChange('global')}
                         >
-                            Global
+                            {t('feed.global')}
                         </button>
                         {user && (
                             <button
                                 className={`feed-toggle ${subscribed ? 'active' : ''}`}
                                 onClick={() => handleFeedTypeChange('subscribed')}
                             >
-                                Subscribed
+                                {t('feed.subscribed')}
                             </button>
                         )}
                     </div>
 
                     <div className="sort-selector">
-                        <span className="sort-label">Sort by:</span>
+                        <span className="sort-label">{t('feed.sort_by')}:</span>
                         <select
                             value={sort}
                             onChange={handleSortChange}
                             className="sort-select"
                         >
-                            <option value="newest">Newest</option>
-                            <option value="oldest">Oldest</option>
-                            <option value="most_comments">Most Comments</option>
-                            <option value="best">Best</option>
+                            <option value="newest">{t('feed.sort_newest')}</option>
+                            <option value="oldest">{t('feed.sort_oldest')}</option>
+                            <option value="most_comments">{t('feed.sort_most_comments')}</option>
+                            <option value="best">{t('feed.sort_best')}</option>
                         </select>
                     </div>
                 </div>
@@ -175,9 +192,9 @@ export const FeedPage: React.FC = () => {
 
             <div className="feed-content">
                 {loading ? (
-                    <div className="loading">Loading posts...</div>
+                    <div className="loading">{t('common.loading')}</div>
                 ) : posts.length === 0 ? (
-                    <div className="no-posts">No posts found</div>
+                    <div className="no-posts">{t('feed.no_posts')}</div>
                 ) : (
                     <>
                         <div className="posts-list">
@@ -187,6 +204,7 @@ export const FeedPage: React.FC = () => {
                                     post={post}
                                     onVote={handleVote}
                                     onDelete={handleDelete}
+                                    onSave={handleSave}
                                 />
                             ))}
                         </div>
@@ -199,22 +217,22 @@ export const FeedPage: React.FC = () => {
                                         disabled={page === 1}
                                         onClick={() => handlePageChange(page - 1)}
                                     >
-                                        <span>←</span> Previous
+                                        <span>←</span> <span className="pagination-text">{t('common.previous')}</span>
                                     </button>
                                     <span className="pagination-info">
-                                        Page {page} of {totalPages}
+                                        {t('common.page')} {page} {t('common.of')} {totalPages}
                                     </span>
                                     <button
                                         className="pagination-btn"
                                         disabled={page === totalPages}
                                         onClick={() => handlePageChange(page + 1)}
                                     >
-                                        Next <span>→</span>
+                                        <span className="pagination-text">{t('common.next')}</span> <span>→</span>
                                     </button>
                                 </>
                             )}
                             <div className={`pagination-limit ${totalPages > 1 ? 'with-separator' : ''}`}>
-                                <label htmlFor="limit-select">Posts per page:</label>
+                                <label htmlFor="limit-select">{t('feed.posts_per_page')}:</label>
                                 <select
                                     id="limit-select"
                                     value={limit}

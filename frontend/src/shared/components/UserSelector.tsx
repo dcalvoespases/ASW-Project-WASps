@@ -2,11 +2,16 @@ import { UserSelectorDropdown } from './UserSelectorDropdown'
 import { ProfileDropdown } from './ProfileDropdown'
 import styles from '../styles/UserSelector.module.css'
 
-export const UserSelector = () => {
+interface UserSelectorProps {
+  className?: string
+  dropDirection?: 'up' | 'down'
+}
+
+export const UserSelector = ({ className, dropDirection = 'down' }: UserSelectorProps) => {
   return (
-    <div className={styles.section}>
-      <UserSelectorDropdown />
-      <ProfileDropdown />
+    <div className={`${styles.section} ${className || ''}`}>
+      <UserSelectorDropdown direction={dropDirection} />
+      <ProfileDropdown direction={dropDirection} />
     </div>
   )
 }
