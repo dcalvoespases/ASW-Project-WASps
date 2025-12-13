@@ -77,7 +77,7 @@ export const Navbar = () => {
 
       {/* Lado derecho: búsqueda y selector de usuario */}
       <div className={styles.headerRight}>
-        <LanguageSelector />
+        <LanguageSelector className={styles.desktopLanguageSelector} />
         <UserSelector className={styles.desktopUserSelector} />
 
         {/* Hamburger Button (Mobile) */}
@@ -145,6 +145,9 @@ export const Navbar = () => {
         </nav>
 
         <div className={styles.mobileUserSelectorContainer}>
+          <div className={styles.mobileLanguageSelectorWrapper}>
+            <LanguageSelector className={styles.mobileLanguageSelector} />
+          </div>
           <hr className={styles.mobileDivider} />
           <UserSelector className={styles.mobileUserSelector} dropDirection="up" />
         </div>

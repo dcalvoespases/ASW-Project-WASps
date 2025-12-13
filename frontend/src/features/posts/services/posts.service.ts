@@ -1,4 +1,5 @@
 import api from '@/shared/services/api';
+import { buildMediaUrl } from '@/features/accounts/utils/urlHelpers';
 
 export interface Post {
     id: number;
@@ -12,7 +13,8 @@ export interface Post {
     user: {
         id: number;
         username: string;
-        avatar?: string;
+        name?: string;
+        avatar_url?: string;
     };
     created_at: string;
     vote_score: number;
@@ -22,6 +24,13 @@ export interface Post {
     is_saved: boolean;
 }
 
+const transformPost = (post: Post): Post => {
+    if (post.user && post.user.avatar_url) {
+        post.user.avatar_url = buildMediaUrl(post.user.avatar_url);
+    }
+    return post;
+};
+
 export const postsService = {
     createPost: async (formData: FormData) => {
         const response = await api.post<Post>('/posts/', formData, {
@@ -29,12 +38,12 @@ export const postsService = {
                 'Content-Type': 'multipart/form-data',
             },
         });
-        return response.data;
+        return transformPost(response.data);
     },
 
     getPost: async (id: number) => {
         const response = await api.get<Post>(`/posts/${id}/`);
-        return response.data;
+        return transformPost(response.data);
     },
 
     getPosts: async (params?: { sort?: string; subscribed?: boolean; search?: string; limit?: number; page?: number }) => {
@@ -42,14 +51,15 @@ export const postsService = {
         // Return object with results and pagination info if available, otherwise just results array (for backward compatibility if needed, though we should standardize)
         if (response.data.results) {
             return {
-                posts: response.data.results,
+                posts: response.data.results.map(transformPost),
                 count: response.data.count,
                 next: response.data.next,
                 previous: response.data.previous
             };
         }
         // Fallback for non-paginated response
-        return { posts: response.data as any as Post[], count: (response.data as any).length || 0, next: null, previous: null };
+        const posts = response.data as any as Post[];
+        return { posts: posts.map(transformPost), count: posts.length || 0, next: null, previous: null };
     },
 
     votePost: async (id: number, action: 'upvote' | 'downvote') => {
@@ -67,7 +77,7 @@ export const postsService = {
                 'Content-Type': 'multipart/form-data',
             },
         });
-        return response.data;
+        return transformPost(response.data);
     },
 
     savePost: async (id: number) => {

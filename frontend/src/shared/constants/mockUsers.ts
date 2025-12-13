@@ -18,16 +18,14 @@ export const MOCK_USERS: MockUser[] = [
     "username": "user1",
     "email": "dacaes02@gmail.com",
     "name": "Usuario 1",
-    "token": "mock-token-user1-abc123def456",
-    "avatar": "https://i.pravatar.cc/150?u=user1"
+    "token": "mock-token-user1-abc123def456"
   },
   {
     "id": 2,
     "username": "user2",
     "email": "dcalvoespases@gmail.com",
     "name": "Usuario 2",
-    "token": "mock-token-user2-xyz789uvw456",
-    "avatar": "https://i.pravatar.cc/150?u=user2"
+    "token": "mock-token-user2-xyz789uvw456"
   }
 ] as const
 

@@ -99,14 +99,42 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onVote, onDelete, onSa
                 <div className="post-text-content">
                     <div className="post-header">
                         {isPreview ? (
-                            <span className="post-community">c/{post.community_name}</span>
+                            <div className="post-avatar-link" style={{ pointerEvents: 'none', opacity: 0.6 }}>
+                                {post.user.avatar_url ? (
+                                    <img src={post.user.avatar_url} alt={post.user.username} className="post-avatar" />
+                                ) : (
+                                    <div className="post-avatar-placeholder">{post.user.username.charAt(0).toUpperCase()}</div>
+                                )}
+                            </div>
                         ) : (
-                            <Link to={`/communities/${post.community_slug}`} className="post-community">
-                                c/{post.community_name}
+                            <Link to={`/profile/${post.user.username}`} className="post-avatar-link">
+                                {post.user.avatar_url ? (
+                                    <img src={post.user.avatar_url} alt={post.user.username} className="post-avatar" />
+                                ) : (
+                                    <div className="post-avatar-placeholder">{post.user.username.charAt(0).toUpperCase()}</div>
+                                )}
                             </Link>
                         )}
-                        <span className="post-meta">
-                            • {t('post.posted_by')} <span className="post-author">u/{post.user.username}</span>
+
+                        {isPreview ? (
+                            <span className="post-author-link" style={{ pointerEvents: 'none', opacity: 0.6 }}>
+                                {post.user.name || post.user.username}
+                            </span>
+                        ) : (
+                            <Link to={`/profile/${post.user.username}`} className="post-author-link">
+                                {post.user.name || post.user.username}
+                            </Link>
+                        )}
+
+                        {isPreview ? (
+                            <span className="post-community-link">@{post.community_name}</span>
+                        ) : (
+                            <Link to={`/communities/${post.community_slug}`} className="post-community-link">
+                                @{post.community_name}
+                            </Link>
+                        )}
+
+                        <span className="post-meta-date">
                             • {new Date(post.created_at).toLocaleDateString()}
                         </span>
                     </div>

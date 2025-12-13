@@ -87,28 +87,64 @@
 }
 
 .post-header {
-    font-size: 12px;
-    color: var(--color-text-secondary);
-    margin-bottom: 6px;
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
+    font-size: 13px;
+    margin-bottom: 8px;
     flex-wrap: wrap;
-    /* Allow wrapping on small screens */
 }
 
-.post-community {
-    color: var(--color-text-primary);
-    font-weight: 700;
+.post-avatar-link {
+    display: flex;
+    align-items: center;
     text-decoration: none;
 }
 
-.post-community:hover {
+.post-avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.post-avatar-placeholder {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background-color: var(--color-wasp-yellow);
+    color: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 12px;
+}
+
+.post-author-link {
+    color: var(--color-wasp-yellow);
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.post-author-link:hover {
     text-decoration: underline;
 }
 
-.post-author {
+.post-community-link {
     color: var(--color-text-secondary);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.post-community-link:hover {
+    text-decoration: underline;
+    color: var(--color-text-primary);
+}
+
+.post-meta-date {
+    color: var(--color-text-secondary);
+    font-size: 12px;
 }
 
 .post-body-container {
@@ -128,10 +164,25 @@
     line-height: 1.2;
 }
 
+/* Truncate title to 2 lines in card view (not detail) */
+.post-card:not(.post-card-detail) .post-title {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 .post-preview {
     font-size: 14px;
     color: var(--color-text-secondary);
     margin: 0 0 8px 0;
+    /* Truncate body preview to 3 lines */
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .post-link {
@@ -173,6 +224,7 @@
     margin-top: 8px;
     flex-wrap: wrap;
     /* Allow wrapping */
+    container-type: inline-size;
 }
 
 .post-action,
@@ -190,6 +242,27 @@
     gap: 4px;
     transition: all 0.2s;
     text-decoration: none;
+}
+
+@container (max-width: 400px) {
+    .action-text {
+        display: none;
+    }
+    
+    .post-action,
+    .comments-btn {
+        padding: 6px;
+    }
+    
+    .post-action svg,
+    .comments-btn svg {
+        margin-right: 0 !important;
+    }
+    
+    /* Ensure comment count still has spacing since we removed SVG margin */
+    .comment-count {
+        margin-left: 6px;
+    }
 }
 
 .post-action:hover,
@@ -285,22 +358,6 @@
 }
 
 @media (max-width: 450px) {
-    .action-text {
-        display: none;
-    }
-    
-    .post-action,
-    .comments-btn {
-        padding: 6px;
-    }
-    
-    .post-action svg,
-    .comments-btn svg {
-        margin-right: 0 !important;
-    }
-    
-    /* Ensure comment count still has spacing since we removed SVG margin */
-    .comment-count {
-        margin-left: 6px;
-    }
+    /* Fallback for browsers that don't support container queries or for general small screens */
+    /* We can keep this or remove it if we trust container queries support (modern browsers do) */
 }

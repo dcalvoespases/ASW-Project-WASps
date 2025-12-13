@@ -8,6 +8,7 @@ interface AuthStore {
   
   // Acciones
   setUser: (user: MockUser | null) => void
+  updateUser: (updates: Partial<MockUser>) => void
   loginWithMockUser: (user: MockUser) => void
   logoutUser: () => void
   loadUserFromToken: (token: string) => void
@@ -36,15 +37,21 @@ export const useAuthStore = create<AuthStore>((set) => ({
     }
   },
 
+  updateUser: (updates: Partial<MockUser>) => {
+    set((state) => {
+      if (!state.user) return state
+      const updatedUser = { ...state.user, ...updates }
+      return { user: updatedUser }
+    })
+  },
+
   loginWithMockUser: (user: MockUser) => {
     set({ isLoading: true, error: null })
     
-    // Simular delay de login
-    setTimeout(() => {
-      set({ user, isLoading: false })
-      localStorage.setItem('access_token', user.token)
-      console.log(`✅ Login con usuario mock: ${user.username}`)
-    }, 500)
+    // Login inmediato sin delay artificial para evitar race conditions
+    set({ user, isLoading: false })
+    localStorage.setItem('access_token', user.token)
+    console.log(`✅ Login con usuario mock: ${user.username}`)
   },
 
   logoutUser: () => {

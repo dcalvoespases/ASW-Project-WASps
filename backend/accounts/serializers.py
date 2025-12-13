@@ -5,7 +5,7 @@ from django.core.files.storage import default_storage
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = CustomUser
-        fields = ['id', 'username', 'avatar_url']
+        fields = ['id', 'username', 'name', 'avatar_url']
 
 
 

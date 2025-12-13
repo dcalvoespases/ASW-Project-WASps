@@ -97,7 +97,7 @@ const routes: RouteObject[] = [
   // Estas quedan fuera del bloque de MainLayout
   {
     path: '/login',
-    element: <div className="p-8"><h1>Login Page</h1></div>,
+    element: <LoginPage />,
   },
   {
     path: '/register',

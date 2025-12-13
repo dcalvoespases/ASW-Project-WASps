@@ -45,7 +45,7 @@ class UserProfileDetailView(generics.RetrieveUpdateAPIView):
     - PUT/PATCH: Actualiza el perfil del usuario autenticado.
     """
     queryset = CustomUser.objects.all()
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticatedOrReadOnly]
     lookup_field = 'username'
     parser_classes = [MultiPartParser, FormParser] # Para subida de archivos
 

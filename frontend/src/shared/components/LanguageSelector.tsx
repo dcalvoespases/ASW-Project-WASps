@@ -2,7 +2,11 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import styles from '../styles/LanguageSelector.module.css';
 
-export const LanguageSelector: React.FC = () => {
+interface LanguageSelectorProps {
+  className?: string;
+}
+
+export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ className }) => {
   const { i18n } = useTranslation();
 
   const changeLanguage = (lng: string) => {
@@ -15,7 +19,7 @@ export const LanguageSelector: React.FC = () => {
 
   return (
     <div 
-      className={styles.container} 
+      className={`${styles.container} ${className || ''}`} 
       role="group" 
       aria-label="Language selection"
     >
