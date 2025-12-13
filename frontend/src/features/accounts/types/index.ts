@@ -48,6 +48,8 @@ export interface UserPost {
   };
   community_name?: string;
   community_slug?: string;
+  is_saved?: boolean;
+  user_vote?: number;
 }
 
 export interface UserComment {

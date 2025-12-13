@@ -1,14 +1,102 @@
+import { useState, useEffect } from 'react'
 import styles from '../styles/ProfilePage.module.css'
-import postStyles from '../styles/PostCard.module.css'
 import { SavedItem } from '../types'
+import { PostCard } from '@/features/posts/components/PostCard'
+import { Post } from '@/features/posts/services/posts.service'
+import { postsService } from '@/features/posts/services/posts.service'
 
 interface SavedTabProps {
   savedItems: SavedItem[]
   isLoading: boolean
   onPostClick: (postId: number) => void
+  onSavedUpdate?: (items: SavedItem[]) => void
+  onPostsUpdate?: (posts: any[]) => void
+  allPosts?: any[]
 }
 
-export const SavedTab = ({ savedItems, isLoading, onPostClick }: SavedTabProps) => {
+export const SavedTab = ({ savedItems, isLoading, onPostClick, onSavedUpdate, onPostsUpdate, allPosts = [] }: SavedTabProps) => {
+  const [localSavedItems, setLocalSavedItems] = useState<SavedItem[]>(savedItems)
+  const [localPosts, setLocalPosts] = useState<any[]>(allPosts)
+
+  // Sincronizar items locales cuando cambian desde el padre
+  useEffect(() => {
+    setLocalSavedItems(savedItems)
+  }, [savedItems])
+
+  // Sincronizar posts locales
+  useEffect(() => {
+    setLocalPosts(allPosts)
+  }, [allPosts])
+
+  const handleVote = async (postId: number, direction: 'up' | 'down') => {
+    try {
+      const action = direction === 'up' ? 'upvote' : 'downvote'
+      await postsService.votePost(postId, action)
+      
+      // Refetch del post para obtener datos actualizados
+      const updatedPost = await postsService.getPost(postId)
+      const updatedItems = localSavedItems.map(item =>
+        item.post.id === postId ? { ...item, post: updatedPost as unknown as Post } : item
+      )
+      
+      // También actualizar en los posts globales si existen
+      const updatedPostsList = localPosts.map(p =>
+        p.id === postId ? updatedPost : p
+      )
+      
+      setLocalSavedItems(updatedItems)
+      setLocalPosts(updatedPostsList)
+      onSavedUpdate?.(updatedItems)
+      onPostsUpdate?.(updatedPostsList)
+    } catch (error) {
+      console.error('Error voting on post:', error)
+    }
+  }
+
+  const handleDelete = async (postId: number) => {
+    try {
+      await postsService.deletePost(postId)
+      
+      // Remover el item guardado
+      const updatedItems = localSavedItems.filter(item => item.post.id !== postId)
+      
+      // También remover de posts globales
+      const updatedPostsList = localPosts.filter(p => p.id !== postId)
+      
+      setLocalSavedItems(updatedItems)
+      setLocalPosts(updatedPostsList)
+      onSavedUpdate?.(updatedItems)
+      onPostsUpdate?.(updatedPostsList)
+    } catch (error) {
+      console.error('Error deleting post:', error)
+    }
+  }
+
+  const handleSave = async (postId: number) => {
+    try {
+      // El endpoint /save/ es un toggle que acepta POST (desguarda)
+      await postsService.savePost(postId)
+      
+      // Refetch para obtener is_saved actualizado
+      const updatedPost = await postsService.getPost(postId)
+      
+      // Remover de guardados
+      const updatedItems = localSavedItems.filter(item => item.post.id !== postId)
+      
+      // Actualizar el post en la lista global para reflejar is_saved=false
+      const updatedPostsList = localPosts.map(p =>
+        p.id === postId ? updatedPost : p
+      )
+      
+      setLocalSavedItems(updatedItems)
+      setLocalPosts(updatedPostsList)
+      onSavedUpdate?.(updatedItems)
+      onPostsUpdate?.(updatedPostsList)
+    } catch (error) {
+      console.error('Error unsaving post:', error)
+    }
+  }
+
   if (isLoading) {
     return (
       <div className={styles.loadingContainer}>
@@ -17,7 +105,7 @@ export const SavedTab = ({ savedItems, isLoading, onPostClick }: SavedTabProps) 
     )
   }
 
-  if (!savedItems || savedItems.length === 0) {
+  if (!localSavedItems || localSavedItems.length === 0) {
     return (
       <div className={styles.emptyState}>
         <div className={styles.emptyIcon}>🔖</div>
@@ -26,85 +114,16 @@ export const SavedTab = ({ savedItems, isLoading, onPostClick }: SavedTabProps) 
     )
   }
 
-  const formatDate = (dateString: string): string => {
-    try {
-      const date = new Date(dateString)
-      if (isNaN(date.getTime())) return ''
-      const now = new Date()
-      const diffMs = now.getTime() - date.getTime()
-      const diffSecs = Math.floor(diffMs / 1000)
-      const diffMins = Math.floor(diffSecs / 60)
-      const diffHours = Math.floor(diffMins / 60)
-      const diffDays = Math.floor(diffHours / 24)
-      const diffWeeks = Math.floor(diffDays / 7)
-
-      if (diffSecs < 60) return 'hace unos segundos'
-      if (diffMins < 60) return `hace ${diffMins} min${diffMins > 1 ? 's' : ''}`
-      if (diffHours < 24) return `hace ${diffHours} hora${diffHours > 1 ? 's' : ''}`
-      if (diffDays < 7) return `hace ${diffDays} día${diffDays > 1 ? 's' : ''}`
-      if (diffWeeks < 4) return `hace ${diffWeeks} semana${diffWeeks > 1 ? 's' : ''}`
-      
-      return date.toLocaleDateString('es-ES')
-    } catch {
-      return ''
-    }
-  }
-
   return (
-    <div className={postStyles.postsContainer}>
-      {savedItems.map(item => (
-        <div key={item.id} className={postStyles.postCard} onClick={() => onPostClick(item.post.id)}>
-          <div className={postStyles.postContent}>
-            <div className={postStyles.postThumbnail}>
-              {item.post.image ? (
-                <img src={item.post.image} alt={item.post.title} />
-              ) : (
-                <div className={postStyles.postThumbnailPlaceholder}>
-                  <svg xmlns="http://www.w3.org/2000/svg" width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
-                    <line x1="8" y1="11" x2="16" y2="11" />
-                    <line x1="8" y1="15" x2="13" y2="15" />
-                  </svg>
-                </div>
-              )}
-            </div>
-
-            <div className={postStyles.postMain}>
-              <div className={postStyles.postHeader}>
-                <h3 className={postStyles.postTitle}>{item.post.title}</h3>
-                <div className={postStyles.postStatsTopright}>
-                  {item.post.vote_score !== undefined && item.post.vote_score > 0 && (
-                    <span className={postStyles.postUpvotes}>▲ {item.post.vote_score}</span>
-                  )}
-                </div>
-              </div>
-
-              {item.post.url && (
-                <a href={item.post.url} className={postStyles.postLink} target="_blank" rel="noopener noreferrer">
-                  🔗 {item.post.url}
-                </a>
-              )}
-
-              <div className={postStyles.postMeta}>
-                <div className={postStyles.postAuthorSection}>
-                  {item.post.user.avatar_url && (
-                    <img src={item.post.user.avatar_url} alt={item.post.user.username} className={postStyles.postUserAvatar} />
-                  )}
-                  <span className={postStyles.postAuthor}><strong>{item.post.user.username}</strong></span>
-                  <span className={postStyles.server}>@wasps</span>
-                </div>
-                <strong>·</strong>
-                <span className={postStyles.postTimestamp}>{formatDate(item.saved_at)}</span>
-              </div>
-
-              {(item.post.body || item.post.content) && (
-                <div className={postStyles.postBody}>
-                  <p>{item.post.body || item.post.content}</p>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
+    <div className={styles.postsContainer}>
+      {localSavedItems.map(item => (
+        <PostCard
+          key={item.id}
+          post={item.post}
+          onVote={handleVote}
+          onDelete={handleDelete}
+          onSave={handleSave}
+        />
       ))}
     </div>
   )

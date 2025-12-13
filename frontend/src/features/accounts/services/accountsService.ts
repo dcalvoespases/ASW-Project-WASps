@@ -73,7 +73,27 @@ export const accountsService = {
    * Only available when viewing own profile
    */
   getUserSavedItems: async (username: string): Promise<SavedItem[]> => {
-    const response = await api.get<{ results: SavedItem[] }>(`/users/${username}/saved/`)
-    return response.data.results || []
+    const response = await api.get<{ saved_posts: any[] }>(`/users/${username}/saved/`)
+    // El backend retorna array de posts, convertimos a SavedItem
+    const savedPosts = response.data.saved_posts || []
+    return savedPosts.map((post: any, index: number) => ({
+      id: index,
+      post: post,
+      saved_at: new Date().toISOString()
+    }))
+  },
+
+  /**
+   * Vote on a comment (POST /api/comments/{id}/vote/)
+   */
+  voteComment: async (commentId: number, direction: 'up' | 'down'): Promise<void> => {
+    await api.post(`/comments/${commentId}/vote/`, { direction })
+  },
+
+  /**
+   * Delete a comment (DELETE /api/comments/{id}/)
+   */
+  deleteComment: async (commentId: number): Promise<void> => {
+    await api.delete(`/comments/${commentId}/`)
   },
 }

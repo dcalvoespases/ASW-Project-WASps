@@ -65,6 +65,11 @@ export const ProfilePage = () => {
     }
   }
 
+  // Load posts automatically when component mounts
+  useEffect(() => {
+    fetchUserPosts()
+  }, [username])
+
   // #291 - Fetch user comments
   const fetchUserComments = async () => {
     if (!username) return
@@ -80,6 +85,11 @@ export const ProfilePage = () => {
     }
   }
 
+  // Load comments automatically when component mounts
+  useEffect(() => {
+    fetchUserComments()
+  }, [username])
+
   // #292 - Fetch saved items (only if viewing own profile)
   const fetchSavedItems = async () => {
     if (!username || !isOwnProfile) return
@@ -94,6 +104,13 @@ export const ProfilePage = () => {
       setSavedLoading(false)
     }
   }
+
+  // Load saved items automatically when component mounts (only if own profile)
+  useEffect(() => {
+    if (isOwnProfile) {
+      fetchSavedItems()
+    }
+  }, [username, isOwnProfile])
 
   // #289 - Handle tab changes and fetch data
   const handleTabChange = (tab: TabType) => {
@@ -193,7 +210,15 @@ export const ProfilePage = () => {
       {/* Tab Content */}
       <div className={styles.tabContent}>
         {activeTab === 'posts' && (
-          <PostsTab posts={posts} isLoading={postsLoading} onPostClick={handlePostClick} />
+          <PostsTab 
+            posts={posts} 
+            isLoading={postsLoading} 
+            onPostClick={handlePostClick}
+            onPostsUpdate={setPosts}
+            onPostSaved={() => fetchSavedItems()}
+            savedItems={savedItems}
+            onSavedUpdate={setSavedItems}
+          />
         )}
         {activeTab === 'comments' && (
           <CommentsTab
@@ -203,7 +228,14 @@ export const ProfilePage = () => {
           />
         )}
         {activeTab === 'saved' && (
-          <SavedTab savedItems={savedItems} isLoading={savedLoading} onPostClick={handlePostClick} />
+          <SavedTab 
+            savedItems={savedItems} 
+            isLoading={savedLoading} 
+            onPostClick={handlePostClick}
+            onSavedUpdate={setSavedItems}
+            onPostsUpdate={setPosts}
+            allPosts={posts}
+          />
         )}
       </div>
     </div>

@@ -50,13 +50,8 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onVote, onDelete, onSa
         e.preventDefault();
         e.stopPropagation();
         if (isPreview) return;
-        try {
-            await postsService.savePost(post.id);
-            if (onSave) {
-                onSave(post.id);
-            }
-        } catch (error) {
-            console.error('Error saving post:', error);
+        if (onSave) {
+            onSave(post.id);
         }
     };
 
