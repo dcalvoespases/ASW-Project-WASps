@@ -138,19 +138,31 @@ export const FeedPage: React.FC = () => {
         }
     };
 
-    const handleSave = (postId: number) => {
-        // Update the post's saved status
-        setPosts(currentPosts =>
-            currentPosts.map(post => {
-                if (post.id === postId) {
-                    return {
-                        ...post,
-                        is_saved: !post.is_saved
-                    };
-                }
-                return post;
-            })
-        );
+    const handleSave = async (postId: number) => {
+        if (!user) return;
+
+        try {
+            // Llamar a la API para guardar/desguardar
+            await postsService.savePost(postId);
+            
+            // Refetchar el post para obtener el estado correcto
+            const updatedPost = await postsService.getPost(postId);
+            
+            // Update the post's saved status
+            setPosts(currentPosts =>
+                currentPosts.map(post => {
+                    if (post.id === postId) {
+                        return {
+                            ...post,
+                            is_saved: updatedPost.is_saved
+                        };
+                    }
+                    return post;
+                })
+            );
+        } catch (error) {
+            console.error('Failed to save/unsave post:', error);
+        }
     };
 
     return (
