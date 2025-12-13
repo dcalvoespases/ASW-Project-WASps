@@ -88,6 +88,7 @@ posts_list:
   select_user: "Selecciona usuario para ver posts y comentarios"
   title: "Posts"
   no_posts: "No hay posts disponibles."
+<<<<<<< HEAD
 
 profile:
   joined_days: "Se unió hace {days} días"
@@ -130,3 +131,5 @@ edit_profile:
   saving: "Guardando..."
   character_count: "{current}/500"
   select_file: "Seleccionar archivo"
+=======
+>>>>>>> 5fe20b8 (post views created)

@@ -1,6 +1,7 @@
 /* FeedPage.css */
 .feed-page {
     max-width: 800px;
+    width: 100%;
     margin: 20px auto;
     padding: 0 16px;
 }
@@ -194,6 +195,7 @@
 /* Post Detail View */
 .post-detail-container {
     max-width: 800px;
+    width: 100%;
     margin: 20px auto;
     padding: 0 16px;
 }
@@ -219,4 +221,93 @@
 .post-card-detail:hover {
     transform: none;
     background-color: var(--color-surface);
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 768px) {
+    .feed-filters {
+        flex-wrap: wrap;
+    }
+
+    .sort-selector {
+        width: 100%;
+        white-space: nowrap;
+    }
+
+    .sort-label {
+        flex-shrink: 0;
+    }
+
+    .sort-select {
+        flex-grow: 1;
+    }
+}
+
+@media (max-width: 600px) {
+    .feed-filters {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .feed-type-toggles {
+        justify-content: center;
+    }
+
+    .sort-selector {
+        justify-content: space-between;
+        width: auto;
+        min-width: auto;
+    }
+
+    .pagination {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .pagination-btn {
+        white-space: nowrap;
+        min-width: auto;
+        padding: 8px 12px;
+        font-size: 13px;
+    }
+
+    .pagination-text {
+        display: none;
+    }
+
+    .pagination-info {
+        width: auto; /* Allow it to sit between arrows */
+        order: 0; /* Reset order */
+        margin-bottom: 0;
+    }
+    
+    .pagination {
+        flex-wrap: wrap; /* Allow wrapping */
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .pagination-limit {
+        width: 100%;
+        flex-direction: row; /* Keep label and select in row */
+        justify-content: center;
+        align-items: center;
+        margin-left: 0;
+        padding-left: 0;
+        border-left: none;
+        margin-top: 0;
+        padding-top: 0;
+        border-top: none;
+        order: 10; /* Force to bottom */
+    }
+
+    .pagination-limit.with-separator {
+        margin-left: 0;
+        padding-left: 0;
+        border-left: none;
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid var(--color-border);
+    }
 }
