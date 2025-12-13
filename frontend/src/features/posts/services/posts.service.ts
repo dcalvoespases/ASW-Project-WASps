@@ -73,5 +73,11 @@ export const postsService = {
     savePost: async (id: number) => {
         const response = await api.post(`/posts/${id}/save/`);
         return response.data;
+    },
+
+    unsavePost: async (id: number) => {
+        // El endpoint /save/ es un toggle, también usa POST
+        const response = await api.post(`/posts/${id}/save/`);
+        return response.data;
     }
 };
