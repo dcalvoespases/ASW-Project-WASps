@@ -87,9 +87,8 @@ export const PostForm: React.FC<PostFormProps> = ({
         const formData = new FormData();
         formData.append('title', title);
         
-        if (mode === 'create') {
-            formData.append('community', selectedCommunity);
-        }
+        // Always append community, for both create and edit
+        formData.append('community', selectedCommunity);
 
         if (body) formData.append('body', body);
         if (imageFile) formData.append('image', imageFile);
@@ -134,18 +133,16 @@ export const PostForm: React.FC<PostFormProps> = ({
                         )}
 
                         <form onSubmit={handleSubmit}>
-                            {mode === 'create' && (
-                                <div className="form-group community-selector-container">
-                                    <label>{t('post_form.community')}</label>
-                                    <CommunitySelector
-                                        onSelect={(id, name) => {
-                                            setSelectedCommunity(id);
-                                            if (name) setSelectedCommunityName(name);
-                                        }}
-                                        selectedCommunityId={selectedCommunity}
-                                    />
-                                </div>
-                            )}
+                            <div className="form-group community-selector-container">
+                                <label>{t('post_form.community')}</label>
+                                <CommunitySelector
+                                    onSelect={(id, name) => {
+                                        setSelectedCommunity(id);
+                                        if (name) setSelectedCommunityName(name);
+                                    }}
+                                    selectedCommunityId={selectedCommunity}
+                                />
+                            </div>
 
                             <div className="tabs-nav">
                                 <button

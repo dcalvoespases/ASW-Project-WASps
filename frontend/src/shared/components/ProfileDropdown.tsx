@@ -1,7 +1,8 @@
 import { useAuthStore } from '@/app/store'
 import { useNavigate } from 'react-router-dom'
-import { useRef, useEffect } from 'react'
+import { useRef, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { accountsService } from '@/features/accounts/services/accountsService'
 import styles from '../styles/ProfileDropdown.module.css'
 
 interface ProfileDropdownProps {
@@ -13,6 +14,25 @@ export const ProfileDropdown = ({ direction = 'down' }: ProfileDropdownProps) =>
   const navigate = useNavigate()
   const profileDropdownRef = useRef<HTMLDetailsElement>(null)
   const { t } = useTranslation()
+  const [displayName, setDisplayName] = useState<string>('')
+
+  useEffect(() => {
+    const fetchProfile = async () => {
+      if (user?.username) {
+        // Set initial value to store name or username while fetching
+        setDisplayName(user.name || user.username)
+        try {
+          const profile = await accountsService.getUserProfile(user.username)
+          if (profile.name) {
+            setDisplayName(profile.name)
+          }
+        } catch (error) {
+          console.error('Failed to fetch user profile name', error)
+        }
+      }
+    }
+    fetchProfile()
+  }, [user])
 
   // Cerrar dropdown de perfil al hacer click fuera
   useEffect(() => {
@@ -60,7 +80,7 @@ export const ProfileDropdown = ({ direction = 'down' }: ProfileDropdownProps) =>
       <summary className={styles.summary}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-          {user ? user.name : t('navbar.choose_user')} 
+          {user ? displayName : t('navbar.choose_user')} 
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
         </div>
       </summary>

@@ -94,6 +94,17 @@
     font-family: inherit;
 }
 
+.form-select {
+    padding-right: 32px;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"><path fill="%23F5B800" d="M7 10l5 5 5-5z"/></svg>');
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 14px 14px;
+}
+
 .form-input:focus,
 .form-textarea:focus,
 .form-select:focus {
@@ -300,8 +311,8 @@
 
     .form-actions .btn-primary svg,
     .form-actions .btn-danger svg {
-        margin-bottom: 4px;
-        margin-right: 0;
+        margin-bottom: 0;
+        margin-right: 8px;
         margin-left: 0;
         margin-top: 0;
     }

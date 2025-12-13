@@ -9,6 +9,7 @@ export const EditProfilePage = () => {
   const { username } = useParams<{ username: string }>()
   const navigate = useNavigate()
   const currentUser = useAuthStore(state => state.user)
+  const updateUser = useAuthStore(state => state.updateUser)
 
   const [profile, setProfile] = useState<UserProfile | null>(null)
   const [formData, setFormData] = useState({
@@ -121,6 +122,11 @@ export const EditProfilePage = () => {
       }
 
       await accountsService.updateProfile(username || '', updateData)
+
+      // Update global store with new name if changed
+      if (formData.name) {
+        updateUser({ name: formData.name })
+      }
 
       if (avatarPreview) URL.revokeObjectURL(avatarPreview)
       if (bannerPreview) URL.revokeObjectURL(bannerPreview)
