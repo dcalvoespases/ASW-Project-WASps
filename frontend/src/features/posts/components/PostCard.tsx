@@ -225,3 +225,4 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onVote, onDelete, onSa
         </div>
     );
 };
+
