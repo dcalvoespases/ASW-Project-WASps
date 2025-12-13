@@ -1,0 +1,80 @@
+.commentsContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+}
+
+.comment {
+  border-bottom: 1px solid #2a2a2a;
+  padding: 1.5rem 0;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.comment:hover {
+  background: rgba(245, 184, 0, 0.05);
+}
+
+.commentMeta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: #a0a0a0;
+  margin-bottom: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.commentAuthorSection {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.commentUserAvatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.commentAuthor {
+  color: #e0e0e0;
+}
+
+.server {
+  color: #a0a0a0;
+}
+
+.commentPostTitle {
+  color: #99b3ff;
+  cursor: pointer;
+}
+
+.commentPostTitle:hover {
+  text-decoration: underline;
+}
+
+.commentUpvotes {
+  color: #F5B800;
+  font-weight: 600;
+}
+
+.commentDownvotes {
+  color: #999;
+}
+
+.commentTimestamp {
+  color: #a0a0a0;
+}
+
+.commentBody {
+  color: #ccc;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.commentBody p {
+  margin: 0;
+}

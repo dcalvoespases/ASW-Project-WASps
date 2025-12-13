@@ -71,7 +71,7 @@ class UserProfileUpdateSerializer(serializers.ModelSerializer):
         instance.name = validated_data.get('name', instance.name)
         instance.bio = validated_data.get('bio', instance.bio)
 
-        # --- Lógica para el Avatar ---
+        # Lógica para el Avatar
         avatar_file = validated_data.get('avatar')
         clear_avatar = validated_data.get('clear_avatar', False)
 
@@ -82,7 +82,7 @@ class UserProfileUpdateSerializer(serializers.ModelSerializer):
             file_path = default_storage.save(file_name, avatar_file)
             instance.avatar_url = default_storage.url(file_path)
 
-        # --- Lógica para el Banner ---
+        # Lógica para el Banner
         banner_file = validated_data.get('banner')
         clear_banner = validated_data.get('clear_banner', False)
 
