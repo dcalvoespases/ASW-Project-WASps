@@ -30,6 +30,7 @@ navbar:
 post:
   posted_by: "Publicado por"
   comments: "Comentarios"
+  comments_coming_soon: "Los comentarios están por llegar"
   save: "Guardar"
   saved: "Guardado"
   edit: "Editar"

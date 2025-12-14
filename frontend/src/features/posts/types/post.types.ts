@@ -10,7 +10,8 @@ export interface Post {
     user: {
         id: number;
         username: string;
-        avatar?: string;
+        name?: string;
+        avatar_url?: string;
     };
     created_at: string;
     vote_score: number;
@@ -18,4 +19,5 @@ export interface Post {
     is_owner: boolean;
     user_vote: number; // 1 (up), -1 (down), 0 (none)
     is_saved: boolean;
+}
 }

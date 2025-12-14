@@ -1,9 +1,9 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Post } from '../services/posts.service';
+import { Post } from '../types/post.types';
 import { postsService } from '../services/posts.service';
 import { useTranslation } from 'react-i18next';
-import './PostCard.css';
+import '../styles/PostCard.css';
 
 interface PostCardProps {
     post: Post;
