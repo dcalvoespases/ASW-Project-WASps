@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Post, postsService } from '../services/posts.service';
+import { postsService } from '../services/posts.service';
+import { Post } from '../types/post.types';
 import { PostCard } from '../components/PostCard';
 import { useTranslation } from 'react-i18next';
 
 import { useAuthStore } from '@/app/store';
-import './FeedPage.css';
+import '../styles/FeedPage.css';
 
 export const FeedPage: React.FC = () => {
     const [posts, setPosts] = useState<Post[]>([]);

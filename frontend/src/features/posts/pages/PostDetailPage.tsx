@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { Post, postsService } from '../services/posts.service';
+import { postsService } from '../services/posts.service';
+import { Post } from '../types/post.types';
 import { useAuthStore } from '@/app/store';
 import { PostCard } from '../components/PostCard';
 import { useTranslation } from 'react-i18next';
-import './FeedPage.css';
+import '../styles/FeedPage.css';
 
 export const PostDetailPage: React.FC = () => {
     const { id } = useParams<{ id: string }>();
@@ -77,12 +78,25 @@ export const PostDetailPage: React.FC = () => {
         }
     };
 
-    const handleSave = () => {
+    const handleSave = async () => {
         if (!post) return;
+        
+        // Optimistic update
         setPost(prev => prev ? ({
             ...prev,
             is_saved: !prev.is_saved
         }) : null);
+
+        try {
+            await postsService.savePost(post.id);
+        } catch (error) {
+            console.error('Failed to save/unsave post:', error);
+            // Revert the optimistic update on error
+            setPost(prev => prev ? ({
+                ...prev,
+                is_saved: !prev.is_saved
+            }) : null);
+        }
     };
 
     if (loading) return <div className="loading">{t('common.loading')}</div>;

@@ -2,10 +2,10 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CommunitySelector } from '../../communities/components/CommunitySelector';
-import { Post } from '../services/posts.service';
+import { Post } from '../types/post.types';
 import { PostCard } from './PostCard';
 import { useAuthStore } from '@/app/store';
-import './PostForm.css';
+import '../styles/PostForm.css';
 
 type TabType = 'post' | 'image' | 'link';
 
