@@ -107,7 +107,7 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onVote, onDelete, onSa
                                 )}
                             </div>
                         ) : (
-                            <Link to={`/profile/${post.user.username}`} className="post-avatar-link">
+                            <Link to={`/users/${post.user.username}`} className="post-avatar-link">
                                 {post.user.avatar_url ? (
                                     <img src={post.user.avatar_url} alt={post.user.username} className="post-avatar" />
                                 ) : (
@@ -121,7 +121,7 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onVote, onDelete, onSa
                                 {post.user.name || post.user.username}
                             </span>
                         ) : (
-                            <Link to={`/profile/${post.user.username}`} className="post-author-link">
+                            <Link to={`/users/${post.user.username}`} className="post-author-link">
                                 {post.user.name || post.user.username}
                             </Link>
                         )}
