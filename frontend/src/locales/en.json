@@ -130,8 +130,9 @@
     "cancel": "Cancel",
     "save": "Save changes",
     "saving": "Saving...",
-    "character_count": "{current}/500",
-    "select_file": "Select file"
+    "character_count": "{{current}}/500",
+    "select_file": "Select file",
+    "no_file_selected": "No file selected"
   },
   "months": {
     "1": "January",

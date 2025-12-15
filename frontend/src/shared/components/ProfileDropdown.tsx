@@ -59,7 +59,7 @@ export const ProfileDropdown = ({ direction = 'down' }: ProfileDropdownProps) =>
 
   const handleViewProfile = () => {
     if (user?.username) {
-      navigate(`/profile/${user.username}`)
+      navigate(`/users/${user.username}`)
       if (profileDropdownRef.current) {
         profileDropdownRef.current.open = false
       }
@@ -68,7 +68,7 @@ export const ProfileDropdown = ({ direction = 'down' }: ProfileDropdownProps) =>
 
   const handleEditProfile = () => {
     if (user?.username) {
-      navigate(`/profile/${user.username}/edit`)
+      navigate(`/users/${user.username}/edit`)
       if (profileDropdownRef.current) {
         profileDropdownRef.current.open = false
       }
