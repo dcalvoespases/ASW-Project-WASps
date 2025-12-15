@@ -1,4 +1,5 @@
 {
+  "_lang": "es",
   "common": {
     "loading": "Cargando...",
     "cancel": "Cancelar",
@@ -91,8 +92,8 @@
     "no_posts": "No hay posts disponibles."
   },
   "profile": {
-    "joined_days": "Se unió hace {days} días",
-    "joined_date": "Fecha de inscripción: {date}",
+    "joined_days": "Se unió hace {{days}} días",
+    "joined_date": "Fecha de inscripción: {{date}}.",
     "profile_not_found": "Perfil no encontrado",
     "posts": "Posts",
     "comments": "Comentarios",
@@ -131,5 +132,19 @@
     "saving": "Guardando...",
     "character_count": "{current}/500",
     "select_file": "Seleccionar archivo"
+  },
+  "months": {
+    "1": "enero",
+    "2": "febrero",
+    "3": "marzo",
+    "4": "abril",
+    "5": "mayo",
+    "6": "junio",
+    "7": "julio",
+    "8": "agosto",
+    "9": "septiembre",
+    "10": "octubre",
+    "11": "noviembre",
+    "12": "diciembre"
   }
 }

@@ -24,7 +24,7 @@ const calculateDaysSinceJoined = (created_at: string): number => {
   }
 }
 
-const formatDate = (dateString: string | null | undefined): string => {
+const formatDate = (dateString: string | null | undefined, t: any): string => {
   try {
     console.log('formatDate recibió:', dateString, 'Tipo:', typeof dateString)
     
@@ -64,11 +64,18 @@ const formatDate = (dateString: string | null | undefined): string => {
     }
     
     const day = date.getDate()
-    const months = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
-    const month = months[date.getMonth()]
+    const month = t(`months.${date.getMonth() + 1}`)
     const year = date.getFullYear()
     
-    const resultado = `${day} de ${month} de ${year}`
+    // Obtener el formato según el idioma actual
+    const lang = t('_lang', { defaultValue: 'es' })
+    let resultado = ''
+    if (lang === 'en') {
+      resultado = `${month} ${day}, ${year}`
+    } else {
+      resultado = `${day} de ${month} de ${year}`
+    }
+    
     console.log('Fecha formateada correctamente:', resultado)
     return resultado
   } catch (e) {
@@ -82,7 +89,7 @@ export const ProfileHeader = ({ profile, isOwnProfile, onEditClick, postsCount =
   // Usa date_joined si existe, si no usa created_at
   const dateToUse = profile.date_joined || profile.created_at
   const daysSinceJoined = calculateDaysSinceJoined(dateToUse || '')
-  const formattedDate = formatDate(dateToUse)
+  const formattedDate = formatDate(dateToUse, t)
 
   return (
     <div className={styles.profileHeader}>
