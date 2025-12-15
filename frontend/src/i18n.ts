@@ -2,8 +2,8 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 
-import en from './locales/en.yml';
-import es from './locales/es.yml';
+import en from './locales/en.json';
+import es from './locales/es.json';
 
 const resources = {
   en: {
@@ -20,6 +20,10 @@ i18n
   .init({
     resources,
     fallbackLng: 'es',
+    detection: {
+      order: ['localStorage', 'sessionStorage', 'htmlTag'],
+      caches: ['localStorage', 'sessionStorage']
+    },
     interpolation: {
       escapeValue: false,
     }
