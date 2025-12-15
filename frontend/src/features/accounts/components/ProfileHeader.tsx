@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import styles from '../styles/ProfilePage.module.css'
 import { UserProfile } from '../types'
 
@@ -77,6 +78,7 @@ const formatDate = (dateString: string | null | undefined): string => {
 }
 
 export const ProfileHeader = ({ profile, isOwnProfile, onEditClick, postsCount = 0, commentsCount = 0 }: ProfileHeaderProps) => {
+  const { t } = useTranslation()
   // Usa date_joined si existe, si no usa created_at
   const dateToUse = profile.date_joined || profile.created_at
   const daysSinceJoined = calculateDaysSinceJoined(dateToUse || '')
@@ -109,13 +111,13 @@ export const ProfileHeader = ({ profile, isOwnProfile, onEditClick, postsCount =
         )}
 
         <div className={styles.profileMetadata}>
-          <p className={styles.joinDate}>Se unió hace {daysSinceJoined} días</p>
+          <p className={styles.joinDate}>{t('profile.joined_days', { days: daysSinceJoined })}</p>
           <p className={styles.profileSignupDate}>
             <span>🎂</span>
-            Fecha de inscripción: {formattedDate}
+            {t('profile.joined_date', { date: formattedDate })}
           </p>
           <p className={styles.profileStats}>
-            {postsCount} Posts · {commentsCount} Comments
+            {postsCount} {t('profile.posts')} · {commentsCount} {t('profile.comments')}
           </p>
         </div>
       </div>

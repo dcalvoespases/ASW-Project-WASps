@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { useAuthStore } from '@/app/store'
 import styles from '../styles/ProfilePage.module.css'
 import { UserProfile, UserPost, UserComment, SavedItem } from '../types'
@@ -15,6 +16,7 @@ export const ProfilePage = () => {
   const { username } = useParams<{ username: string }>()
   const navigate = useNavigate()
   const currentUser = useAuthStore(state => state.user)
+  const { t } = useTranslation()
 
   const [profile, setProfile] = useState<UserProfile | null>(null)
   const [posts, setPosts] = useState<UserPost[]>([])
@@ -151,7 +153,7 @@ export const ProfilePage = () => {
     return (
       <div className={styles.profileContainer}>
         <div style={{ color: '#999', fontSize: '16px', textAlign: 'center' }}>
-          Profile not found
+          {t('profile.profile_not_found')}
         </div>
       </div>
     )
@@ -175,20 +177,20 @@ export const ProfilePage = () => {
             className={`${styles.tabButton} ${activeTab === 'posts' ? styles.active : ''}`}
             onClick={() => handleTabChange('posts')}
           >
-            Publicaciones
+            {t('profile.publications')}
           </button>
           <button
             className={`${styles.tabButton} ${activeTab === 'comments' ? styles.active : ''}`}
             onClick={() => handleTabChange('comments')}
           >
-            Comentarios
+            {t('profile.comments_tab')}
           </button>
           {isOwnProfile && (
             <button
               className={`${styles.tabButton} ${activeTab === 'saved' ? styles.active : ''}`}
               onClick={() => handleTabChange('saved')}
             >
-              Guardados
+              {t('profile.saved')}
             </button>
           )}
         </div>
@@ -200,9 +202,9 @@ export const ProfilePage = () => {
             onChange={(e) => setSortBy(e.target.value as 'newest' | 'oldest' | 'best')}
             className={styles.sortSelect}
           >
-            <option value="newest">Nuevo</option>
-            <option value="oldest">Antiguo</option>
-            <option value="best">Mejor votado</option>
+            <option value="newest">{t('profile.sort_newest')}</option>
+            <option value="oldest">{t('profile.sort_oldest')}</option>
+            <option value="best">{t('profile.sort_best')}</option>
           </select>
         </div>
       </div>

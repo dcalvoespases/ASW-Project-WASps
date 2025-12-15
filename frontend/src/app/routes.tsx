@@ -55,8 +55,12 @@ const routes: RouteObject[] = [
         element: <PostDetailPage />,
       },
       {
-        path: '/profile/:username',
-        element: <ProfilePage />,
+        path: '/profile/:username/edit',
+        element: (
+          <ProtectedRoute>
+            <EditProfilePage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: '/profile/:username',
@@ -72,10 +76,6 @@ const routes: RouteObject[] = [
           </ProtectedRoute>
         ),
         children: [
-          {
-            path: '/profile/:username/edit',
-            element: <EditProfilePage />,
-          },
           {
             path: '/posts/new',
             element: <CreatePostPage />,
