@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuthStore } from '@/app/store'
 import styles from '../styles/ProfilePage.module.css'
@@ -75,6 +75,7 @@ const sortSavedItems = (items: SavedItem[], sortBy: SortType): SavedItem[] => {
 export const ProfilePage = () => {
   const { username } = useParams<{ username: string }>()
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
   const currentUser = useAuthStore(state => state.user)
   const { t } = useTranslation()
 
@@ -89,7 +90,9 @@ export const ProfilePage = () => {
   const [commentsLoading, setCommentsLoading] = useState(false)
   const [savedLoading, setSavedLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [sortBy, setSortBy] = useState<SortType>('newest')
+  
+  // Get sort from URL or default to 'newest'
+  const sortBy = (searchParams.get('sort') || 'newest') as SortType
 
   const isOwnProfile = currentUser?.username === username
 
@@ -135,7 +138,9 @@ export const ProfilePage = () => {
 
   // Re-sort posts when sortBy changes
   useEffect(() => {
-    setPosts(prevPosts => sortPosts(prevPosts, sortBy))
+    if (posts.length > 0) {
+      setPosts(prevPosts => sortPosts(prevPosts, sortBy))
+    }
   }, [sortBy])
 
   // #291 - Fetch user comments
@@ -161,7 +166,9 @@ export const ProfilePage = () => {
 
   // Re-sort comments when sortBy changes
   useEffect(() => {
-    setComments(prevComments => sortComments(prevComments, sortBy))
+    if (comments.length > 0) {
+      setComments(prevComments => sortComments(prevComments, sortBy))
+    }
   }, [sortBy])
 
   // #292 - Fetch saved items (only if viewing own profile)
@@ -189,7 +196,7 @@ export const ProfilePage = () => {
 
   // Re-sort saved items when sortBy changes
   useEffect(() => {
-    if (isOwnProfile) {
+    if (isOwnProfile && savedItems.length > 0) {
       setSavedItems(prevItems => sortSavedItems(prevItems, sortBy))
     }
   }, [sortBy, isOwnProfile])
@@ -280,7 +287,10 @@ export const ProfilePage = () => {
           <span className={styles.sortLabel}>{t('feed.sort_by')}:</span>
           <select 
             value={sortBy} 
-            onChange={(e) => setSortBy(e.target.value as SortType)}
+            onChange={(e) => setSearchParams(prev => {
+              prev.set('sort', e.target.value)
+              return prev
+            })}
             className={styles.sortSelect}
           >
             <option value="newest">{t('profile.sort_newest')}</option>
