@@ -11,6 +11,66 @@ import { CommentsTab } from '../components/CommentsTab'
 import { SavedTab } from '../components/SavedTab'
 
 type TabType = 'posts' | 'comments' | 'saved'
+type SortType = 'newest' | 'oldest' | 'best' | 'most_comments'
+
+// Función para ordenar posts
+const sortPosts = (posts: UserPost[], sortBy: SortType): UserPost[] => {
+  const sorted = [...posts]
+  switch (sortBy) {
+    case 'newest':
+      return sorted.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+    case 'oldest':
+      return sorted.sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime())
+    case 'best':
+      return sorted.sort((a, b) => (b.vote_score || 0) - (a.vote_score || 0))
+    case 'most_comments':
+      return sorted.sort((a, b) => {
+        const bCount = (b.comments_count || b.comment_count || 0)
+        const aCount = (a.comments_count || a.comment_count || 0)
+        return bCount - aCount
+      })
+    default:
+      return sorted
+  }
+}
+
+// Función para ordenar comentarios
+const sortComments = (comments: UserComment[], sortBy: SortType): UserComment[] => {
+  const sorted = [...comments]
+  switch (sortBy) {
+    case 'newest':
+      return sorted.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+    case 'oldest':
+      return sorted.sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime())
+    case 'best':
+      return sorted.sort((a, b) => (b.vote_score || 0) - (a.vote_score || 0))
+    case 'most_comments':
+      return sorted.sort((a, b) => (b.vote_score || 0) - (a.vote_score || 0))
+    default:
+      return sorted
+  }
+}
+
+// Función para ordenar saved items
+const sortSavedItems = (items: SavedItem[], sortBy: SortType): SavedItem[] => {
+  const sorted = [...items]
+  switch (sortBy) {
+    case 'newest':
+      return sorted.sort((a, b) => new Date(b.post.created_at).getTime() - new Date(a.post.created_at).getTime())
+    case 'oldest':
+      return sorted.sort((a, b) => new Date(a.post.created_at).getTime() - new Date(b.post.created_at).getTime())
+    case 'best':
+      return sorted.sort((a, b) => (b.post.vote_score || 0) - (a.post.vote_score || 0))
+    case 'most_comments':
+      return sorted.sort((a, b) => {
+        const bCount = (b.post.comments_count || b.post.comment_count || 0)
+        const aCount = (a.post.comments_count || a.post.comment_count || 0)
+        return bCount - aCount
+      })
+    default:
+      return sorted
+  }
+}
 
 export const ProfilePage = () => {
   const { username } = useParams<{ username: string }>()
@@ -29,7 +89,7 @@ export const ProfilePage = () => {
   const [commentsLoading, setCommentsLoading] = useState(false)
   const [savedLoading, setSavedLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [sortBy, setSortBy] = useState<'newest' | 'oldest' | 'best'>('newest')
+  const [sortBy, setSortBy] = useState<SortType>('newest')
 
   const isOwnProfile = currentUser?.username === username
 
@@ -53,13 +113,14 @@ export const ProfilePage = () => {
   }, [username])
 
   // #290 - Fetch user posts
-  const fetchUserPosts = async () => {
+  const fetchUserPosts = async (sort?: SortType) => {
     if (!username) return
 
     try {
       setPostsLoading(true)
       const postsData = await accountsService.getUserPosts(username)
-      setPosts(postsData)
+      const sortedPosts = sortPosts(postsData, sort || sortBy)
+      setPosts(sortedPosts)
     } catch (err: any) {
       console.error('Failed to fetch posts:', err)
     } finally {
@@ -72,14 +133,20 @@ export const ProfilePage = () => {
     fetchUserPosts()
   }, [username])
 
+  // Re-sort posts when sortBy changes
+  useEffect(() => {
+    setPosts(prevPosts => sortPosts(prevPosts, sortBy))
+  }, [sortBy])
+
   // #291 - Fetch user comments
-  const fetchUserComments = async () => {
+  const fetchUserComments = async (sort?: SortType) => {
     if (!username) return
 
     try {
       setCommentsLoading(true)
       const commentsData = await accountsService.getUserComments(username)
-      setComments(commentsData)
+      const sortedComments = sortComments(commentsData, sort || sortBy)
+      setComments(sortedComments)
     } catch (err: any) {
       console.error('Failed to fetch comments:', err)
     } finally {
@@ -92,14 +159,20 @@ export const ProfilePage = () => {
     fetchUserComments()
   }, [username])
 
+  // Re-sort comments when sortBy changes
+  useEffect(() => {
+    setComments(prevComments => sortComments(prevComments, sortBy))
+  }, [sortBy])
+
   // #292 - Fetch saved items (only if viewing own profile)
-  const fetchSavedItems = async () => {
+  const fetchSavedItems = async (sort?: SortType) => {
     if (!username || !isOwnProfile) return
 
     try {
       setSavedLoading(true)
       const savedData = await accountsService.getUserSavedItems(username)
-      setSavedItems(savedData)
+      const sortedItems = sortSavedItems(savedData, sort || sortBy)
+      setSavedItems(sortedItems)
     } catch (err: any) {
       console.error('Failed to fetch saved items:', err)
     } finally {
@@ -113,6 +186,13 @@ export const ProfilePage = () => {
       fetchSavedItems()
     }
   }, [username, isOwnProfile])
+
+  // Re-sort saved items when sortBy changes
+  useEffect(() => {
+    if (isOwnProfile) {
+      setSavedItems(prevItems => sortSavedItems(prevItems, sortBy))
+    }
+  }, [sortBy, isOwnProfile])
 
   // #289 - Handle tab changes and fetch data
   const handleTabChange = (tab: TabType) => {
@@ -197,14 +277,22 @@ export const ProfilePage = () => {
 
         {/* Sort Dropdown */}
         <div className={styles.sortDropdown}>
+          <span className={styles.sortLabel}>{t('feed.sort_by')}:</span>
           <select 
             value={sortBy} 
-            onChange={(e) => setSortBy(e.target.value as 'newest' | 'oldest' | 'best')}
+            onChange={(e) => setSortBy(e.target.value as SortType)}
             className={styles.sortSelect}
           >
             <option value="newest">{t('profile.sort_newest')}</option>
             <option value="oldest">{t('profile.sort_oldest')}</option>
-            <option value="best">{t('profile.sort_best')}</option>
+            {(activeTab === 'posts' || activeTab === 'saved') ? (
+              <>
+                <option value="most_comments">{t('profile.sort_most_comments')}</option>
+                <option value="best">{t('profile.sort_best')}</option>
+              </>
+            ) : (
+              <option value="best">{t('profile.sort_best')}</option>
+            )}
           </select>
         </div>
       </div>
