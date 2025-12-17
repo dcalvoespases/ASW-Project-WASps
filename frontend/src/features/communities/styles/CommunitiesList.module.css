@@ -1,14 +1,14 @@
 /* Cabecera de la página */
 
 .container {
-  max-width: 1200px; /* Ancho máximo para que no se estire en pantallas grandes */
-  margin: 40px auto; /* 40px arriba/abajo, AUTO a los lados (esto lo centra) */
-  padding: 0 20px;   /* Un poco de espacio interno para móviles */
+  max-width: 800px;
   width: 100%;
+  margin: 20px auto;
+  padding: 0 16px;
 }
 
 .pageHeader {
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 }
 
 .pageHeader h1 {
@@ -25,7 +25,7 @@
   align-items: center;
   gap: 16px;
   margin-bottom: 24px;
-  padding: 16px;
+  padding: 12px 16px;
   background-color: var(--color-surface);
   border-radius: 8px;
   border: 1px solid var(--color-border);
@@ -37,28 +37,38 @@
 }
 
 .filterBtn {
+  background: none;
+  border: none;
   padding: 8px 16px;
-  font-size: 14px;
-  font-weight: 600;
-  background-color: transparent;
+  border-radius: 20px;
   color: var(--color-text-secondary);
-  border: 2px solid var(--color-border);
-  border-radius: 4px;
-  transition: all 0.2s;
+  font-weight: 600;
+  font-size: 14px;
   cursor: pointer;
+  transition: all 0.2s;
 }
 
 .filterBtn:hover:not(:disabled) {
-  background-color: var(--color-surface-hover);
-  border-color: var(--color-wasp-yellow-dark);
+  background-color: var(--color-bg-hover);
   color: var(--color-text-primary);
 }
 
+.filterBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .filterBtnActive {
-  composes: filterBtn; /* Hereda estilos base */
-  background-color: var(--color-wasp-yellow);
-  color: #000;
-  border-color: var(--color-wasp-yellow);
+  background: none;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 20px;
+  background-color: rgba(245, 184, 0, 0.1);
+  color: var(--color-wasp-yellow);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
 }
 
 .sortSelector {
@@ -67,13 +77,30 @@
   gap: 8px;
 }
 
+.sortSelector label {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+}
+
 .select {
   padding: 8px 12px;
   background-color: var(--color-bg-dark);
   color: var(--color-text-primary);
-  border: 2px solid var(--color-border);
+  border: 1px solid var(--color-border);
   border-radius: 4px;
   cursor: pointer;
+  font-size: 14px;
+  transition: border-color 0.2s;
+}
+
+.select:hover {
+  border-color: var(--color-wasp-yellow-dark);
+}
+
+.select:focus {
+  outline: none;
+  border-color: var(--color-wasp-yellow);
 }
 
 /* Tabla */
@@ -153,15 +180,144 @@
   color: white;
 }
 
+/* Pagination */
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  margin-top: 24px;
+  padding: 20px;
+  background-color: var(--color-surface);
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+}
+
+.paginationBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  background-color: var(--color-bg-dark);
+  border: 2px solid var(--color-border);
+  border-radius: 6px;
+  color: var(--color-text-primary);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+  min-width: 100px;
+}
+
+.paginationBtn:hover:not(:disabled) {
+  background-color: var(--color-wasp-yellow);
+  color: #000;
+  border-color: var(--color-wasp-yellow);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(245, 184, 0, 0.3);
+}
+
+.paginationBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  background-color: var(--color-bg-dark);
+  border-color: var(--color-border);
+}
+
+.paginationInfo {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  padding: 0 12px;
+  min-width: 100px;
+  text-align: center;
+}
+
+.paginationLimit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.paginationLimit.withSeparator {
+  margin-left: 16px;
+  padding-left: 16px;
+  border-left: 1px solid var(--color-border);
+}
+
+.paginationLimit label {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  font-weight: 500;
+}
+
+.limitSelect {
+  background-color: var(--color-bg-dark);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border);
+  padding: 6px 32px 6px 12px;
+  border-radius: 4px;
+  font-size: 14px;
+  cursor: pointer;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"><path fill="%23F5B800" d="M7 10l5 5 5-5z"/></svg>');
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 14px 14px;
+}
+
+.limitSelect:focus {
+  border-color: var(--color-wasp-yellow);
+}
+
 /* Responsive */
-@media (max-width: 768px) {
+@media (max-width: 640px) {
   .filtersBar {
     flex-direction: column;
     align-items: stretch;
+    gap: 12px;
+  }
+
+  .scopeButtons {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .filterBtn,
+  .filterBtnActive {
+    flex: 1;
+    text-align: center;
+    justify-content: center;
+  }
+
+  .sortSelector {
+    justify-content: space-between;
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .select {
+    flex: 1;
+    min-width: 120px;
   }
   
   .table th, .table td {
     font-size: 0.75rem;
     padding: 8px;
+  }
+}
+
+@media (max-width: 350px) {
+  .sortSelector {
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .select {
+    flex: 1;
   }
 }

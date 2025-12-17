@@ -26,4 +26,5 @@ export interface CommunityFilters {
   sort?: 'newest' | 'oldest' | 'top' | 'most_members' | 'most_posts' | 'alphabetical';
   subscribed?: boolean;
   page?: number;
+  limit?: number;
 }

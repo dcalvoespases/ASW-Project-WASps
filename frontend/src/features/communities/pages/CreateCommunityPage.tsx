@@ -1,10 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { communityService } from '../services/communityService';
 import styles from '../styles/CreateCommunityPage.module.css';
+import defaultBanner from '@/shared/assets/images/default_banner.png';
+import defaultAvatar from '@/shared/assets/images/default_avatar.png';
 
 export const CreateCommunityPage = () => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   
   // Estados para los campos
   const [name, setName] = useState('');
@@ -34,13 +38,13 @@ export const CreateCommunityPage = () => {
 
     const nameRegex = /^[a-zA-Z0-9_]+$/;
     if (!nameRegex.test(name)) {
-      setNameError("Solo letras, números y guiones bajos");
+      setNameError(t('create_community.error_invalid_chars'));
       setNameValid(false);
     } else if (name.length < 3) {
-      setNameError("Mínimo 3 caracteres");
+      setNameError(t('create_community.error_min_chars'));
       setNameValid(false);
     } else if (name.length > 21) {
-      setNameError("Máximo 21 caracteres");
+      setNameError(t('create_community.error_max_chars'));
       setNameValid(false);
     } else {
       setNameError(null);
@@ -81,12 +85,12 @@ export const CreateCommunityPage = () => {
     // Validación final
     const nameRegex = /^[a-zA-Z0-9_]+$/;
     if (!nameRegex.test(name)) {
-      setError("El ID de la comunidad no puede tener espacios ni caracteres especiales.");
+      setError(t('create_community.error_spaces'));
       return;
     }
 
     if (name.length < 3) {
-      setError("El ID debe tener al menos 3 caracteres.");
+      setError(t('create_community.error_min_chars'));
       return;
     }
 
@@ -118,7 +122,7 @@ export const CreateCommunityPage = () => {
       console.error('Response status:', err.response?.status);
       
       // Intentar obtener el mensaje de error específico del backend
-      let msg = "Error al crear la comunidad";
+      let msg = t('create_community.error_creating');
       
       if (err.response?.data) {
         // Si hay errores de campo específicos (validación)
@@ -126,7 +130,7 @@ export const CreateCommunityPage = () => {
           const nameError = Array.isArray(err.response.data.name) ? err.response.data.name[0] : err.response.data.name;
           // Mensaje más amigable si la comunidad ya existe
           if (nameError.toLowerCase().includes('unique') || nameError.toLowerCase().includes('already exists')) {
-            msg = `La comunidad "c/${name}" ya existe. Por favor, elige otro nombre.`;
+            msg = t('create_community.error_already_exists', { name });
           } else {
             msg = `Error en ID: ${nameError}`;
           }
@@ -160,29 +164,31 @@ export const CreateCommunityPage = () => {
   };
 
   return (
-    // CAMBIO 1: Usar styles.container
     <div className={styles.container}>
-      {/* CAMBIO 2: Usar styles.card */}
-      <div className={styles.card}>
-        
-        {/* CAMBIO 3: Usar styles.header */}
-        <div className={styles.header}>
-          <h1>Crear Nueva Comunidad</h1>
-          <p>Inicia una nueva colmena para tu afición</p>
-        </div>
-        
-        {error && (
-          <div className={styles.errorMessage}>
-            {error}
-          </div>
-        )}
+      {/* Page Header */}
+      <div className={styles.pageHeader}>
+        <h1>{t('create_community.page_title')}</h1>
+        <p>{t('create_community.page_subtitle')}</p>
+      </div>
 
-        <form onSubmit={handleSubmit}>
+      {/* Two Column Layout */}
+      <div className={styles.layout}>
+        {/* Form Section */}
+        <div className={styles.formSection}>
+          <div className={styles.previewLabel}>{t('create_community.editor')}</div>
+          <div className={styles.card}>
+            {error && (
+              <div className={styles.errorMessage}>
+                {error}
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit}>
           
           {/* Input: ID (Name) */}
           <div className={styles.formGroup}>
             <label htmlFor="name" className={styles.label}>
-              ID de la Comunidad
+              {t('create_community.community_id')}
               {nameValid && <span style={{ color: 'var(--color-upvote)', marginLeft: '8px' }}>✓</span>}
             </label>
             <div style={{ position: 'relative' }}>
@@ -198,7 +204,7 @@ export const CreateCommunityPage = () => {
                     borderColor: nameError ? '#ff4444' : nameValid ? 'var(--color-upvote)' : '',
                     paddingRight: '40px' 
                 }}
-                placeholder="ej: tecnologia, videojuegos, cine"
+                placeholder={t('create_community.community_id_placeholder')}
                 required
               />
               {name && (
@@ -218,33 +224,33 @@ export const CreateCommunityPage = () => {
             
             {!nameError && name && (
               <p className={styles.helpText}>
-                ✓ Tu comunidad estará en: <strong>c/{name}</strong>
+                ✓ {t('create_community.community_id_format', { name })}
               </p>
             )}
             {!name && (
               <p className={styles.helpText}>
-                El identificador único (min. 3 caracteres, sin espacios ni caracteres especiales)
+                {t('create_community.community_id_help')}
               </p>
             )}
           </div>
 
           {/* Input: Nombre Público */}
           <div className={styles.formGroup}>
-            <label htmlFor="displayName" className={styles.label}>Nombre Público</label>
+            <label htmlFor="displayName" className={styles.label}>{t('create_community.display_name')}</label>
             <input 
               id="displayName"
               type="text" 
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
               className={styles.input}
-              placeholder="Nombre visible de la comunidad"
+              placeholder={t('create_community.display_name_placeholder')}
             />
-            <p className={styles.helpText}>El nombre que todos verán. Si se deja en blanco, se usará el ID.</p>
+            <p className={styles.helpText}>{t('create_community.display_name_help')}</p>
           </div>
 
           {/* Input: Avatar */}
           <div className={styles.formGroup}>
-            <label htmlFor="avatar" className={styles.label}>Avatar</label>
+            <label htmlFor="avatar" className={styles.label}>{t('create_community.avatar')}</label>
             {avatarPreview && (
               <div style={{ 
                 marginBottom: '12px', 
@@ -272,7 +278,7 @@ export const CreateCommunityPage = () => {
                   onClick={() => { setAvatar(null); setAvatarPreview(null); }}
                   style={{ marginLeft: 'auto', color: '#ff6666', background: 'transparent', border: 'none', cursor: 'pointer' }}
                 >
-                  Eliminar
+                  {t('create_community.remove')}
                 </button>
               </div>
             )}
@@ -287,7 +293,7 @@ export const CreateCommunityPage = () => {
 
           {/* Input: Banner */}
           <div className={styles.formGroup}>
-            <label htmlFor="banner" className={styles.label}>Banner</label>
+            <label htmlFor="banner" className={styles.label}>{t('create_community.banner')}</label>
             {bannerPreview && (
               <div style={{ 
                 marginBottom: '12px',
@@ -312,7 +318,7 @@ export const CreateCommunityPage = () => {
                   onClick={() => { setBanner(null); setBannerPreview(null); }}
                   style={{ color: '#ff6666', background: 'transparent', border: 'none', cursor: 'pointer' }}
                 >
-                  Eliminar
+                  {t('create_community.remove')}
                 </button>
               </div>
             )}
@@ -328,23 +334,93 @@ export const CreateCommunityPage = () => {
           {/* Botones */}
           <div className={styles.actions}>
             <button 
+              type="submit" 
+              disabled={loading || !nameValid}
+              className={styles.submitBtn}
+            >
+              {loading ? t('create_community.creating') : t('create_community.create_button')}
+            </button>
+            <button 
               type="button" 
               onClick={() => navigate('/communities')}
               className={styles.cancelBtn}
               disabled={loading}
             >
-              Cancelar
-            </button>
-            <button 
-              type="submit" 
-              disabled={loading || !nameValid}
-              className={styles.submitBtn}
-            >
-              {loading ? 'Creando...' : '🐝 Crear Comunidad'}
+              {t('create_community.cancel')}
             </button>
           </div>
 
         </form>
+          </div>
+        </div>
+
+        {/* Preview Section */}
+        <div className={styles.previewSection}>
+          <div className={styles.previewLabel}>{t('create_community.preview')}</div>
+          <div className={styles.previewCard}>
+            {/* Banner Preview */}
+            <div className={styles.previewBanner}>
+              {bannerPreview ? (
+                <img 
+                  src={bannerPreview} 
+                  alt="Banner Preview" 
+                  className={styles.previewBannerImg}
+                />
+              ) : (
+                <img 
+                  src={defaultBanner} 
+                  alt="Banner por defecto" 
+                  className={styles.previewBannerImg}
+                />
+              )}
+            </div>
+
+            {/* Header con Avatar y Título */}
+            <div className={styles.previewHeader}>
+              <div className={styles.previewAvatarContainer}>
+                {avatarPreview ? (
+                  <img 
+                    src={avatarPreview} 
+                    alt="Avatar Preview" 
+                    className={styles.previewAvatarImg}
+                  />
+                ) : (
+                  <img 
+                    src={defaultAvatar} 
+                    alt="Avatar por defecto" 
+                    className={styles.previewAvatarImg}
+                  />
+                )}
+              </div>
+              
+              <div className={styles.previewInfo}>
+                <h1 className={styles.previewDisplayName}>
+                  {displayName || name || t('create_community.preview_name_default')}
+                </h1>
+                <div className={styles.previewSlug}>
+                  c/{name || t('create_community.preview_slug_default')}
+                </div>
+              </div>
+
+              {/* Botón de Unido */}
+              <div className={styles.previewButtonWrapper}>
+                <button className={styles.previewSubscribedBtn}>
+                  {t('communities.joined')} ✓
+                </button>
+              </div>
+            </div>
+
+            {/* Stats debajo del header */}
+            <div className={styles.previewStats}>
+              <span className={styles.previewBadge}>
+                <strong>0</strong> {t('communities.members')}
+              </span>
+              <span className={styles.previewBadge}>
+                <strong>0</strong> {t('communities.publications')}
+              </span>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
