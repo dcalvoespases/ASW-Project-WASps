@@ -76,6 +76,7 @@
 .feed-type-toggles {
     display: flex;
     gap: 8px;
+    flex-wrap: wrap;
 }
 
 .feed-toggle {

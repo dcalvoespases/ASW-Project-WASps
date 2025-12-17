@@ -120,34 +120,20 @@
 /* Footer del comentario - Layout horizontal */
 .commentFooter {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: var(--space-16, 16px);
-  margin-top: var(--space-12, 12px);
-}
-
-/* Sección izquierda - Botones de votación */
-.commentActions {
-  display: flex;
   gap: var(--space-12, 12px);
-  align-items: center;
+  margin-top: var(--space-12, 12px);
   flex-wrap: wrap;
 }
 
-/* Sección derecha - Botones de edición */
-.rightSection {
-  display: flex;
-  gap: var(--space-12, 12px);
-  align-items: center;
-  margin-left: auto;
-}
-
-/* Botones de votos */
-.voteBtn {
+/* Botones de comentario - Estilo igual a PostCard */
+.commentActionBtn {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-4, 4px);
-  padding: var(--space-4, 4px) var(--space-8, 8px);
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
   background: none;
   border: none;
   cursor: pointer;
@@ -157,105 +143,38 @@
   font-size: var(--font-size-xs, 11px);
 }
 
-.voteBtn:hover:not(.disabled) {
-  background-color: rgba(245, 184, 0, 0.1);
-  transform: scale(1.05);
+.commentActionBtn svg {
+  width: 16px;
+  height: 16px;
 }
 
-.voteBtn.upvote.voted {
+.commentActionBtn:hover:not(:disabled) {
+  background-color: rgba(245, 184, 0, 0.1);
+  color: var(--color-text-primary);
+}
+
+/* Helper classes for composition */
+.upvote {}
+.downvote {}
+.saveButton {}
+.voted {}
+.saved {}
+
+.commentActionBtn.upvote.voted {
   color: var(--color-wasp-yellow);
 }
 
-.voteBtn.downvote.voted {
-  color: var(--color-downvote, #666666);
+.commentActionBtn.downvote.voted {
+  color: var(--color-wasp-yellow);
 }
 
-.voteBtn.disabled {
+.commentActionBtn.saveButton.saved {
+  color: var(--color-wasp-yellow);
+}
+
+.commentActionBtn:disabled {
   cursor: not-allowed;
-  opacity: 0.7;
-}
-
-/* Botones de acción */
-.btnAction {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-4, 4px);
-  padding: var(--space-4, 4px) var(--space-8, 8px);
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: var(--color-text-secondary);
-  transition: all var(--duration-fast, 150ms) var(--ease-standard);
-  border-radius: var(--radius-sm, 6px);
-  font-size: var(--font-size-xs, 11px);
-  font-weight: var(--font-weight-medium, 500);
-}
-
-.btnAction:hover {
-  color: var(--color-wasp-yellow);
-  background-color: rgba(245, 184, 0, 0.1);
-}
-
-.btnAction:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(245, 184, 0, 0.4);
-}
-
-.btnSave {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-4, 4px);
-  padding: var(--space-4, 4px) var(--space-8, 8px);
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: var(--color-text-secondary);
-  transition: all var(--duration-fast, 150ms) var(--ease-standard);
-  border-radius: var(--radius-sm, 6px);
-  font-size: var(--font-size-xs, 11px);
-}
-
-.btnSave:hover {
-  color: var(--color-wasp-yellow);
-  background-color: rgba(245, 184, 0, 0.1);
-}
-
-.btnEdit {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-4, 4px);
-  padding: var(--space-4, 4px) var(--space-8, 8px);
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: var(--color-text-secondary);
-  transition: all var(--duration-fast, 150ms) var(--ease-standard);
-  border-radius: var(--radius-sm, 6px);
-  font-size: var(--font-size-xs, 11px);
-}
-
-.btnEdit:hover {
-  color: var(--color-wasp-yellow);
-  background-color: rgba(245, 184, 0, 0.1);
-}
-
-.btnDelete {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-4, 4px);
-  padding: var(--space-4, 4px) var(--space-8, 8px);
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: rgba(255, 84, 89, 1);
-  transition: all var(--duration-fast, 150ms) var(--ease-standard);
-  border-radius: var(--radius-sm, 6px);
-  font-size: var(--font-size-xs, 11px);
-}
-
-.btnDelete:hover {
-  color: rgba(255, 84, 89, 1);
-  background-color: rgba(255, 84, 89, 0.1);
+  opacity: 0.5;
 }
 
 /* Sección de respuestas */
@@ -311,6 +230,83 @@
   }
 }
 
+/* Editor de comentarios */
+.commentEditContainer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12, 12px);
+  margin-bottom: var(--space-12, 12px);
+}
+
+.commentEditTextarea {
+  width: 100%;
+  padding: var(--space-12, 12px);
+  font-family: inherit;
+  font-size: var(--font-size-base, 14px);
+  line-height: 1.5;
+  border: 1px solid var(--color-wasp-yellow);
+  border-radius: var(--radius-base, 8px);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  resize: vertical;
+  min-height: 80px;
+  transition: border-color var(--duration-normal, 250ms);
+}
+
+.commentEditTextarea:focus {
+  outline: none;
+  border-color: var(--color-wasp-yellow-dark, #D4A017);
+  box-shadow: 0 0 0 3px rgba(245, 184, 0, 0.1);
+}
+
+.editButtonsContainer {
+  display: flex;
+  gap: var(--space-12, 12px);
+  justify-content: flex-end;
+}
+
+.editSaveBtn {
+  padding: var(--space-8, 8px) var(--space-16, 16px);
+  background-color: var(--color-wasp-yellow);
+  color: var(--color-text-inverse);
+  border: none;
+  border-radius: var(--radius-base, 8px);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--duration-normal, 250ms);
+}
+
+.editSaveBtn:hover:not(:disabled) {
+  background-color: var(--color-wasp-yellow-dark, #D4A017);
+}
+
+.editSaveBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.editCancelBtn {
+  padding: var(--space-8, 8px) var(--space-16, 16px);
+  background-color: var(--color-border);
+  color: var(--color-text);
+  border: none;
+  border-radius: var(--radius-base, 8px);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--duration-normal, 250ms);
+}
+
+.editCancelBtn:hover:not(:disabled) {
+  background-color: var(--color-border-hover, #ccc);
+}
+
+.editCancelBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+
+
 /* Responsive - Tablet */
 @media (max-width: 768px) {
   .comment {
@@ -319,5 +315,14 @@
 
   .commentActions {
     gap: var(--space-12, 12px);
+  }
+
+  .editButtonsContainer {
+    flex-direction: column;
+  }
+
+  .editSaveBtn,
+  .editCancelBtn {
+    width: 100%;
   }
 }

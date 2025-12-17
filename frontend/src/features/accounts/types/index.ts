@@ -53,6 +53,9 @@ export interface UserPost {
 }
 
 export interface UserComment {
+  editable: boolean;
+  [x: string]: number;
+  is_saved: boolean;
   id: number;
   content: string;
   created_at: string;

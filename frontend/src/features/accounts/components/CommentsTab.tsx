@@ -29,16 +29,17 @@ export const CommentsTab = ({ comments, isLoading, onPostClick, onCommentsUpdate
   }
 
   const handleDelete = async (commentId: number) => {
-    try {
-      await accountsService.deleteComment(commentId)
-      
-      // Remover el comentario del listado
-      const updatedComments = localComments.filter(comment => comment.id !== commentId)
-      setLocalComments(updatedComments)
-      onCommentsUpdate?.(updatedComments)
-    } catch (error) {
-      console.error('Error deleting comment:', error)
-    }
+    // La eliminación en backend la realiza el propio CommentCard.
+    // Aquí solo actualizamos el estado local para remover el comentario.
+    const updatedComments = localComments.filter(comment => comment.id !== commentId)
+    setLocalComments(updatedComments)
+    onCommentsUpdate?.(updatedComments)
+  }
+
+  const handleEdit = async (commentId: number, newContent: string) => {
+    const updatedComments = localComments.map(c => c.id === commentId ? { ...c, content: newContent } : c)
+    setLocalComments(updatedComments)
+    onCommentsUpdate?.(updatedComments)
   }
   if (isLoading) {
     return (
@@ -63,8 +64,8 @@ export const CommentsTab = ({ comments, isLoading, onPostClick, onCommentsUpdate
         <CommentCard
           key={comment.id}
           comment={comment}
-          onVote={handleVote}
           onDelete={handleDelete}
+          onEdit={handleEdit}
           onPostClick={onPostClick}
         />
       ))}
