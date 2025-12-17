@@ -12,6 +12,10 @@ class CommentSerializer(serializers.ModelSerializer):
     user_vote = serializers.SerializerMethodField()
     is_owner = serializers.SerializerMethodField()
     is_saved = serializers.SerializerMethodField()
+    post_title = serializers.CharField(source='post.title', read_only=True)
+    community_name = serializers.CharField(source='post.community.name', read_only=True, allow_null=True)
+    community_slug = serializers.CharField(source='post.community.slug', read_only=True, allow_null=True)
+    community_avatar_url = serializers.CharField(source='post.community.avatar_url', read_only=True, allow_null=True)
 
     class Meta:
         model = Comment
@@ -19,7 +23,8 @@ class CommentSerializer(serializers.ModelSerializer):
             'id', 'post', 'user', 'parent', 'content', 
             'created_at', 'updated_at', 'vote_score', 
             'upvotes_count', 'downvotes_count',
-            'replies', 'user_vote', 'is_owner', 'is_saved'
+            'replies', 'user_vote', 'is_owner', 'is_saved',
+            'post_title', 'community_name', 'community_slug', 'community_avatar_url'
         ]
 
         read_only_fields = ['created_at', 'updated_at', 'user', 'post', 'parent']
