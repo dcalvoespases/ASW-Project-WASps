@@ -6,21 +6,22 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { TimeAgo } from '@/shared/components/TimeAgo';
 import { useScrollPreservation } from '@/shared/hooks/useScrollPreservation';
+import { CommentForm } from './CommentForm';
 import styles from '../styles/CommentCard.module.css';
 
 interface CommentItemProps {
   comment: Comment;
-  onCommentRemove?: (commentId: number) => void;
-  onCommentUpdate?: (commentId: number, updated: Partial<Comment>) => void;
   onDelete?: (commentId: number) => void;
   onEdit?: (commentId: number, newContent: string) => void;
   onSave?: (commentId: number) => void;
   postTitle?: string;
   postId?: number;
   onPostClick?: (postId: number) => void;
+  showReplies?: boolean;
+  onCommentCreated?: (comment: Comment) => void; // ✅ CORRECCIÓN: Prop necesaria
 }
 
-export const CommentItem = ({ 
+export const CommentCard = ({ 
   comment, 
   onDelete,
   onEdit,
@@ -28,11 +29,14 @@ export const CommentItem = ({
   postTitle,
   postId,
   onPostClick,
+  showReplies = false,
+  onCommentCreated, // ✅ CORRECCIÓN: Recibimos la función
 }: CommentItemProps) => {
   const [isEditing, setIsEditing] = useState(false);
   const [editContent, setEditContent] = useState(comment.content);
   const [isSaving, setIsSaving] = useState(false);
   const [avatarLoaded, setAvatarLoaded] = useState(!!comment.user?.avatar_url);
+  const [isReplyingTo, setIsReplyingTo] = useState(false);
   
   // Estado local para optimismo y evitar refetch
   const [upvotesCount, setUpvotesCount] = useState(comment.upvotes_count);
@@ -148,7 +152,7 @@ export const CommentItem = ({
 
   // ========== ELIMINACIÓN ==========
   const handleDelete = async () => {
-    if (!window.confirm(t('comments.deleteConfirm') || '¿Estás seguro de que quieres eliminar este comentario?')) {
+    if (!window.confirm('¿Estás seguro de que quieres eliminar este comentario?')) {
       return;
     }
 
@@ -157,14 +161,14 @@ export const CommentItem = ({
       onDelete?.(comment.id);
     } catch (error) {
       console.error('Error deleting:', error);
-      alert(t('comments.deleteError') || 'Error al eliminar el comentario');
+      alert('Error al eliminar el comentario');
     }
   };
 
   // ========== EDICIÓN ==========
   const handleEditSave = async () => {
     if (!editContent.trim()) {
-      alert(t('comments.emptyError') || 'El comentario no puede estar vacío');
+      alert('El comentario no puede estar vacío');
       return;
     }
 
@@ -180,7 +184,7 @@ export const CommentItem = ({
       setIsEditing(false);
     } catch (error) {
       console.error('Error updating:', error);
-      alert(t('comments.updateError') || 'Error al actualizar el comentario');
+      alert('Error al actualizar el comentario');
     } finally {
       setIsSaving(false);
     }
@@ -193,12 +197,12 @@ export const CommentItem = ({
 
   // ========== NAVEGACIÓN ==========
   const handleUserClick = (e: React.MouseEvent) => {
-  e.preventDefault();
-  if (!comment.user?.username) {
-    return;
-  }
-  navigate(`/users/${comment.user.username}`);
-};
+    e.preventDefault();
+    if (!comment.user?.username) {
+      return;
+    }
+    navigate(`/users/${comment.user.username}`);
+  };
 
   const handleCommunityClick = () => {
     if (comment.community_slug) {
@@ -207,10 +211,18 @@ export const CommentItem = ({
   };
 
   const handlePostClick = () => {
-  if (postId) {
-    onPostClick?.(postId);
-  }
-};
+    if (postId) {
+      onPostClick?.(postId);
+    }
+  };
+
+  const handleReplySuccess = (newReply: Comment) => {
+    setIsReplyingTo(false);
+    // Propagamos hacia arriba inmediatamente
+    if (onCommentCreated) {
+      onCommentCreated(newReply);
+    }
+  };
 
   return (
     <div 
@@ -319,7 +331,7 @@ export const CommentItem = ({
             className={styles.commentEditTextarea}
             value={editContent}
             onChange={(e) => setEditContent(e.target.value)}
-            placeholder={t('comments.editPlaceholder') || 'Edita tu comentario...'}
+            placeholder={'Edita tu comentario...'}
             rows={4}
           />
           <div className={styles.editButtonsContainer}>
@@ -328,14 +340,14 @@ export const CommentItem = ({
               onClick={handleEditSave}
               disabled={isSaving}
             >
-              {isSaving ? t('common.saving') || 'Guardando...' : t('common.save') || 'Guardar'}
+              {isSaving ? 'Guardando...' : 'Guardar'}
             </button>
             <button
               className={styles.editCancelBtn}
               onClick={handleEditCancel}
               disabled={isSaving}
             >
-              {t('common.cancel') || 'Cancelar'}
+              {'Cancelar'}
             </button>
           </div>
         </div>
@@ -352,7 +364,7 @@ export const CommentItem = ({
               userVote === 1 ? styles.voted : ''
             }`}
             onClick={handleUpvote}
-            title={t('comments.upvote') || 'Upvote'}
+            title={'Upvote'}
             disabled={!user}
             aria-label="Upvote"
           >
@@ -367,7 +379,7 @@ export const CommentItem = ({
               userVote === -1 ? styles.voted : ''
             }`}
             onClick={handleDownvote}
-            title={t('comments.downvote') || 'Downvote'}
+            title={'Downvote'}
             disabled={!user}
             aria-label="Downvote"
           >
@@ -381,14 +393,14 @@ export const CommentItem = ({
             className={`${styles.commentActionBtn} ${styles.saveButton} ${isSavedLocal ? styles.saved : ''}`}
             onClick={handleSave}
             disabled={!user}
-            title={isSavedLocal ? t('comments.unsave') || 'Desguardar' : t('comments.save') || 'Guardar'}
+            title={isSavedLocal ? 'Desguardar' : 'Guardar'}
             aria-label="Save comment"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '4px' }}>
               <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
             </svg>
             <span className={styles.actionText}>
-              {isSavedLocal ? t('comments.saved') || 'Guardado' : t('comments.save') || 'Guardar'}
+              {isSavedLocal ? 'Guardado' : 'Guardar'}
             </span>
           </button>
 
@@ -398,20 +410,20 @@ export const CommentItem = ({
               <button
                 className={`${styles.commentActionBtn} ${styles.editButton}`}
                 onClick={() => setIsEditing(true)}
-                title={t('comments.edit') || 'Editar'}
+                title={'Editar'}
                 aria-label="Edit comment"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '4px' }}>
                   <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
                   <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
                 </svg>
-                <span className={styles.actionText}>{t('comments.edit') || 'Editar'}</span>
+                <span className={styles.actionText}>{'Editar'}</span>
               </button>
 
               <button
                 className={`${styles.commentActionBtn} ${styles.deleteButton}`}
                 onClick={handleDelete}
-                title={t('comments.delete') || 'Eliminar'}
+                title={'Eliminar'}
                 aria-label="Delete comment"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '4px' }}>
@@ -420,18 +432,42 @@ export const CommentItem = ({
                   <line x1="10" y1="11" x2="10" y2="17"></line>
                   <line x1="14" y1="11" x2="14" y2="17"></line>
                 </svg>
-                <span className={styles.actionText}>{t('comments.delete') || 'Eliminar'}</span>
+                <span className={styles.actionText}>{'Eliminar'}</span>
               </button>
             </>
           )}
+
+          {/* Reply */}
+          <button
+            className={`${styles.commentActionBtn}`}
+            onClick={() => setIsReplyingTo(!isReplyingTo)}
+            title={'Responder'}
+            aria-label="Reply to comment"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '4px' }}>
+              <polyline points="21 15 16 10 21 5"></polyline>
+              <path d="M4 4v7a7 7 0 0 0 7 7h12"></path>
+            </svg>
+            <span className={styles.actionText}>{'Responder'}</span>
+          </button>
         </div>
       )}
 
-      {/* ========== RESPUESTAS ANIDADAS ========== */}
-      {comment.replies && comment.replies.length > 0 && (
+      {/* ========== RESPUESTAS ANIDADAS (Formulario) ========== */}
+      {isReplyingTo && (
+        <div className={styles.replyFormSection}>
+          <CommentForm
+            parentCommentId={comment.id}
+            onCommentCreated={handleReplySuccess}
+            isReply={true}
+          />
+        </div>
+      )}
+
+      {showReplies && comment.replies && comment.replies.length > 0 && (
         <div className={styles.repliesSection}>
           {comment.replies.map((reply) => (
-            <CommentItem 
+            <CommentCard 
               key={reply.id} 
               comment={reply}
               onDelete={onDelete}
@@ -440,6 +476,8 @@ export const CommentItem = ({
               postTitle={postTitle}
               postId={postId}
               onPostClick={onPostClick}
+              showReplies={true}
+              onCommentCreated={onCommentCreated} // ✅ CORRECCIÓN: Propagamos recursivamente a los hijos
             />
           ))}
         </div>
@@ -448,5 +486,4 @@ export const CommentItem = ({
   );
 };
 
-export const CommentCard = CommentItem;
 export default CommentCard;

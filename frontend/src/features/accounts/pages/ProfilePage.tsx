@@ -54,19 +54,35 @@ const sortComments = (comments: UserComment[], sortBy: SortType): UserComment[] 
 // Función para ordenar saved items
 const sortSavedItems = (items: SavedItem[], sortBy: SortType): SavedItem[] => {
   const sorted = [...items]
+  
+  const getScore = (item: SavedItem) => {
+    if (item.type === 'post' && item.post) return item.post.vote_score || 0
+    if (item.type === 'comment' && item.comment) return item.comment.score || 0
+    return 0
+  }
+
+  const getCreatedAt = (item: SavedItem) => {
+    if (item.type === 'post' && item.post) return item.post.created_at
+    if (item.type === 'comment' && item.comment) return item.comment.created_at
+    return ''
+  }
+
+  const getCommentCount = (item: SavedItem) => {
+    if (item.type === 'post' && item.post) {
+      return item.post.comments_count || item.post.comment_count || 0
+    }
+    return 0
+  }
+
   switch (sortBy) {
     case 'newest':
-      return sorted.sort((a, b) => new Date(b.post.created_at).getTime() - new Date(a.post.created_at).getTime())
+      return sorted.sort((a, b) => new Date(getCreatedAt(b)).getTime() - new Date(getCreatedAt(a)).getTime())
     case 'oldest':
-      return sorted.sort((a, b) => new Date(a.post.created_at).getTime() - new Date(b.post.created_at).getTime())
+      return sorted.sort((a, b) => new Date(getCreatedAt(a)).getTime() - new Date(getCreatedAt(b)).getTime())
     case 'best':
-      return sorted.sort((a, b) => (b.post.vote_score || 0) - (a.post.vote_score || 0))
+      return sorted.sort((a, b) => getScore(b) - getScore(a))
     case 'most_comments':
-      return sorted.sort((a, b) => {
-        const bCount = (b.post.comments_count || b.post.comment_count || 0)
-        const aCount = (a.post.comments_count || a.post.comment_count || 0)
-        return bCount - aCount
-      })
+      return sorted.sort((a, b) => getCommentCount(b) - getCommentCount(a))
     default:
       return sorted
   }
@@ -95,21 +111,21 @@ export const ProfilePage = () => {
 
   const isOwnProfile = currentUser?.username === username
 
-  useEffect(() => {
-    const fetchProfile = async () => {
-      if (!username) return
+  const fetchProfile = async () => {
+    if (!username) return
 
-      try {
-        setLoading(true)
-        const profileData = await accountsService.getUserProfile(username)
-        setProfile(profileData)
-      } catch (err: any) {
-        setError(err.message || 'Failed to load profile')
-      } finally {
-        setLoading(false)
-      }
+    try {
+      setLoading(true)
+      const profileData = await accountsService.getUserProfile(username)
+      setProfile(profileData)
+    } catch (err: any) {
+      setError(err.message || 'Failed to load profile')
+    } finally {
+      setLoading(false)
     }
+  }
 
+  useEffect(() => {
     fetchProfile()
   }, [username])
 
@@ -117,7 +133,7 @@ export const ProfilePage = () => {
     if (!username) return
 
     try {
-      setPostsLoading(true)
+      if (posts.length === 0) setPostsLoading(true)
       const postsData = await accountsService.getUserPosts(username)
       const sortedPosts = sortPosts(postsData, sort || sortBy)
       setPosts(sortedPosts)
@@ -142,7 +158,7 @@ export const ProfilePage = () => {
     if (!username) return
 
     try {
-      setCommentsLoading(true)
+      if (comments.length === 0) setCommentsLoading(true)
       const commentsData = await accountsService.getUserComments(username)
       const sortedComments = sortComments(commentsData, sort || sortBy)
       setComments(sortedComments)
@@ -167,7 +183,7 @@ export const ProfilePage = () => {
     if (!username || !isOwnProfile) return
 
     try {
-      setSavedLoading(true)
+      if (savedItems.length === 0) setSavedLoading(true)
       const savedData = await accountsService.getUserSavedItems(username)
       const sortedItems = sortSavedItems(savedData, sort || sortBy)
       setSavedItems(sortedItems)
@@ -206,7 +222,7 @@ export const ProfilePage = () => {
     navigate(`/posts/${postId}`)
   }
 
-  if (loading) {
+  if (loading && !profile) {
     return (
       <div className={styles.loadingContainer}>
         <div className={styles.spinner} />
@@ -305,6 +321,7 @@ export const ProfilePage = () => {
             onPostSaved={() => fetchSavedItems()}
             savedItems={savedItems}
             onSavedUpdate={setSavedItems}
+            onRefresh={() => fetchProfile()}
           />
         )}
         {activeTab === 'comments' && (
@@ -312,6 +329,9 @@ export const ProfilePage = () => {
             comments={comments}
             isLoading={commentsLoading}
             onPostClick={handlePostClick}
+            onCommentsUpdate={setComments}
+            onCommentSaved={() => fetchSavedItems()}
+            onRefresh={() => fetchProfile()}
           />
         )}
         {activeTab === 'saved' && (
@@ -322,6 +342,10 @@ export const ProfilePage = () => {
             onSavedUpdate={setSavedItems}
             onPostsUpdate={setPosts}
             allPosts={posts}
+            onRefresh={() => {
+              fetchSavedItems();
+              fetchProfile();
+            }}
           />
         )}
       </div>

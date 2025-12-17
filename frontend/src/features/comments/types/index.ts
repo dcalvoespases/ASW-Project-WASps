@@ -3,6 +3,7 @@ import { UserProfile } from '@/features/accounts/types';
 export interface Comment {
   id: number;
   post: number;
+  parent?: number | null;
   user?: UserProfile;
   content: string;
   created_at: string;

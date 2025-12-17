@@ -4,12 +4,16 @@ import { useNavigate } from 'react-router-dom';
 import styles from '../styles/ProfilePage.module.css';
 import { CommentCard } from '@/features/comments/components/CommentCard';
 import { Comment } from '@/features/comments/types';
+import { useNavigate } from 'react-router-dom';
+import { commentService } from '@/features/comments/services/commentService';
 
 interface CommentsTabProps {
   comments: Comment[];
   isLoading: boolean;
   onPostClick: (postId: number) => void;
   onCommentsUpdate?: (comments: Comment[]) => void;
+  onCommentSaved?: () => void;
+  onRefresh?: () => void;
 }
 
 export const CommentsTab = ({
@@ -17,6 +21,8 @@ export const CommentsTab = ({
   isLoading,
   onPostClick,
   onCommentsUpdate,
+  onCommentSaved,
+  onRefresh,
 }: CommentsTabProps) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -34,6 +40,9 @@ export const CommentsTab = ({
     );
     setLocalComments(updatedComments);
     onCommentsUpdate?.(updatedComments);
+    
+    // Refrescar para actualizar contadores en el perfil
+    onRefresh?.();
   };
 
   const handleEdit = (commentId: number, newContent: string) => {
@@ -42,14 +51,45 @@ export const CommentsTab = ({
     );
     setLocalComments(updatedComments);
     onCommentsUpdate?.(updatedComments);
+    
+    // Refrescar si es necesario
+    onRefresh?.();
   };
 
-  const handleSave = (commentId: number) => {
-    console.log('Comment saved:', commentId);
+  const handleSave = async (commentId: number) => {
+    const scrollPos = window.scrollY;
+    try {
+      await commentService.saveComment(commentId);
+      
+      // Actualizar estado local de forma optimista
+      const updatedComments = localComments.map(c =>
+        c.id === commentId ? { ...c, is_saved: !c.is_saved } : c
+      );
+      setLocalComments(updatedComments);
+      onCommentsUpdate?.(updatedComments);
+      
+      // Notificar al padre para que refresque la pestaña de Saved si es necesario
+      onCommentSaved?.();
+      
+      // Refrescar perfil si es necesario
+      onRefresh?.();
+
+      requestAnimationFrame(() => {
+        window.scrollTo(0, scrollPos);
+      });
+    } catch (error) {
+      console.error('Error saving comment:', error);
+    }
+  };
+
+  const handleCommentCreated = (newComment: Comment) => {
+    const updatedComments = [newComment, ...localComments];
+    setLocalComments(updatedComments);
+    onCommentsUpdate?.(updatedComments);
   };
 
   // ========== RENDER ==========
-  if (isLoading) {
+  if (isLoading && (!localComments || localComments.length === 0)) {
     return (
       <div className={styles.loadingContainer}>
         <div className={styles.spinner} />
@@ -81,6 +121,7 @@ export const CommentsTab = ({
             navigate(`/posts/${postId}`);
             onPostClick(postId);
           }}
+          onCommentCreated={handleCommentCreated}
         />
       ))}
     </div>

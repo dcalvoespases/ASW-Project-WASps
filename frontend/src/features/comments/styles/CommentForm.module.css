@@ -75,7 +75,7 @@
 .submitBtn {
   padding: 10px 20px;
   background-color: var(--color-wasp-yellow);
-  color: var(--color-text-inverse);
+  color: #000000;
   border: none;
   border-radius: 6px;
   font-weight: 600;

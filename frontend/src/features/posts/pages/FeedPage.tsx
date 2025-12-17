@@ -6,7 +6,6 @@ import { PostCard } from '../components/PostCard';
 import { useTranslation } from 'react-i18next';
 import { CommentsGlobalList } from '@/features/comments/pages/CommentsGlobalList';
 import { useCommentsManager } from '@/features/comments/hooks/useCommentsManager';
-
 import { useAuthStore } from '@/app/store';
 import '../styles/FeedPage.css';
 
@@ -214,6 +213,11 @@ export const FeedPage: React.FC = () => {
         console.log('Comment saved:', commentId);
     };
 
+    const handleCommentCreated = (newComment: Comment) => {
+        console.log('Adding new comment/reply to list:', newComment);
+        commentsManager.addComment(newComment);
+    };
+
     return (
         <div className="feed-page">
             <div className="feed-header">
@@ -336,22 +340,6 @@ export const FeedPage: React.FC = () => {
                             </select>
                         </div>
                     )}
-
-                    {viewType === 'comments' && (
-                        <div className="limit-selector" style={{ marginLeft: '1rem' }}>
-                            <label htmlFor="limit-select-comments">{t('feed.comments_per_page')}:</label>
-                            <select
-                                id="limit-select-comments"
-                                value={commentsManager.limit}
-                                onChange={handleLimitChange}
-                                className="limit-select"
-                            >
-                                <option value="10">10</option>
-                                <option value="20">20</option>
-                                <option value="50">50</option>
-                            </select>
-                        </div>
-                    )}
                 </div>
             </div>
 
@@ -360,21 +348,23 @@ export const FeedPage: React.FC = () => {
                     <>
                         {loading ? (
                             <div className="loading">{t('common.loading')}</div>
-                        ) : posts.length === 0 ? (
-                            <div className="no-posts">{t('feed.no_posts')}</div>
                         ) : (
                             <>
-                                <div className="posts-list">
-                                    {posts.map(post => (
-                                        <PostCard
-                                            key={post.id}
-                                            post={post}
-                                            onVote={handleVote}
-                                            onDelete={handleDelete}
-                                            onSave={handleSave}
-                                        />
-                                    ))}
-                                </div>
+                                {posts.length === 0 ? (
+                                    <div className="no-posts">{t('feed.no_posts')}</div>
+                                ) : (
+                                    <div className="posts-list">
+                                        {posts.map(post => (
+                                            <PostCard
+                                                key={post.id}
+                                                post={post}
+                                                onVote={handleVote}
+                                                onDelete={handleDelete}
+                                                onSave={handleSave}
+                                            />
+                                        ))}
+                                    </div>
+                                )}
 
                                 <div className="pagination">
                                     {totalPages > 1 && (
@@ -428,6 +418,10 @@ export const FeedPage: React.FC = () => {
                         onCommentDelete={handleCommentDelete}
                         onCommentEdit={handleCommentEdit}
                         onCommentSave={handleCommentSave}
+                        onCommentCreated={(newComment) => {
+                            console.log('Nuevo comentario recibido en FeedPage:', newComment);
+                            commentsManager.addComment(newComment);
+                        }}
                     />
                 )}
             </div>
