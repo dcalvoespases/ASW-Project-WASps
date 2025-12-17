@@ -2,9 +2,6 @@ import { useState, useEffect, useCallback } from 'react';
 import { Comment } from '../types/index';
 import { commentService } from '../services/commentService';
 
-/**
- * Hook para cargar comentarios de un post específico
- */
 export const useComments = (postId: number | undefined) => {
   const [comments, setComments] = useState<Comment[]>([]);
   const [loading, setLoading] = useState(false);
@@ -35,5 +32,34 @@ export const useComments = (postId: number | undefined) => {
     refetch();
   }, [refetch]);
 
-  return { comments, loading, error, refetch };
+  const removeComment = useCallback((commentId: number) => {
+    setComments(prevComments =>
+      prevComments.filter(c => c.id !== commentId)
+    );
+  }, []);
+
+  const updateComment = useCallback((commentId: number, updates: Partial<Comment>) => {
+    setComments(prevComments =>
+      prevComments.map(c =>
+        c.id === commentId
+          ? { ...c, ...updates }
+          : c
+      )
+    );
+  }, []);
+
+  const addComment = useCallback((newComment: Comment) => {
+    setComments(prevComments => [newComment, ...prevComments]);
+  }, []);
+
+  return {
+    comments,
+    setComments,
+    loading,
+    error,
+    refetch,
+    removeComment,
+    updateComment,
+    addComment,
+  };
 };

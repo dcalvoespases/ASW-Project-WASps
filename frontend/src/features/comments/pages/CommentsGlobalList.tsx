@@ -1,5 +1,6 @@
 import { Comment } from '../types';
-import { CommentItem } from './CommentCard';
+import { CommentCard } from '../components/CommentCard';
+import { useNavigate } from 'react-router-dom';
 import styles from '../styles/CommentList.module.css';
 
 interface CommentsListProps {
@@ -11,6 +12,9 @@ interface CommentsListProps {
   limit?: number;
   onPageChange: (page: number) => void;
   onLimitChange?: (limit: number) => void;
+  onCommentDelete?: (commentId: number) => void;
+  onCommentEdit?: (commentId: number, newContent: string) => void;
+  onCommentSave?: (commentId: number) => void;
 }
 
 /**
@@ -26,7 +30,15 @@ export const CommentsGlobalList = ({
   limit = 10,
   onPageChange,
   onLimitChange,
+  onCommentDelete,
+  onCommentEdit,
+  onCommentSave,
 }: CommentsListProps) => {
+  const navigate = useNavigate();
+  
+  const handlePostClick = (postId: number) => {
+    navigate(`/posts/${postId}`);
+  };
 
   return (
     <div className={styles.container}>
@@ -42,9 +54,15 @@ export const CommentsGlobalList = ({
         <>
           <div className={styles.commentsList}>
             {comments.map((comment) => (
-              <CommentItem
+              <CommentCard
                 key={comment.id}
                 comment={comment}
+                postTitle={comment.post_title}
+                postId={comment.post}
+                onDelete={onCommentDelete}
+                onEdit={onCommentEdit}
+                onSave={onCommentSave}
+                onPostClick={handlePostClick}
               />
             ))}
           </div>

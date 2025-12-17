@@ -2,14 +2,21 @@ import { Comment } from '../types';
 import { commentService } from '../services/commentService';
 import { useAuthStore } from '@/app/store';
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
+import { TimeAgo } from '@/shared/components/TimeAgo';
+import { useScrollPreservation } from '@/shared/hooks/useScrollPreservation';
 import styles from '../styles/CommentCard.module.css';
 
 interface CommentItemProps {
   comment: Comment;
+  onCommentRemove?: (commentId: number) => void;
+  onCommentUpdate?: (commentId: number, updated: Partial<Comment>) => void;
   onDelete?: (commentId: number) => void;
   onEdit?: (commentId: number, newContent: string) => void;
   onSave?: (commentId: number) => void;
   postTitle?: string;
+  postId?: number;
   onPostClick?: (postId: number) => void;
 }
 
@@ -19,48 +26,39 @@ export const CommentItem = ({
   onEdit,
   onSave,
   postTitle,
+  postId,
   onPostClick,
 }: CommentItemProps) => {
   const [isEditing, setIsEditing] = useState(false);
   const [editContent, setEditContent] = useState(comment.content);
   const [isSaving, setIsSaving] = useState(false);
+  const [avatarLoaded, setAvatarLoaded] = useState(!!comment.user?.avatar_url);
   
   // Estado local para optimismo y evitar refetch
   const [upvotesCount, setUpvotesCount] = useState(comment.upvotes_count);
   const [downvotesCount, setDownvotesCount] = useState(comment.downvotes_count);
-  const [userVote, setUserVote] = useState(comment.user_vote); // 1, 0, -1
-  const [isSaved, setIsSaved] = useState(comment.is_saved);
+  const [userVote, setUserVote] = useState(comment.user_vote);
+  const [isSavedLocal, setIsSavedLocal] = useState(comment.is_saved);
 
   const { user } = useAuthStore();
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { commentRef} = useScrollPreservation(comment.id);
   
-  // Sincronizar estado local si las props cambian (ej. navegación)
+  // Sincronizar estado local si las props cambian
   useEffect(() => {
     setUpvotesCount(comment.upvotes_count);
     setDownvotesCount(comment.downvotes_count);
     setUserVote(comment.user_vote);
-    setIsSaved(comment.is_saved);
+    setIsSavedLocal(comment.is_saved);
     setEditContent(comment.content);
-  }, [comment]);
+    setAvatarLoaded(!!comment.user?.avatar_url);
+  }, [comment, postTitle]);
 
-  const formatDate = (dateString: string): string => {
-    const date = new Date(dateString);
-    const now = new Date();
-    const diffMs = now.getTime() - date.getTime();
-    const diffMins = Math.floor(diffMs / 60000);
-    const diffHours = Math.floor(diffMs / 3600000);
-    const diffDays = Math.floor(diffMs / 86400000);
-
-    if (diffMins < 1) return 'hace unos segundos';
-    if (diffMins < 60) return `hace ${diffMins}m`;
-    if (diffHours < 24) return `hace ${diffHours}h`;
-    if (diffDays < 7) return `hace ${diffDays}d`;
-    return date.toLocaleDateString('es-ES');
-  };
-
+  // ========== VOTACIÓN ==========
   const handleUpvote = async () => {
     if (!user) return;
     
-    // Optimistic update
     const previousVote = userVote;
     const previousUpvotes = upvotesCount;
     const previousDownvotes = downvotesCount;
@@ -70,16 +68,13 @@ export const CommentItem = ({
     let newDownvotes = downvotesCount;
 
     if (userVote === 1) {
-      // Remove upvote
       newVote = 0;
       newUpvotes -= 1;
     } else if (userVote === -1) {
-      // Change downvote to upvote
       newVote = 1;
       newUpvotes += 1;
       newDownvotes -= 1;
     } else {
-      // Add upvote
       newVote = 1;
       newUpvotes += 1;
     }
@@ -92,7 +87,6 @@ export const CommentItem = ({
       await commentService.upvoteComment(comment.id);
     } catch (error) {
       console.error('Error upvoting:', error);
-      // Revert
       setUserVote(previousVote);
       setUpvotesCount(previousUpvotes);
       setDownvotesCount(previousDownvotes);
@@ -102,7 +96,6 @@ export const CommentItem = ({
   const handleDownvote = async () => {
     if (!user) return;
 
-    // Optimistic update
     const previousVote = userVote;
     const previousUpvotes = upvotesCount;
     const previousDownvotes = downvotesCount;
@@ -112,16 +105,13 @@ export const CommentItem = ({
     let newDownvotes = downvotesCount;
 
     if (userVote === -1) {
-      // Remove downvote
       newVote = 0;
       newDownvotes -= 1;
     } else if (userVote === 1) {
-      // Change upvote to downvote
       newVote = -1;
       newUpvotes -= 1;
       newDownvotes += 1;
     } else {
-      // Add downvote
       newVote = -1;
       newDownvotes += 1;
     }
@@ -134,51 +124,47 @@ export const CommentItem = ({
       await commentService.downvoteComment(comment.id);
     } catch (error) {
       console.error('Error downvoting:', error);
-      // Revert
       setUserVote(previousVote);
       setUpvotesCount(previousUpvotes);
       setDownvotesCount(previousDownvotes);
     }
   };
 
+  // ========== GUARDADO ==========
   const handleSave = async () => {
     if (!user) return;
 
-    // Optimistic update
-    const previousSaved = isSaved;
-    setIsSaved(!isSaved);
+    const previousSaved = isSavedLocal;
+    setIsSavedLocal(!isSavedLocal);
 
     try {
       await commentService.saveComment(comment.id);
-      try {
-        window.dispatchEvent(new CustomEvent('commentSaved', { detail: { commentId: comment.id } }));
-      } catch { /* Ignore event dispatch errors */ }
       onSave?.(comment.id);
     } catch (error) {
       console.error('Error saving:', error);
-      setIsSaved(previousSaved);
+      setIsSavedLocal(previousSaved);
     }
   };
 
+  // ========== ELIMINACIÓN ==========
   const handleDelete = async () => {
-    if (!window.confirm('¿Estás seguro de que quieres eliminar este comentario?')) {
+    if (!window.confirm(t('comments.deleteConfirm') || '¿Estás seguro de que quieres eliminar este comentario?')) {
       return;
     }
+
     try {
       await commentService.deleteComment(comment.id);
-      try {
-        window.dispatchEvent(new CustomEvent('commentDeleted', { detail: { commentId: comment.id } }));
-      } catch { /* Ignore event dispatch errors */ }
       onDelete?.(comment.id);
     } catch (error) {
       console.error('Error deleting:', error);
-      alert('Error al eliminar el comentario');
+      alert(t('comments.deleteError') || 'Error al eliminar el comentario');
     }
   };
 
+  // ========== EDICIÓN ==========
   const handleEditSave = async () => {
     if (!editContent.trim()) {
-      alert('El comentario no puede estar vacío');
+      alert(t('comments.emptyError') || 'El comentario no puede estar vacío');
       return;
     }
 
@@ -190,14 +176,11 @@ export const CommentItem = ({
     setIsSaving(true);
     try {
       await commentService.updateComment(comment.id, editContent);
-      try {
-        window.dispatchEvent(new CustomEvent('commentEdited', { detail: { commentId: comment.id, content: editContent } }));
-      } catch { /* Ignore event dispatch errors */ }
       onEdit?.(comment.id, editContent);
       setIsEditing(false);
     } catch (error) {
       console.error('Error updating:', error);
-      alert('Error al actualizar el comentario');
+      alert(t('comments.updateError') || 'Error al actualizar el comentario');
     } finally {
       setIsSaving(false);
     }
@@ -208,36 +191,104 @@ export const CommentItem = ({
     setIsEditing(false);
   };
 
+  // ========== NAVEGACIÓN ==========
+  const handleUserClick = (e: React.MouseEvent) => {
+  e.preventDefault();
+  if (!comment.user?.username) {
+    return;
+  }
+  navigate(`/users/${comment.user.username}`);
+};
+
+  const handleCommunityClick = () => {
+    if (comment.community_slug) {
+      navigate(`/communities/${comment.community_slug}`);
+    }
+  };
+
+  const handlePostClick = () => {
+  if (postId) {
+    onPostClick?.(postId);
+  }
+};
+
   return (
-    <div className={`${styles.comment} ${styles.depthLevel0}`}>
-      {/* Encabezado del comentario */}
+    <div 
+      ref={commentRef}
+      className={`${styles.comment} ${styles.depthLevel0}`}
+      data-comment-id={comment.id}
+    >
+      {/* ========== ENCABEZADO PRINCIPAL ========== */}
       <div className={styles.commentHeaderTop}>
-        <a href="#" className={styles.commentAuthorSection}>
-          {comment.user?.avatar_url && (
+        {/* Usuario que comentó */}
+        <button 
+          className={styles.commentAuthorSection}
+          onClick={handleUserClick}
+          disabled={!comment.user?.username}
+        >
+          {comment.user?.avatar_url && avatarLoaded ? (
             <img
               src={comment.user.avatar_url}
               alt={comment.user?.username || 'Usuario'}
               className={styles.commentUserAvatar}
+              onLoad={() => setAvatarLoaded(true)}
+              onError={() => setAvatarLoaded(false)}
             />
+          ) : (
+            <div className={styles.commentAvatarPlaceholder}>
+              {comment.user?.username?.charAt(0).toUpperCase() || '?'}
+            </div>
           )}
-          <span className={styles.commentAuthor}>{comment.user?.username || 'Usuario desconocido'}</span>
-        </a>
-        <span className={styles.commentMeta}>
+          <span className={styles.commentAuthor}>
+            {comment.user?.username || 'Usuario desconocido'}
+          </span>
+        </button>
+        <span className={styles.wasps}>
           @wasps
         </span>
-        {postTitle && (
+
+        {/* Separador */}
+        <span className={styles.commentMetaSeparator}>•</span>
+
+        {comment.post_title || postTitle ? (
           <>
-            <span>·</span>
-            <span 
-              className={styles.commentPostTitle} 
-              onClick={() => onPostClick?.(comment.post)}
-              style={{ cursor: onPostClick ? 'pointer' : 'default', fontWeight: 600 }}
+            <button
+              className={styles.commentPostTitle}
+              onClick={handlePostClick}
+              title={`Ver post: ${comment.post_title || postTitle}`}
             >
-              {postTitle}
-            </span>
+              {comment.post_title || postTitle}
+            </button>
+            <span className={styles.commentMetaSeparator}>•</span>
+          </>
+        ) : null}
+
+        {comment.community_name && (
+          <>
+            <button
+              className={styles.commentCommunitySection}
+              onClick={handleCommunityClick}
+              title={`Ver comunidad ${comment.community_name}`}
+            >
+              {comment.community_avatar_url && (
+                <img
+                  src={comment.community_avatar_url}
+                  alt={comment.community_name}
+                  className={styles.commentCommunityAvatar}
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).style.display = 'none';
+                  }}
+                />
+              )}
+              <span className={styles.commentCommunityName}>
+                r/{comment.community_name}
+              </span>
+            </button>
           </>
         )}
+
         <span style={{ marginLeft: 'auto' }}></span>
+
         {upvotesCount > 0 && (
           <span className={styles.commentUpvotes} title={`${upvotesCount} upvotes`}>
             ▲ {upvotesCount}
@@ -248,13 +299,16 @@ export const CommentItem = ({
             ▼ {downvotesCount}
           </span>
         )}
-        <span>·</span>
-        <span className={styles.commentTimestamp} title={comment.created_at}>
-          {formatDate(comment.created_at)}
+        {(downvotesCount > 0 || upvotesCount > 0) && (
+          <span className={styles.commentMetaSeparator}>·</span>
+        )}
+
+        <span className={styles.commentTimestamp} title={new Date(comment.created_at).toLocaleString()}>
+          <TimeAgo date={comment.created_at} />
         </span>
       </div>
 
-      {/* Cuerpo del comentario */}
+      {/* ========== CUERPO DEL COMENTARIO ========== */}
       {!isEditing ? (
         <div className={styles.commentBody}>
           <p>{comment.content}</p>
@@ -265,7 +319,7 @@ export const CommentItem = ({
             className={styles.commentEditTextarea}
             value={editContent}
             onChange={(e) => setEditContent(e.target.value)}
-            placeholder="Edita tu comentario..."
+            placeholder={t('comments.editPlaceholder') || 'Edita tu comentario...'}
             rows={4}
           />
           <div className={styles.editButtonsContainer}>
@@ -274,78 +328,106 @@ export const CommentItem = ({
               onClick={handleEditSave}
               disabled={isSaving}
             >
-              {isSaving ? 'Guardando...' : 'Guardar'}
+              {isSaving ? t('common.saving') || 'Guardando...' : t('common.save') || 'Guardar'}
             </button>
             <button
               className={styles.editCancelBtn}
               onClick={handleEditCancel}
               disabled={isSaving}
             >
-              Cancelar
+              {t('common.cancel') || 'Cancelar'}
             </button>
           </div>
         </div>
       )}
 
-      {/* Acciones del comentario - Layout horizontal */}
+      {!isEditing && <div className={styles.commentDivider} />}
+
+      {/* ========== BARRA DE ACCIONES ========== */}
       {!isEditing && (
         <div className={styles.commentFooter}>
-          {/* Botones de votación */}
+          {/* Upvote */}
           <button
             className={`${styles.commentActionBtn} ${styles.upvote} ${
               userVote === 1 ? styles.voted : ''
             }`}
             onClick={handleUpvote}
-            title="Upvote"
+            title={t('comments.upvote') || 'Upvote'}
             disabled={!user}
+            aria-label="Upvote"
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="18 15 12 9 6 15"></polyline>
+            </svg>
           </button>
 
+          {/* Downvote */}
           <button
             className={`${styles.commentActionBtn} ${styles.downvote} ${
               userVote === -1 ? styles.voted : ''
             }`}
             onClick={handleDownvote}
-            title="Downvote"
+            title={t('comments.downvote') || 'Downvote'}
             disabled={!user}
+            aria-label="Downvote"
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
           </button>
 
-          {/* Save Button */}
+          {/* Save */}
           <button
-            className={`${styles.commentActionBtn} ${styles.saveButton} ${isSaved ? styles.saved : ''}`}
+            className={`${styles.commentActionBtn} ${styles.saveButton} ${isSavedLocal ? styles.saved : ''}`}
             onClick={handleSave}
-            title={isSaved ? 'Desguardar' : 'Guardar'}
             disabled={!user}
+            title={isSavedLocal ? t('comments.unsave') || 'Desguardar' : t('comments.save') || 'Guardar'}
+            aria-label="Save comment"
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '4px' }}>
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+            </svg>
+            <span className={styles.actionText}>
+              {isSavedLocal ? t('comments.saved') || 'Guardado' : t('comments.save') || 'Guardar'}
+            </span>
           </button>
 
-          {/* Edit & Delete Buttons */}
+          {/* Edit & Delete (si es owner) */}
           {comment.is_owner && (
             <>
               <button
-                className={styles.commentActionBtn}
+                className={`${styles.commentActionBtn} ${styles.editButton}`}
                 onClick={() => setIsEditing(true)}
-                title="Editar"
+                title={t('comments.edit') || 'Editar'}
+                aria-label="Edit comment"
               >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '4px' }}>
+                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                </svg>
+                <span className={styles.actionText}>{t('comments.edit') || 'Editar'}</span>
               </button>
+
               <button
-                className={styles.commentActionBtn}
+                className={`${styles.commentActionBtn} ${styles.deleteButton}`}
                 onClick={handleDelete}
-                title="Eliminar"
+                title={t('comments.delete') || 'Eliminar'}
+                aria-label="Delete comment"
               >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '4px' }}>
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  <line x1="10" y1="11" x2="10" y2="17"></line>
+                  <line x1="14" y1="11" x2="14" y2="17"></line>
+                </svg>
+                <span className={styles.actionText}>{t('comments.delete') || 'Eliminar'}</span>
               </button>
             </>
           )}
         </div>
       )}
 
-      {/* Respuestas anidadas */}
+      {/* ========== RESPUESTAS ANIDADAS ========== */}
       {comment.replies && comment.replies.length > 0 && (
         <div className={styles.repliesSection}>
           {comment.replies.map((reply) => (
@@ -354,6 +436,10 @@ export const CommentItem = ({
               comment={reply}
               onDelete={onDelete}
               onEdit={onEdit}
+              onSave={onSave}
+              postTitle={postTitle}
+              postId={postId}
+              onPostClick={onPostClick}
             />
           ))}
         </div>
@@ -362,6 +448,5 @@ export const CommentItem = ({
   );
 };
 
-// Provide alternate export name expected by other modules
 export const CommentCard = CommentItem;
 export default CommentCard;

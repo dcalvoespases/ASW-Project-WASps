@@ -4,7 +4,7 @@ import { postsService } from '../services/posts.service';
 import { Post } from '../types/post.types';
 import { PostCard } from '../components/PostCard';
 import { useTranslation } from 'react-i18next';
-import { CommentsGlobalList } from '@/features/comments/components/CommentsGlobalList';
+import { CommentsGlobalList } from '@/features/comments/pages/CommentsGlobalList';
 import { useCommentsManager } from '@/features/comments/hooks/useCommentsManager';
 
 import { useAuthStore } from '@/app/store';
@@ -78,8 +78,6 @@ export const FeedPage: React.FC = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [searchParams])
 
-    // Función para aplanar comentarios recursivamente - No utilizada, removida
-
     // Reset page when filters or limit change
     useEffect(() => {
         setPage(1);
@@ -121,7 +119,7 @@ export const FeedPage: React.FC = () => {
     };
 
     const handleVote = async (postId: number, direction: 'up' | 'down') => {
-        if (!user) return; // Redirect to login?
+        if (!user) return;
 
         // Optimistic update
         setPosts(currentPosts =>
@@ -201,8 +199,24 @@ export const FeedPage: React.FC = () => {
         } catch (error) {
             console.error('Failed to save/unsave post:', error);
         }
-    };    return (
-        <div className="feed-page">            <div className="feed-header">
+    };
+
+    // ========== MANEJADORES COMENTARIOS ==========
+    const handleCommentDelete = (commentId: number) => {
+        commentsManager.removeComment(commentId);
+    };
+
+    const handleCommentEdit = (commentId: number, newContent: string) => {
+        commentsManager.updateComment(commentId, { content: newContent });
+    };
+
+    const handleCommentSave = (commentId: number) => {
+        console.log('Comment saved:', commentId);
+    };
+
+    return (
+        <div className="feed-page">
+            <div className="feed-header">
                 {search && (
                     <div style={{
                         padding: '12px 16px',
@@ -291,53 +305,53 @@ export const FeedPage: React.FC = () => {
                         )}
                     </div>
 
-                                        {viewType === 'posts' && (
-                                                <div className="sort-selector">
-                                                        <span className="sort-label">{t('feed.sort_by')}:</span>
-                                                        <select
-                                                                value={sort}
-                                                                onChange={handleSortChange}
-                                                                className="sort-select"
-                                                        >
-                                                                <option value="newest">{t('feed.sort_newest')}</option>
-                                                                <option value="oldest">{t('feed.sort_oldest')}</option>
-                                                                <option value="most_comments">{t('feed.sort_most_comments')}</option>
-                                                                <option value="best">{t('feed.sort_best')}</option>
-                                                        </select>
-                                                </div>
-                                        )}
+                    {viewType === 'posts' && (
+                        <div className="sort-selector">
+                            <span className="sort-label">{t('feed.sort_by')}:</span>
+                            <select
+                                value={sort}
+                                onChange={handleSortChange}
+                                className="sort-select"
+                            >
+                                <option value="newest">{t('feed.sort_newest')}</option>
+                                <option value="oldest">{t('feed.sort_oldest')}</option>
+                                <option value="most_comments">{t('feed.sort_most_comments')}</option>
+                                <option value="best">{t('feed.sort_best')}</option>
+                            </select>
+                        </div>
+                    )}
 
-                                        {viewType === 'comments' && (
-                                            <div className="sort-selector">
-                                                <span className="sort-label">{t('feed.sort_by')}:</span>
-                                                <select
-                                                    value={searchParams.get('sort') || 'newest'}
-                                                    onChange={(e) => { setSearchParams(prev => { prev.set('sort', e.target.value); return prev }) }}
-                                                    className="sort-select"
-                                                >
-                                                    <option value="newest">{t('feed.sort_newest')}</option>
-                                                    <option value="oldest">{t('feed.sort_oldest')}</option>
-                                                    <option value="most_comments">{t('feed.sort_most_comments')}</option>
-                                                    <option value="best">{t('feed.sort_best')}</option>
-                                                </select>
-                                            </div>
-                                        )}
+                    {viewType === 'comments' && (
+                        <div className="sort-selector">
+                            <span className="sort-label">{t('feed.sort_by')}:</span>
+                            <select
+                                value={searchParams.get('sort') || 'newest'}
+                                onChange={(e) => { setSearchParams(prev => { prev.set('sort', e.target.value); return prev }) }}
+                                className="sort-select"
+                            >
+                                <option value="newest">{t('feed.sort_newest')}</option>
+                                <option value="oldest">{t('feed.sort_oldest')}</option>
+                                <option value="most_comments">{t('feed.sort_most_comments')}</option>
+                                <option value="best">{t('feed.sort_best')}</option>
+                            </select>
+                        </div>
+                    )}
 
-                                        {viewType === 'comments' && (
-                                            <div className="limit-selector" style={{ marginLeft: '1rem' }}>
-                                                <label htmlFor="limit-select-comments">{t('feed.comments_per_page')}:</label>
-                                                <select
-                                                    id="limit-select-comments"
-                                                    value={commentsManager.limit}
-                                                    onChange={handleLimitChange}
-                                                    className="limit-select"
-                                                >
-                                                    <option value="10">10</option>
-                                                    <option value="20">20</option>
-                                                    <option value="50">50</option>
-                                                </select>
-                                            </div>
-                                        )}
+                    {viewType === 'comments' && (
+                        <div className="limit-selector" style={{ marginLeft: '1rem' }}>
+                            <label htmlFor="limit-select-comments">{t('feed.comments_per_page')}:</label>
+                            <select
+                                id="limit-select-comments"
+                                value={commentsManager.limit}
+                                onChange={handleLimitChange}
+                                className="limit-select"
+                            >
+                                <option value="10">10</option>
+                                <option value="20">20</option>
+                                <option value="50">50</option>
+                            </select>
+                        </div>
+                    )}
                 </div>
             </div>
 
@@ -411,7 +425,9 @@ export const FeedPage: React.FC = () => {
                         limit={commentsManager.limit}
                         onPageChange={(p) => { commentsManager.setPage(p); window.scrollTo(0,0); }}
                         onLimitChange={(newLimit) => commentsManager.setPageSize(newLimit)}
-                        onRefetch={async () => {}}
+                        onCommentDelete={handleCommentDelete}
+                        onCommentEdit={handleCommentEdit}
+                        onCommentSave={handleCommentSave}
                     />
                 )}
             </div>

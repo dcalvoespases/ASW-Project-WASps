@@ -1,16 +1,9 @@
-
-// Definimos un tipo User mínimo localmente para no depender de 'accounts' todavía
-export interface CommentAuthor {
-  id: number;
-  username: string;
-  name?: string;
-  avatar_url?: string;
-}
+import { UserProfile } from '@/features/accounts/types';
 
 export interface Comment {
   id: number;
   post: number;
-  user?: CommentAuthor;
+  user?: UserProfile;
   content: string;
   created_at: string;
   updated_at?: string;
@@ -21,5 +14,14 @@ export interface Comment {
   is_owner: boolean;
   is_saved: boolean;
   replies?: Comment[];
+
+  post_title?: string;
+  community_name?: string;
+  community_avatar_url?: string;
+  community_slug?: string;
 }
 
+export interface CommentWithPostData extends Comment {
+  post_title: string;
+  post_id: number;
+}

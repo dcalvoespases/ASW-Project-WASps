@@ -213,5 +213,34 @@
     "error_creating": "Error al crear la comunidad",
     "preview_name_default": "Nombre comunidad",
     "preview_slug_default": "nombre_comunidad"
+  },
+  "time_ago": {
+    "now": "ahora mismo",
+    "second_one": "hace {{count}} segundo",
+    "second_other": "hace {{count}} segundos",
+    "minute_one": "hace {{count}} minuto",
+    "minute_other": "hace {{count}} minutos",
+    "hour_one": "hace {{count}} hora",
+    "hour_other": "hace {{count}} horas",
+    "day_one": "hace {{count}} día",
+    "day_other": "hace {{count}} días",
+    "month_one": "hace {{count}} mes",
+    "month_other": "hace {{count}} meses",
+    "year_one": "hace {{count}} año",
+    "year_other": "hace {{count}} años"
+  },
+  "comments": {
+    "upvote": "Upvote",
+    "downvote": "Downvote",
+    "save": "Guardar",
+    "unsave": "Desguardar",
+    "saved": "Guardado",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "deleteConfirm": "¿Estás seguro de que quieres eliminar este comentario?",
+    "deleteError": "Error al eliminar el comentario",
+    "emptyError": "El comentario no puede estar vacío",
+    "updateError": "Error al actualizar el comentario",
+    "editPlaceholder": "Edita tu comentario..."
   }
 }
