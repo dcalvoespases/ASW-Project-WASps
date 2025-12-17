@@ -205,9 +205,9 @@ class CommentDetailView(generics.RetrieveUpdateDestroyAPIView):
 
 
 class AllCommentsListView(generics.ListCreateAPIView):
-    """Reply a comment. Requires authentication."""
+    """Listar todos los comentarios (GET público) o crear uno nuevo (POST requiere autenticación)."""
     serializer_class = CommentSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticatedOrReadOnly]
     parser_classes = [parsers.JSONParser]
 
     def get_queryset(self):
