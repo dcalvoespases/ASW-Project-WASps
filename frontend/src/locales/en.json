@@ -134,8 +134,7 @@
     "character_count": "{{current}}/500",
     "select_file": "Select file",
     "no_file_selected": "No file selected"
-  },
-  "months": {
+  },  "months": {
     "1": "January",
     "2": "February",
     "3": "March",
@@ -177,5 +176,39 @@
     "emptyError": "Comment cannot be empty",
     "updateError": "Error updating the comment",
     "editPlaceholder": "Edit your comment..."
+  },
+  "communities": {
+    "title": "Explore Communities",
+    "local": "Local",
+    "subscribed": "Subscribed",
+    "sort_by": "Sort by:",
+    "sort_newest": "Newest",
+    "sort_oldest": "Oldest",
+    "sort_most_comments": "Most Commented",
+    "sort_best": "Best",
+    "sort_most_members": "Most Members",
+    "sort_most_posts": "Most Posts",
+    "sort_alphabetical": "Alphabetical (A-Z)",
+    "loading": "Loading communities...",
+    "no_communities": "No communities found",
+    "table_name": "Name",
+    "table_subscribers": "Subscribers",
+    "table_posts": "Posts",
+    "table_comments": "Comments",
+    "table_action": "Action",
+    "join": "Join",
+    "joined": "Joined",
+    "leave": "Leave",
+    "login_to_subscribe": "Log in to view your subscriptions",
+    "members": "Members",
+    "publications": "Publications",
+    "tab_posts": "Posts",
+    "tab_comments": "Comments",
+    "no_posts_yet": "No posts in this community yet.",
+    "be_first_to_post": "Be the first to post!",
+    "comments_in_development": "Comments view in development 🚧",
+    "posted_by": "Posted by",
+    "ago": "ago",
+    "best_all_time": "Best of all time"
   }
 }

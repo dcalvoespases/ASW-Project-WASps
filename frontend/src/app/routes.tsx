@@ -47,7 +47,7 @@ const routes: RouteObject[] = [
       {
         // Nota: Cambiado a :slug como recomendación, pero puedes dejar :id si prefieres
         path: '/communities/:slug',
-        element: <div className="p-8"><h1>Community Detail Page</h1></div>,
+        element: <CommunityDetail />,
       },
       {
         path: '/posts/:id',
