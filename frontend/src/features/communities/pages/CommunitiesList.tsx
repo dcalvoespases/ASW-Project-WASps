@@ -1,28 +1,33 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { communityService } from '../services/communityService'; 
-import { Community } from '../types';
+import { Community } from '../types/types';
 import { useAuthStore } from '@/app/store';
-import styles from '../styles/CommunitiesList.module.css';
-import defaultAvatar from '@/shared/assets/images/default_avatar.png';
+import { CommunityCard } from '../components/CommunityCard';
+import '../styles/CommunitiesList.css';
 
 export const CommunitiesList = () => {
+  const { t } = useTranslation();
   const [communities, setCommunities] = useState<Community[]>([]);
-  const [scope, setScope] = useState('local');
-  const [sort, setSort] = useState<'alphabetical' | 'most_members' | 'most_posts' | 'newest'>('most_members');
   const [loading, setLoading] = useState(true);
+  const [searchParams, setSearchParams] = useSearchParams();
   const user = useAuthStore((state) => state.user);
+
+  // Get params from URL or defaults
+  const sort = searchParams.get('sort') || 'newest';
+  const subscribed = searchParams.get('subscribed') === 'true';
 
   useEffect(() => {
     fetchData();
-  }, [scope, sort, user]);
+  }, [sort, subscribed, user]);
 
   const fetchData = async () => {
     setLoading(true);
     try {
       const data = await communityService.getAll({ 
-        sort,
-        subscribed: scope === 'suscritos'
+        sort: sort as any,
+        subscribed: subscribed && !!user
       });
       setCommunities(data.results);
     } catch (error) {
@@ -32,10 +37,29 @@ export const CommunitiesList = () => {
     }
   };
 
+  const handleFeedTypeChange = (type: 'local' | 'subscribed') => {
+    setSearchParams(prev => {
+      if (type === 'subscribed') {
+        prev.set('subscribed', 'true');
+      } else {
+        prev.delete('subscribed');
+      }
+      return prev;
+    });
+  };
+
+  const handleSortChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const newSort = e.target.value;
+    setSearchParams(prev => {
+      prev.set('sort', newSort);
+      return prev;
+    });
+  };
+
   const handleSubscribe = async (slug: string) => {
     try {
       await communityService.subscribe(slug);
-      fetchData(); // Recargar lista
+      fetchData();
     } catch (error) {
       console.error("Error al suscribirse", error);
     }
@@ -44,150 +68,70 @@ export const CommunitiesList = () => {
   const handleUnsubscribe = async (slug: string) => {
     try {
       await communityService.unsubscribe(slug);
-      fetchData(); // Recargar lista
+      fetchData();
     } catch (error) {
       console.error("Error al desuscribirse", error);
     }
   };
 
   return (
-    // CAMBIO 1: Usar styles.pageHeader en lugar de "page-header"
-    <div className={styles.container}>
-        <div className={styles.pageHeader}> 
-        <h1>Explorar Comunidades</h1>
+    <div className="communities-page">
+      <div className="communities-header">
+        <h1 className="communities-title">{t('communities.title')}</h1>
         
-        {/* Filtros */}
-        <div className={styles.filtersBar}>
-            <div className={styles.scopeButtons}>
-            <button 
-                type="button"
-                // CAMBIO 2: Lógica condicional con estilos modulares
-                className={`${styles.filterBtn} ${scope === 'local' ? styles.filterBtnActive : ''}`}
-                onClick={() => setScope('local')}
+        <div className="communities-filters">
+          <div className="feed-type-toggles">
+            <button
+              className={`feed-toggle ${!subscribed ? 'active' : ''}`}
+              onClick={() => handleFeedTypeChange('local')}
             >
-                Local
+              {t('communities.local')}
             </button>
-            <button 
-                type="button"
-                className={`${styles.filterBtn} ${scope === 'suscritos' ? styles.filterBtnActive : ''}`}
-                onClick={() => setScope('suscritos')}
-                disabled={!user}
-                title={!user ? "Inicia sesión para ver tus suscripciones" : ""}
-            >
-                Suscrito
-            </button>
-            </div>
-
-            <div className={styles.sortSelector}>
-                <label htmlFor="sort">Ordenar:</label>
-                <select 
-                    id="sort"
-                    className={styles.select}
-                    name="sort"
-                    value={sort}
-                    onChange={(e) => setSort(e.target.value as any)}
-                >
-                    {/* CAMBIO 2: Opciones alineadas con el endpoint de comunidades */}
-                    <option value="most_members">Más Miembros</option>
-                    <option value="most_posts">Más Publicaciones</option>
-                    <option value="newest">Nuevas</option>
-                    <option value="alphabetical">Alfabético (A-Z)</option>
-                </select>
-            </div>
-        </div>
-
-        {/* Tabla */}
-        <div className={styles.tableContainer}>
-            {loading ? (
-            <div style={{ padding: '20px', textAlign: 'center', color: '#aaa' }}>
-                <p>Cargando comunidades...</p>
-            </div>
-            ) : (
-            <table className={styles.table}>
-                <thead>
-                <tr>
-                    <th>Nombre</th>
-                    <th style={{ textAlign: 'center' }}>Suscriptores</th>
-                    <th style={{ textAlign: 'center' }}>Publicaciones</th>
-                    <th style={{ textAlign: 'center' }}>Comentarios</th>
-                    <th style={{ textAlign: 'center' }}>Acción</th>
-                </tr>
-                </thead>
-                <tbody>
-                {communities.length > 0 ? (
-                    communities.map((community) => (
-                    <tr key={community.id}>
-                        <td className={styles.cellName}>
-                        <img 
-                            src={community.avatar_url || defaultAvatar} 
-                            alt={`Avatar de ${community.name}`}
-                            className={styles.avatar}
-                            onError={(e) => {
-                                e.currentTarget.src = defaultAvatar;
-                            }}
-                        />
-                        <Link to={`/communities/${community.slug}`}>
-                            <strong style={{ display: 'block' }}>c/{community.name}</strong>
-                            <span className={styles.displayName}>
-                            {community.display_name}
-                            </span>
-                        </Link>
-                        </td>
-
-                        <td style={{ textAlign: 'center' }}>
-                        {community.subscribers_count}
-                        </td>
-
-                        <td style={{ textAlign: 'center' }}>
-                        {community.posts_count}
-                        </td>
-
-                        <td style={{ textAlign: 'center' }}>
-                        {/* Asumo que post_count es correcto, o si tienes comments_count úsalo */}
-                        {community.posts_count || 0} 
-                        </td>
-
-                        <td className={styles.cellAction} style={{ textAlign: 'center' }}>
-                        {user && community.is_owner ? (
-                            <button disabled className={styles.filterBtn} style={{ opacity: 0.5, cursor: 'default' }}>Admin</button>
-                        ) : user && community.is_subscribed ? (
-                            <button 
-                            type="button"
-                            className={`${styles.filterBtn} ${styles.subscribedBtn}`}
-                            onClick={() => handleUnsubscribe(community.slug)}
-                            >
-                            Suscrito
-                            </button>
-                        ) : user ? (
-                            <button 
-                            type="button"
-                            className={`${styles.filterBtn} ${styles.subscribeBtn}`}
-                            onClick={() => handleSubscribe(community.slug)}
-                            >
-                            Unirse
-                            </button>
-                        ) : (
-                            <Link to="/login" className={`${styles.filterBtn} ${styles.subscribeBtn}`}>
-                            Unirse
-                            </Link>
-                        )}
-                        </td>
-                    </tr>
-                    ))
-                ) : (
-                    <tr>
-                    <td colSpan={5}>
-                        <div style={{ padding: '40px', textAlign: 'center', color: '#aaa' }}>
-                        <p>No se encontraron comunidades que coincidan con tus filtros.</p>
-                        </div>
-                    </td>
-                    </tr>
-                )}
-                </tbody>
-            </table>
+            {user && (
+              <button
+                className={`feed-toggle ${subscribed ? 'active' : ''}`}
+                onClick={() => handleFeedTypeChange('subscribed')}
+              >
+                {t('communities.subscribed')}
+              </button>
             )}
+          </div>
+
+          <div className="sort-selector">
+            <span className="sort-label">{t('communities.sort_by')}</span>
+            <select
+              value={sort}
+              onChange={handleSortChange}
+              className="sort-select"
+            >
+              <option value="newest">{t('communities.sort_newest')}</option>
+              <option value="oldest">{t('communities.sort_oldest')}</option>
+              <option value="most_comments">{t('communities.sort_most_comments')}</option>
+              <option value="best">{t('communities.sort_best')}</option>
+            </select>
+          </div>
         </div>
-        </div>
+      </div>
+
+      <div className="communities-content">
+        {loading ? (
+          <div className="loading">{t('communities.loading')}</div>
+        ) : communities.length === 0 ? (
+          <div className="no-communities">{t('communities.no_communities')}</div>
+        ) : (
+          <div className="communities-grid">
+            {communities.map((community) => (
+              <CommunityCard
+                key={community.id}
+                community={community}
+                onSubscribe={handleSubscribe}
+                onUnsubscribe={handleUnsubscribe}
+                isAuthenticated={!!user}
+              />
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 };

@@ -1,6 +1,6 @@
 // src/features/communities/services/communityService.ts
 import api from '@/shared/services/api'; // Importamos tu instancia configurada
-import { Community, PaginatedCommunityList, CommunityFilters } from '../types';
+import { Community, PaginatedCommunityList, CommunityFilters } from '../types/types';
 import { PaginatedPostList, PostFilters } from '@/features/posts/types';
 
 // URL base para este feature

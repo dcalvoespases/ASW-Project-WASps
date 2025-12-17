@@ -134,8 +134,7 @@
     "character_count": "{{current}}/500",
     "select_file": "Seleccionar archivo",
     "no_file_selected": "Ningún archivo seleccionado"
-  },
-  "months": {
+  },  "months": {
     "1": "enero",
     "2": "febrero",
     "3": "marzo",
@@ -148,5 +147,39 @@
     "10": "octubre",
     "11": "noviembre",
     "12": "diciembre"
+  },
+  "communities": {
+    "title": "Explorar Comunidades",
+    "local": "Local",
+    "subscribed": "Suscrito",
+    "sort_by": "Ordenar:",
+    "sort_newest": "Nuevo",
+    "sort_oldest": "Antiguo",
+    "sort_most_comments": "Más Comentado",
+    "sort_best": "Mejor",
+    "sort_most_members": "Más Miembros",
+    "sort_most_posts": "Más Publicaciones",
+    "sort_alphabetical": "Alfabético (A-Z)",
+    "loading": "Cargando comunidades...",
+    "no_communities": "No se encontraron comunidades",
+    "table_name": "Nombre",
+    "table_subscribers": "Suscriptores",
+    "table_posts": "Publicaciones",
+    "table_comments": "Comentarios",
+    "table_action": "Acción",
+    "join": "Unirse",
+    "joined": "Unido",
+    "leave": "Dejar",
+    "login_to_subscribe": "Inicia sesión para ver tus suscripciones",
+    "members": "Miembros",
+    "publications": "Publicaciones",
+    "tab_posts": "Publicaciones",
+    "tab_comments": "Comentarios",
+    "no_posts_yet": "No hay publicaciones en esta comunidad todavía.",
+    "be_first_to_post": "¡Sé el primero en publicar!",
+    "comments_in_development": "Vista de comentarios en desarrollo 🚧",
+    "posted_by": "Publicado por",
+    "ago": "hace",
+    "best_all_time": "El mejor de todos los tiempos"
   }
 }

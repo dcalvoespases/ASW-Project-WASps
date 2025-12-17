@@ -1,15 +1,17 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { communityService } from '../services/communityService';
-import { Community } from '../types';
+import { Community } from '../types/types';
 import { Post } from '@/features/posts/types';
 import { useAuthStore } from '@/app/store';
 
 import styles from '../styles/CommunityDetail.module.css';
-import defaultAvatar from '@/shared/assets/images/default_avatar.png'; // Ajusta ruta si es necesario
-import defaultBanner from '@/shared/assets/images/default_banner.png'; // Ajusta ruta si es necesario
+import defaultAvatar from '@/shared/assets/images/default_avatar.png';
+import defaultBanner from '@/shared/assets/images/default_banner.png';
 
 export const CommunityDetail = () => {
+  const { t } = useTranslation();
   const { slug } = useParams<{ slug: string }>();
   const [community, setCommunity] = useState<Community | null>(null);
   const [posts, setPosts] = useState<Post[]>([]);
@@ -78,8 +80,8 @@ export const CommunityDetail = () => {
     }
   };
 
-  if (loading) return <div className={styles.container}><p style={{padding: '20px'}}>Cargando...</p></div>;
-  if (!community) return <div className={styles.container}><p style={{padding: '20px'}}>Comunidad no encontrada</p></div>;
+  if (loading) return <div className={styles.container}><p style={{padding: '20px'}}>{t('common.loading')}</p></div>;
+  if (!community) return <div className={styles.container}><p style={{padding: '20px'}}>{t('communities.no_communities')}</p></div>;
 
   return (
     <>
@@ -118,11 +120,11 @@ export const CommunityDetail = () => {
                     disabled={subscribing}
                     className={community.is_subscribed ? styles.subscribedBtn : styles.subscribeBtn}
                   >
-                    {community.is_subscribed ? 'Unido ✓' : 'Unirse'}
+                    {community.is_subscribed ? `${t('communities.joined')} ✓` : t('communities.join')}
                   </button>
                 )}
                 {!user && (
-                    <Link to="/login" className={styles.subscribeBtn}>Unirse</Link>
+                    <Link to="/login" className={styles.subscribeBtn}>{t('communities.join')}</Link>
                 )}
              </div>
           </div>
@@ -130,10 +132,10 @@ export const CommunityDetail = () => {
           <div className={styles.actions}>
              {/* Badges de contadores */}
             <span className={styles.badge}>
-              {community.subscribers_count} Miembros
+              {community.subscribers_count} {t('communities.members')}
             </span>
             <span className={styles.badge}>
-              {community.posts_count} Publicaciones
+              {community.posts_count} {t('communities.publications')}
             </span>
           </div>
         </div>
@@ -149,13 +151,13 @@ export const CommunityDetail = () => {
               className={`${styles.tabBtn} ${view === 'posts' ? styles.activeTab : ''}`}
               onClick={() => setView('posts')}
             >
-              Publicaciones
+              {t('communities.tab_posts')}
             </button>
             <button
               className={`${styles.tabBtn} ${view === 'comments' ? styles.activeTab : ''}`}
               onClick={() => setView('comments')}
             >
-              Comentarios
+              {t('communities.tab_comments')}
             </button>
           </div>
 
@@ -164,11 +166,10 @@ export const CommunityDetail = () => {
                 value={sort}
                 onChange={(e) => setSort(e.target.value as any)}
             >
-                {/* El 'value' es lo que se envía a la API, el texto es lo que ve el usuario */}
-                <option value="newest">Nuevo</option>
-                <option value="oldest">Antiguo</option>
-                <option value="most_comments">Más Comentado</option>
-                <option value="best">El mejor de todos los tiempos</option>
+                <option value="newest">{t('communities.sort_newest')}</option>
+                <option value="oldest">{t('communities.sort_oldest')}</option>
+                <option value="most_comments">{t('communities.sort_most_comments')}</option>
+                <option value="best">{t('communities.best_all_time')}</option>
             </select>
         </div>
         </div>
@@ -182,7 +183,7 @@ export const CommunityDetail = () => {
                 <div key={post.id} className={styles.postCard}>
                   <div style={{ padding: '8px 16px' }}>
                      <p style={{fontSize: '12px', color: '#888', marginBottom: '4px'}}>
-                        Publicado por u/{post.author_username} hace ...
+                        {t('communities.posted_by')} u/{post.author_username} {t('communities.ago')} ...
                      </p>
                      <h3 style={{ margin: '0 0 8px 0', fontSize: '18px' }}>
                       <Link to={`/posts/${post.id}`} style={{ color: '#fff', textDecoration: 'none' }}>
@@ -190,20 +191,20 @@ export const CommunityDetail = () => {
                       </Link>
                     </h3>
                     <div style={{ display: 'flex', gap: '8px' }}>
-                        {post.image && <img src={post.image} style={{maxHeight: '300px', borderRadius: '4px'}} />}
+                        {post.image_url && <img src={post.image_url} alt="" style={{maxHeight: '300px', borderRadius: '4px'}} />}
                     </div>
                     {post.content && <p style={{color: '#ccc', fontSize: '14px'}}>{post.content.substring(0, 150)}...</p>}
                     
                     <div style={{marginTop: '12px', fontSize: '12px', color: '#888', fontWeight: 'bold'}}>
-                        💬 {post.comment_count} Comentarios
+                        💬 {post.comment_count} {t('post.comments')}
                     </div>
                   </div>
                 </div>
               ))
             ) : (
               <div className={styles.noPosts}>
-                <p>No hay publicaciones en esta comunidad todavía.</p>
-                <Link to="/posts/new" style={{color: '#f5b800', fontWeight: 'bold'}}>¡Sé el primero en publicar!</Link>
+                <p>{t('communities.no_posts_yet')}</p>
+                <Link to="/posts/new" style={{color: '#f5b800', fontWeight: 'bold'}}>{t('communities.be_first_to_post')}</Link>
               </div>
             )}
           </div>
@@ -211,7 +212,7 @@ export const CommunityDetail = () => {
 
         {view === 'comments' && (
           <div className={styles.noPosts}>
-            <p>Vista de comentarios en desarrollo 🚧</p>
+            <p>{t('communities.comments_in_development')}</p>
           </div>
         )}
       </div>
