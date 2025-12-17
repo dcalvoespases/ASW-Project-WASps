@@ -4,6 +4,8 @@ import { postsService } from '../services/posts.service';
 import { Post } from '../types/post.types';
 import { PostCard } from '../components/PostCard';
 import { useTranslation } from 'react-i18next';
+import { CommentsGlobalList } from '@/features/comments/components/CommentsGlobalList';
+import { useCommentsManager } from '@/features/comments/hooks/useCommentsManager';
 
 import { useAuthStore } from '@/app/store';
 import '../styles/FeedPage.css';
@@ -15,6 +17,7 @@ export const FeedPage: React.FC = () => {
     const [totalPages, setTotalPages] = useState(1);
     const [limit, setLimit] = useState(10);
     const [searchParams, setSearchParams] = useSearchParams();
+    const [viewType, setViewType] = useState<'posts' | 'comments'>('posts');
     const { user } = useAuthStore();
     const { t } = useTranslation();    // Get params from URL or defaults
     const sort = searchParams.get('sort') || 'newest';
@@ -25,7 +28,6 @@ export const FeedPage: React.FC = () => {
         const fetchPosts = async () => {
             setLoading(true);
             try {
-                console.log('Fetching posts with params:', { sort, subscribed: subscribed && !!user, search, page, limit });
                 const data = await postsService.getPosts({
                     sort,
                     subscribed: subscribed && !!user,
@@ -36,16 +38,49 @@ export const FeedPage: React.FC = () => {
                 console.log('Posts fetched:', data);
                 setPosts(data.posts);
                 setTotalPages(Math.ceil(data.count / limit));
-            } catch (error: any) {
+            } catch (error: unknown) {
                 console.error("Failed to fetch posts", error);
-                console.error("Error response:", error.response?.data);
+                if (error instanceof Error && 'response' in error) {
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    console.error("Error response:", (error as any).response?.data);
+                }
             } finally {
                 setLoading(false);
             }
         };
 
         fetchPosts();
-    }, [sort, subscribed, search, user, page, limit]);    // Reset page when filters or limit change
+    }, [sort, subscribed, user, page, limit]);
+
+    // Comments manager for global / subscribed comments listing
+    const sortParamStr = searchParams.get('sort') || 'newest'
+    const sortParam = ['newest', 'oldest', 'best', 'most_comments'].includes(sortParamStr) 
+        ? (sortParamStr as 'newest' | 'oldest' | 'best' | 'most_comments')
+        : 'newest'
+    const filterParam = searchParams.get('subscribed') === 'true' ? 'subscribed' : 'global'
+    const commentsManager = useCommentsManager({ 
+        initialLimit: 10, 
+        initialSort: sortParam, 
+        initialFilter: filterParam
+    })
+
+    // Sync comments manager with URL search params
+    useEffect(() => {
+        const sortParamStr = searchParams.get('sort') || 'newest'
+        const sortParam = ['newest', 'oldest', 'best', 'most_comments'].includes(sortParamStr)
+            ? (sortParamStr as 'newest' | 'oldest' | 'best' | 'most_comments')
+            : 'newest'
+        const subscribedParam = searchParams.get('subscribed') === 'true'
+        if (sortParam !== commentsManager.sort) commentsManager.changeSort(sortParam)
+        if ((subscribedParam ? 'subscribed' : 'global') !== commentsManager.filter) {
+            commentsManager.changeFilter(subscribedParam ? 'subscribed' : 'global')
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [searchParams])
+
+    // Función para aplanar comentarios recursivamente - No utilizada, removida
+
+    // Reset page when filters or limit change
     useEffect(() => {
         setPage(1);
     }, [sort, subscribed, search, limit]);
@@ -78,7 +113,11 @@ export const FeedPage: React.FC = () => {
 
     const handleLimitChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
         const newLimit = parseInt(e.target.value, 10);
-        setLimit(newLimit);
+        if (viewType === 'comments') {
+            commentsManager.setPageSize(newLimit);
+        } else {
+            setLimit(newLimit);
+        }
     };
 
     const handleVote = async (postId: number, direction: 'up' | 'down') => {
@@ -203,93 +242,177 @@ export const FeedPage: React.FC = () => {
                 <div className="feed-filters">
                     <div className="feed-type-toggles">
                         <button
-                            className={`feed-toggle ${!subscribed ? 'active' : ''}`}
-                            onClick={() => handleFeedTypeChange('global')}
+                            className={`feed-toggle ${viewType === 'posts' ? 'active' : ''}`}
+                            onClick={() => setViewType('posts')}
                         >
-                            {t('feed.global')}
+                            Publicaciones
                         </button>
-                        {user && (
+                        <button
+                            className={`feed-toggle ${viewType === 'comments' ? 'active' : ''}`}
+                            onClick={() => setViewType('comments')}
+                        >
+                            Comentarios
+                        </button>
+                        {viewType === 'posts' && (
+                            <>
+                                <button
+                                    className={`feed-toggle ${!subscribed ? 'active' : ''}`}
+                                    onClick={() => handleFeedTypeChange('global')}
+                                >
+                                    {t('feed.global')}
+                                </button>
+                                {user && (
+                                    <button
+                                        className={`feed-toggle ${subscribed ? 'active' : ''}`}
+                                        onClick={() => handleFeedTypeChange('subscribed')}
+                                    >
+                                        {t('feed.subscribed')}
+                                    </button>
+                                )}
+                            </>
+                        )}
+                        {viewType === 'comments' && (
+                          <>
                             <button
-                                className={`feed-toggle ${subscribed ? 'active' : ''}`}
-                                onClick={() => handleFeedTypeChange('subscribed')}
+                              className={`feed-toggle ${!(searchParams.get('subscribed') === 'true') ? 'active' : ''}`}
+                              onClick={() => { setSearchParams(prev => { prev.delete('subscribed'); return prev }) }}
                             >
-                                {t('feed.subscribed')}
+                              {t('feed.global')}
                             </button>
+                            {user && (
+                              <button
+                                className={`feed-toggle ${searchParams.get('subscribed') === 'true' ? 'active' : ''}`}
+                                onClick={() => { setSearchParams(prev => { prev.set('subscribed', 'true'); return prev }) }}
+                              >
+                                {t('feed.subscribed')}
+                              </button>
+                            )}
+                          </>
                         )}
                     </div>
 
-                    <div className="sort-selector">
-                        <span className="sort-label">{t('feed.sort_by')}:</span>
-                        <select
-                            value={sort}
-                            onChange={handleSortChange}
-                            className="sort-select"
-                        >
-                            <option value="newest">{t('feed.sort_newest')}</option>
-                            <option value="oldest">{t('feed.sort_oldest')}</option>
-                            <option value="most_comments">{t('feed.sort_most_comments')}</option>
-                            <option value="best">{t('feed.sort_best')}</option>
-                        </select>
-                    </div>
+                                        {viewType === 'posts' && (
+                                                <div className="sort-selector">
+                                                        <span className="sort-label">{t('feed.sort_by')}:</span>
+                                                        <select
+                                                                value={sort}
+                                                                onChange={handleSortChange}
+                                                                className="sort-select"
+                                                        >
+                                                                <option value="newest">{t('feed.sort_newest')}</option>
+                                                                <option value="oldest">{t('feed.sort_oldest')}</option>
+                                                                <option value="most_comments">{t('feed.sort_most_comments')}</option>
+                                                                <option value="best">{t('feed.sort_best')}</option>
+                                                        </select>
+                                                </div>
+                                        )}
+
+                                        {viewType === 'comments' && (
+                                            <div className="sort-selector">
+                                                <span className="sort-label">{t('feed.sort_by')}:</span>
+                                                <select
+                                                    value={searchParams.get('sort') || 'newest'}
+                                                    onChange={(e) => { setSearchParams(prev => { prev.set('sort', e.target.value); return prev }) }}
+                                                    className="sort-select"
+                                                >
+                                                    <option value="newest">{t('feed.sort_newest')}</option>
+                                                    <option value="oldest">{t('feed.sort_oldest')}</option>
+                                                    <option value="most_comments">{t('feed.sort_most_comments')}</option>
+                                                    <option value="best">{t('feed.sort_best')}</option>
+                                                </select>
+                                            </div>
+                                        )}
+
+                                        {viewType === 'comments' && (
+                                            <div className="limit-selector" style={{ marginLeft: '1rem' }}>
+                                                <label htmlFor="limit-select-comments">{t('feed.comments_per_page')}:</label>
+                                                <select
+                                                    id="limit-select-comments"
+                                                    value={commentsManager.limit}
+                                                    onChange={handleLimitChange}
+                                                    className="limit-select"
+                                                >
+                                                    <option value="10">10</option>
+                                                    <option value="20">20</option>
+                                                    <option value="50">50</option>
+                                                </select>
+                                            </div>
+                                        )}
                 </div>
             </div>
 
             <div className="feed-content">
-                {loading ? (
-                    <div className="loading">{t('common.loading')}</div>
-                ) : posts.length === 0 ? (
-                    <div className="no-posts">{t('feed.no_posts')}</div>
-                ) : (
+                {viewType === 'posts' ? (
                     <>
-                        <div className="posts-list">
-                            {posts.map(post => (
-                                <PostCard
-                                    key={post.id}
-                                    post={post}
-                                    onVote={handleVote}
-                                    onDelete={handleDelete}
-                                    onSave={handleSave}
-                                />
-                            ))}
-                        </div>
+                        {loading ? (
+                            <div className="loading">{t('common.loading')}</div>
+                        ) : posts.length === 0 ? (
+                            <div className="no-posts">{t('feed.no_posts')}</div>
+                        ) : (
+                            <>
+                                <div className="posts-list">
+                                    {posts.map(post => (
+                                        <PostCard
+                                            key={post.id}
+                                            post={post}
+                                            onVote={handleVote}
+                                            onDelete={handleDelete}
+                                            onSave={handleSave}
+                                        />
+                                    ))}
+                                </div>
 
-                        <div className="pagination">
-                            {totalPages > 1 && (
-                                <>
-                                    <button
-                                        className="pagination-btn"
-                                        disabled={page === 1}
-                                        onClick={() => handlePageChange(page - 1)}
-                                    >
-                                        <span>←</span> <span className="pagination-text">{t('common.previous')}</span>
-                                    </button>
-                                    <span className="pagination-info">
-                                        {t('common.page')} {page} {t('common.of')} {totalPages}
-                                    </span>
-                                    <button
-                                        className="pagination-btn"
-                                        disabled={page === totalPages}
-                                        onClick={() => handlePageChange(page + 1)}
-                                    >
-                                        <span className="pagination-text">{t('common.next')}</span> <span>→</span>
-                                    </button>
-                                </>
-                            )}
-                            <div className={`pagination-limit ${totalPages > 1 ? 'with-separator' : ''}`}>
-                                <label htmlFor="limit-select">{t('feed.posts_per_page')}:</label>
-                                <select
-                                    id="limit-select"
-                                    value={limit}
-                                    onChange={handleLimitChange}
-                                    className="limit-select"
-                                >
-                                    <option value="10">10</option>
-                                    <option value="20">20</option>
-                                    <option value="50">50</option>
-                                </select>
-                            </div>
-                        </div>
+                                <div className="pagination">
+                                    {totalPages > 1 && (
+                                        <>
+                                            <button
+                                                className="pagination-btn"
+                                                disabled={page === 1}
+                                                onClick={() => handlePageChange(page - 1)}
+                                            >
+                                                <span>←</span> <span className="pagination-text">{t('common.previous')}</span>
+                                            </button>
+                                            <span className="pagination-info">
+                                                {t('common.page')} {page} {t('common.of')} {totalPages}
+                                            </span>
+                                            <button
+                                                className="pagination-btn"
+                                                disabled={page === totalPages}
+                                                onClick={() => handlePageChange(page + 1)}
+                                            >
+                                                <span className="pagination-text">{t('common.next')}</span> <span>→</span>
+                                            </button>
+                                        </>
+                                    )}
+                                    <div className={`pagination-limit ${totalPages > 1 ? 'with-separator' : ''}`}>
+                                        <label htmlFor="limit-select">{t('feed.posts_per_page')}:</label>
+                                        <select
+                                            id="limit-select"
+                                            value={limit}
+                                            onChange={handleLimitChange}
+                                            className="limit-select"
+                                        >
+                                            <option value="10">10</option>
+                                            <option value="20">20</option>
+                                            <option value="50">50</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </>
+                        )}
                     </>
+                ) : (
+                    <CommentsGlobalList
+                        comments={commentsManager.comments}
+                        loading={commentsManager.loading}
+                        error={commentsManager.error}
+                        page={commentsManager.page}
+                        totalPages={commentsManager.totalPages}
+                        limit={commentsManager.limit}
+                        onPageChange={(p) => { commentsManager.setPage(p); window.scrollTo(0,0); }}
+                        onLimitChange={(newLimit) => commentsManager.setPageSize(newLimit)}
+                        onRefetch={async () => {}}
+                    />
                 )}
             </div>
         </div>

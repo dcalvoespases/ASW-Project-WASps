@@ -4,6 +4,8 @@ import { postsService } from '../services/posts.service';
 import { Post } from '../types/post.types';
 import { useAuthStore } from '@/app/store';
 import { PostCard } from '../components/PostCard';
+import { useComments } from '@/features/comments/hooks/useComments';
+import { CommentItem } from '@/features/comments/components/CommentCard';
 import { useTranslation } from 'react-i18next';
 import '../styles/FeedPage.css';
 
@@ -15,6 +17,7 @@ export const PostDetailPage: React.FC = () => {
     const [post, setPost] = useState<Post | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const { comments, loading: commentsLoading } = useComments(post?.id);
 
     useEffect(() => {
         const fetchPost = async () => {
@@ -43,7 +46,7 @@ export const PostDetailPage: React.FC = () => {
         }
     };
 
-    const handleVote = async (postId: number, direction: 'up' | 'down') => {
+    const handleVote = async (_postId: number, direction: 'up' | 'down') => {
         if (!post || !user) return;
 
         // Optimistic update
@@ -115,10 +118,28 @@ export const PostDetailPage: React.FC = () => {
                     isDetail={true}
                 />
 
-                {/* Comments section placeholder - to be implemented */}
-                <div style={{ marginTop: '20px', padding: '20px', backgroundColor: 'var(--color-surface)', borderRadius: '8px', border: '1px solid var(--color-border)' }}>
-                    <h3>{t('post.comments')} ({post.comment_count})</h3>
-                    <p style={{ color: 'var(--color-text-secondary)' }}>{t('post.comments_coming_soon')}</p>
+                {/* Comments section */}
+                <div style={{ marginTop: '32px', padding: '24px', backgroundColor: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: '12px' }}>
+                    <h3 style={{ marginTop: 0, marginBottom: '20px', fontSize: '20px', fontWeight: '600', paddingBottom: '12px', borderBottom: '1px solid var(--color-border)', color: 'var(--color-wasp-yellow)' }}>
+                        {t('post.comments')} ({comments.length})
+                    </h3>
+                    
+                    {commentsLoading && <p>{t('common.loading')}</p>}
+                    
+                    {!commentsLoading && comments.length === 0 && (
+                        <p style={{ color: 'var(--color-text-secondary)' }}>{t('comments.no_comments')}</p>
+                    )}
+                    
+                    {!commentsLoading && comments.length > 0 && (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                            {comments.map(comment => (
+                                <CommentItem 
+                                    key={comment.id}
+                                    comment={comment}
+                                />
+                            ))}
+                        </div>
+                    )}
                 </div>
             </div>
         </div>
