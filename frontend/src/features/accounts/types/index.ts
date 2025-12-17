@@ -1,3 +1,5 @@
+import { Comment } from '@/features/comments/types';
+
 export interface UserProfile {
   id: number;
   username: string;
@@ -52,25 +54,8 @@ export interface UserPost {
   user_vote?: number;
 }
 
-export interface UserComment {
-  editable: boolean;
-  [x: string]: number;
-  is_saved: boolean;
-  id: number;
-  content: string;
-  created_at: string;
-  user: {
-    username: string;
-    avatar_url?: string;
-  };
-  post: {
-    id: number;
-    title: string;
-  };
-  upvotes_count?: number;
-  downvotes_count?: number;
-  vote_score?: number;
-}
+
+export type UserComment = Comment;
 
 export interface SavedItem {
   id: number;

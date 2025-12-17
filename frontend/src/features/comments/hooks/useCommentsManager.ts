@@ -81,7 +81,7 @@ export const useCommentsManager = ({
             subscribed,
           })
 
-          let allComments = flatten(res.results || [])
+          const allComments = flatten(res.results || [])
 
           // Sort by the requested criteria
           if (sort === 'best') {
@@ -134,6 +134,16 @@ export const useCommentsManager = ({
     setComments((prev) => prev.filter(c => c.id !== id))
   }
 
+  const updateComment = (id: number, updates: Partial<Comment>) => {
+    setComments((prev) =>
+      prev.map(c =>
+        c.id === id
+          ? { ...c, ...updates }
+          : c
+      )
+    )
+  }
+
   return {
     comments,
     loading,
@@ -149,5 +159,6 @@ export const useCommentsManager = ({
     changeFilter,
     mutateComment,
     removeComment,
+    updateComment,
   }
 }

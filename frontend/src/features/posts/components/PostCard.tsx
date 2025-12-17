@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Post } from '../types/post.types';
 import { postsService } from '../services/posts.service';
 import { useTranslation } from 'react-i18next';
+import { TimeAgo } from '@/shared/components/TimeAgo';
 import '../styles/PostCard.css';
 
 interface PostCardProps {
@@ -135,7 +136,7 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onVote, onDelete, onSa
                         )}
 
                         <span className="post-meta-date">
-                            • {new Date(post.created_at).toLocaleDateString()}
+                            • <TimeAgo date={post.created_at} />
                         </span>
                     </div>
 

@@ -77,11 +77,13 @@ export const commentService = {
   },
 
   /**
-   * Crea un nuevo comentario
+   * Crea un nuevo comentario en un post
    */
   createComment: async (payload: CreateCommentPayload): Promise<Comment> => {
     try {
-      const response = await api.post<Comment>('/comments/', payload);
+      const response = await api.post<Comment>(`/posts/${payload.post}/comments/`, {
+        content: payload.content,
+      });
       return response.data;
     } catch (error) {
       console.error('Error creating comment:', error);

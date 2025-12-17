@@ -148,5 +148,34 @@
     "10": "October",
     "11": "November",
     "12": "December"
+  },
+  "time_ago": {
+    "now": "just now",
+    "second_one": "{{count}} second ago",
+    "second_other": "{{count}} seconds ago",
+    "minute_one": "{{count}} minute ago",
+    "minute_other": "{{count}} minutes ago",
+    "hour_one": "{{count}} hour ago",
+    "hour_other": "{{count}} hours ago",
+    "day_one": "{{count}} day ago",
+    "day_other": "{{count}} days ago",
+    "month_one": "{{count}} month ago",
+    "month_other": "{{count}} months ago",
+    "year_one": "{{count}} year ago",
+    "year_other": "{{count}} years ago"
+  },
+  "comments": {
+    "upvote": "Upvote",
+    "downvote": "Downvote",
+    "save": "Save",
+    "unsave": "Unsave",
+    "saved": "Saved",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleteConfirm": "Are you sure you want to delete this comment?",
+    "deleteError": "Error deleting the comment",
+    "emptyError": "Comment cannot be empty",
+    "updateError": "Error updating the comment",
+    "editPlaceholder": "Edit your comment..."
   }
 }
