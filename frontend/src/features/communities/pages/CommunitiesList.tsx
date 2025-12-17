@@ -1,30 +1,43 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { communityService } from '../services/communityService'; 
-import { Community } from '../types';
+import { Community } from '../types/types';
 import { useAuthStore } from '@/app/store';
 import styles from '../styles/CommunitiesList.module.css';
 import defaultAvatar from '@/shared/assets/images/default_avatar.png';
 
 export const CommunitiesList = () => {
+  const { t } = useTranslation();
   const [communities, setCommunities] = useState<Community[]>([]);
   const [scope, setScope] = useState('local');
   const [sort, setSort] = useState<'alphabetical' | 'most_members' | 'most_posts' | 'newest'>('most_members');
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [limit, setLimit] = useState(10);
   const user = useAuthStore((state) => state.user);
 
   useEffect(() => {
     fetchData();
-  }, [scope, sort, user]);
+  }, [scope, sort, user, page, limit]);
+
+  // Reset page when filters change
+  useEffect(() => {
+    setPage(1);
+  }, [scope, sort, limit]);
 
   const fetchData = async () => {
     setLoading(true);
     try {
       const data = await communityService.getAll({ 
         sort,
-        subscribed: scope === 'suscritos'
+        subscribed: scope === 'suscritos',
+        page,
+        limit
       });
       setCommunities(data.results);
+      setTotalPages(Math.ceil(data.count / limit));
     } catch (error) {
       console.error("Error cargando comunidades", error);
     } finally {
@@ -50,36 +63,46 @@ export const CommunitiesList = () => {
     }
   };
 
+  const handlePageChange = (newPage: number) => {
+    if (newPage >= 1 && newPage <= totalPages) {
+      setPage(newPage);
+      window.scrollTo(0, 0);
+    }
+  };
+
+  const handleLimitChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const newLimit = parseInt(e.target.value, 10);
+    setLimit(newLimit);
+  };
+
   return (
-    // CAMBIO 1: Usar styles.pageHeader en lugar de "page-header"
     <div className={styles.container}>
         <div className={styles.pageHeader}> 
-        <h1>Explorar Comunidades</h1>
+        <h1>{t('communities.title')}</h1>
         
         {/* Filtros */}
         <div className={styles.filtersBar}>
             <div className={styles.scopeButtons}>
             <button 
                 type="button"
-                // CAMBIO 2: Lógica condicional con estilos modulares
                 className={`${styles.filterBtn} ${scope === 'local' ? styles.filterBtnActive : ''}`}
                 onClick={() => setScope('local')}
             >
-                Local
+                {t('communities.local')}
             </button>
             <button 
                 type="button"
                 className={`${styles.filterBtn} ${scope === 'suscritos' ? styles.filterBtnActive : ''}`}
                 onClick={() => setScope('suscritos')}
                 disabled={!user}
-                title={!user ? "Inicia sesión para ver tus suscripciones" : ""}
+                title={!user ? t('communities.login_to_subscribe') : ""}
             >
-                Suscrito
+                {t('communities.subscribed')}
             </button>
             </div>
 
             <div className={styles.sortSelector}>
-                <label htmlFor="sort">Ordenar:</label>
+                <label htmlFor="sort">{t('communities.sort_by')}</label>
                 <select 
                     id="sort"
                     className={styles.select}
@@ -87,11 +110,10 @@ export const CommunitiesList = () => {
                     value={sort}
                     onChange={(e) => setSort(e.target.value as any)}
                 >
-                    {/* CAMBIO 2: Opciones alineadas con el endpoint de comunidades */}
-                    <option value="most_members">Más Miembros</option>
-                    <option value="most_posts">Más Publicaciones</option>
-                    <option value="newest">Nuevas</option>
-                    <option value="alphabetical">Alfabético (A-Z)</option>
+                    <option value="most_members">{t('communities.sort_most_members')}</option>
+                    <option value="most_posts">{t('communities.sort_most_posts')}</option>
+                    <option value="newest">{t('communities.sort_newest')}</option>
+                    <option value="alphabetical">{t('communities.sort_alphabetical')}</option>
                 </select>
             </div>
         </div>
@@ -100,17 +122,17 @@ export const CommunitiesList = () => {
         <div className={styles.tableContainer}>
             {loading ? (
             <div style={{ padding: '20px', textAlign: 'center', color: '#aaa' }}>
-                <p>Cargando comunidades...</p>
+                <p>{t('communities.loading')}</p>
             </div>
             ) : (
             <table className={styles.table}>
                 <thead>
                 <tr>
-                    <th>Nombre</th>
-                    <th style={{ textAlign: 'center' }}>Suscriptores</th>
-                    <th style={{ textAlign: 'center' }}>Publicaciones</th>
-                    <th style={{ textAlign: 'center' }}>Comentarios</th>
-                    <th style={{ textAlign: 'center' }}>Acción</th>
+                    <th>{t('communities.table_name')}</th>
+                    <th style={{ textAlign: 'center' }}>{t('communities.table_subscribers')}</th>
+                    <th style={{ textAlign: 'center' }}>{t('communities.table_posts')}</th>
+                    <th style={{ textAlign: 'center' }}>{t('communities.table_comments')}</th>
+                    <th style={{ textAlign: 'center' }}>{t('communities.table_action')}</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -156,7 +178,7 @@ export const CommunitiesList = () => {
                             className={`${styles.filterBtn} ${styles.subscribedBtn}`}
                             onClick={() => handleUnsubscribe(community.slug)}
                             >
-                            Suscrito
+                            {t('communities.joined')}
                             </button>
                         ) : user ? (
                             <button 
@@ -164,11 +186,11 @@ export const CommunitiesList = () => {
                             className={`${styles.filterBtn} ${styles.subscribeBtn}`}
                             onClick={() => handleSubscribe(community.slug)}
                             >
-                            Unirse
+                            {t('communities.join')}
                             </button>
                         ) : (
                             <Link to="/login" className={`${styles.filterBtn} ${styles.subscribeBtn}`}>
-                            Unirse
+                            {t('communities.join')}
                             </Link>
                         )}
                         </td>
@@ -178,7 +200,7 @@ export const CommunitiesList = () => {
                     <tr>
                     <td colSpan={5}>
                         <div style={{ padding: '40px', textAlign: 'center', color: '#aaa' }}>
-                        <p>No se encontraron comunidades que coincidan con tus filtros.</p>
+                        <p>{t('communities.no_communities')}</p>
                         </div>
                     </td>
                     </tr>
@@ -187,6 +209,46 @@ export const CommunitiesList = () => {
             </table>
             )}
         </div>
+
+        {/* Pagination */}
+        {!loading && communities.length > 0 && (
+          <div className={styles.pagination}>
+            {totalPages > 1 && (
+              <>
+                <button
+                  className={styles.paginationBtn}
+                  disabled={page === 1}
+                  onClick={() => handlePageChange(page - 1)}
+                >
+                  <span>←</span> <span className={styles.paginationText}>{t('common.previous')}</span>
+                </button>
+                <span className={styles.paginationInfo}>
+                  {t('common.page')} {page} {t('common.of')} {totalPages}
+                </span>
+                <button
+                  className={styles.paginationBtn}
+                  disabled={page === totalPages}
+                  onClick={() => handlePageChange(page + 1)}
+                >
+                  <span className={styles.paginationText}>{t('common.next')}</span> <span>→</span>
+                </button>
+              </>
+            )}
+            <div className={`${styles.paginationLimit} ${totalPages > 1 ? styles.withSeparator : ''}`}>
+              <label htmlFor="limit-select">{t('feed.posts_per_page')}:</label>
+              <select
+                id="limit-select"
+                value={limit}
+                onChange={handleLimitChange}
+                className={styles.limitSelect}
+              >
+                <option value="10">10</option>
+                <option value="20">20</option>
+                <option value="50">50</option>
+              </select>
+            </div>
+          </div>
+        )}
         </div>
     </div>
   );
