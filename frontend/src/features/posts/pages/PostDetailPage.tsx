@@ -26,6 +26,15 @@ export const PostDetailPage: React.FC = () => {
         refetch: refetchComments,
     } = useComments(post?.id);
 
+    const totalCommentsCount = React.useMemo(() => {
+        const countRecursive = (list: any[]): number => {
+            return list.reduce((acc, comment) => {
+                return acc + 1 + (comment.replies ? countRecursive(comment.replies) : 0);
+            }, 0);
+        };
+        return countRecursive(comments);
+    }, [comments]);
+
     useEffect(() => {
         const fetchPost = async () => {
             if (!id) return;
@@ -139,7 +148,7 @@ export const PostDetailPage: React.FC = () => {
 
                 <div style={{ marginTop: '32px', padding: '24px', backgroundColor: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: '12px' }}>
                     <h3 style={{ marginTop: 0, marginBottom: '20px', fontSize: '20px', fontWeight: '600', paddingBottom: '12px', borderBottom: '1px solid var(--color-border)', color: 'var(--color-wasp-yellow)' }}>
-                        {t('post.comments')} ({comments.length})
+                        {t('post.comments')} ({totalCommentsCount})
                     </h3>
 
                     {post && (
@@ -149,13 +158,13 @@ export const PostDetailPage: React.FC = () => {
                         />
                     )}
                     
-                    {commentsLoading && <p>{t('common.loading')}</p>}
+                    {commentsLoading && comments.length === 0 && <p>{t('common.loading')}</p>}
                     
-                    {!commentsLoading && comments.length === 0 && (
+                    {comments.length === 0 && !commentsLoading && (
                         <p style={{ color: 'var(--color-text-secondary)' }}>{t('no comments')}</p>
                     )}
                     
-                    {!commentsLoading && comments.length > 0 && (
+                    {comments.length > 0 && (
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                         {comments.map(comment => (
                             <CommentCard
@@ -167,6 +176,8 @@ export const PostDetailPage: React.FC = () => {
                             onEdit={handleCommentEdit}
                             onSave={handleCommentSave}
                             onPostClick={() => navigate(`/posts/${post.id}`)}
+                            onCommentCreated={refetchComments}
+                            showReplies={true}
                             />
                         ))}
                         </div>

@@ -13,9 +13,10 @@ interface PostsTabProps {
   onPostSaved?: () => void
   savedItems?: any[]
   onSavedUpdate?: (items: any[]) => void
+  onRefresh?: () => void
 }
 
-export const PostsTab = ({ posts, isLoading, onPostClick, onPostsUpdate, onPostSaved, savedItems = [], onSavedUpdate }: PostsTabProps) => {
+export const PostsTab = ({ posts, isLoading, onPostClick, onPostsUpdate, onPostSaved, savedItems = [], onSavedUpdate, onRefresh }: PostsTabProps) => {
   const [localPosts, setLocalPosts] = useState<UserPost[]>(posts)
 
   // Sincronizar posts locales cuando cambian desde el padre
@@ -62,12 +63,16 @@ export const PostsTab = ({ posts, isLoading, onPostClick, onPostsUpdate, onPostS
       const updatedPosts = localPosts.filter(post => post.id !== postId)
       setLocalPosts(updatedPosts)
       onPostsUpdate?.(updatedPosts)
+      
+      // Refrescar para actualizar contadores en el perfil
+      onRefresh?.()
     } catch (error) {
       console.error('Error deleting post:', error)
     }
   }
 
   const handleSave = async (postId: number) => {
+    const scrollPos = window.scrollY
     try {
       // El endpoint /save/ es un toggle que acepta POST
       await postsService.savePost(postId)
@@ -98,11 +103,15 @@ export const PostsTab = ({ posts, isLoading, onPostClick, onPostsUpdate, onPostS
         const filteredSaved = savedItems.filter(item => item.post.id !== postId)
         onSavedUpdate?.(filteredSaved)
       }
+
+      requestAnimationFrame(() => {
+        window.scrollTo(0, scrollPos)
+      })
     } catch (error) {
       console.error('Error saving post:', error)
     }
   }
-  if (isLoading) {
+  if (isLoading && (!localPosts || localPosts.length === 0)) {
     return (
       <div className={styles.loadingContainer}>
         <div className={styles.spinner} />

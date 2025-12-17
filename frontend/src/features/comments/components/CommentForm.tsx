@@ -2,14 +2,17 @@ import { useState } from 'react';
 import { useAuthStore } from '@/app/store';
 import { useTranslation } from 'react-i18next';
 import { commentService } from '../services/commentService';
+import { Comment } from '../types';
 import styles from '../styles/CommentForm.module.css';
 
 interface CommentFormProps {
-  postId: number;
-  onCommentCreated?: () => void;
+  postId?: number;
+  parentCommentId?: number;
+  onCommentCreated?: (comment: Comment) => void;
+  isReply?: boolean;
 }
 
-export const CommentForm = ({ postId, onCommentCreated }: CommentFormProps) => {
+export const CommentForm = ({ postId, parentCommentId, onCommentCreated, isReply }: CommentFormProps) => {
   const [content, setContent] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -20,12 +23,12 @@ export const CommentForm = ({ postId, onCommentCreated }: CommentFormProps) => {
     e.preventDefault();
 
     if (!user) {
-      setError(t('comments.auth_required') || 'Debes estar autenticado para comentar');
+      setError('Debes estar autenticado para comentar');
       return;
     }
 
     if (!content.trim()) {
-      setError(t('comments.emptyError') || 'El comentario no puede estar vacío');
+      setError('El comentario no puede estar vacío');
       return;
     }
 
@@ -33,16 +36,27 @@ export const CommentForm = ({ postId, onCommentCreated }: CommentFormProps) => {
     setError(null);
 
     try {
-      await commentService.createComment({
-        post: postId,
-        content: content.trim(),
-      });
+      let newComment: Comment;
+      if (parentCommentId) {
+        // Crear una respuesta a un comentario
+        newComment = await commentService.createReply(parentCommentId, content.trim());
+      } else if (postId) {
+        // Crear un comentario nuevo en un post
+        newComment = await commentService.createComment({
+          post: postId,
+          content: content.trim(),
+        });
+      } else {
+        throw new Error('postId o parentCommentId requerido');
+      }
 
+      if (onCommentCreated) {
+        onCommentCreated(newComment);
+      }
       setContent('');
-      onCommentCreated?.();
     } catch (err) {
       console.error('Error creating comment:', err);
-      setError(t('comments.createError') || 'Error al crear el comentario');
+      setError('Error al crear el comentario');
     } finally {
       setIsSubmitting(false);
     }
@@ -52,7 +66,7 @@ export const CommentForm = ({ postId, onCommentCreated }: CommentFormProps) => {
     return (
       <div className={styles.commentFormContainer}>
         <p className={styles.authRequired}>
-          {t('comments.auth_required') || 'Debes estar autenticado para comentar'}
+          {'Debes estar autenticado para comentar'}
         </p>
       </div>
     );
@@ -62,14 +76,18 @@ export const CommentForm = ({ postId, onCommentCreated }: CommentFormProps) => {
     <form className={styles.commentFormContainer} onSubmit={handleSubmit}>
       <div className={styles.formGroup}>
         <label className={styles.formLabel}>
-          {t('comments.write_comment') || 'Escribe un comentario'}
+          {isReply 
+            ? 'Responde a este comentario'
+            : 'Escribe un comentario'}
         </label>
         <textarea
           className={styles.formTextarea}
           value={content}
           onChange={(e) => setContent(e.target.value)}
-          placeholder={t('comments.comment_placeholder') || 'Comparte tu opinión...'}
-          rows={4}
+          placeholder={isReply 
+            ? 'Escribe tu respuesta...'
+            : 'Comparte tu opinión...'}
+          rows={isReply ? 3 : 4}
           disabled={isSubmitting}
         />
       </div>
@@ -83,8 +101,8 @@ export const CommentForm = ({ postId, onCommentCreated }: CommentFormProps) => {
           disabled={isSubmitting || !content.trim()}
         >
           {isSubmitting
-            ? t('common.posting') || 'Publicando...'
-            : t('comments.post_comment') || 'Publicar'}
+            ? 'Publicando...'
+            : 'Publicar'}
         </button>
       </div>
     </form>

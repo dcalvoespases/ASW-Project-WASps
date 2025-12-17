@@ -92,6 +92,22 @@ export const commentService = {
   },
 
   /**
+   * Crea una respuesta a un comentario (reply)
+   */
+  createReply: async (parentCommentId: number, content: string): Promise<Comment> => {
+    try {
+      const response = await api.post<Comment>('/comments/', 
+        { content: content },
+        { params: { parent: parentCommentId } }
+      );
+      return response.data;
+    } catch (error) {
+      console.error('Error creating reply:', error);
+      throw error;
+    }
+  },
+
+  /**
    * Vota positivamente un comentario
    */
   upvoteComment: async (commentId: number): Promise<VoteResponse> => {

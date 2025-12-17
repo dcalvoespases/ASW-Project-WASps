@@ -58,7 +58,9 @@ export interface UserPost {
 export type UserComment = Comment;
 
 export interface SavedItem {
-  id: number;
-  post: UserPost;
+  id: string | number;
+  post?: UserPost;
+  comment?: UserComment;
+  type: 'post' | 'comment';
   saved_at: string;
 }

@@ -92,11 +92,11 @@ export const accountsService = {
    * Only available when viewing own profile
    */
   getUserSavedItems: async (username: string): Promise<SavedItem[]> => {
-    const response = await api.get<{ saved_posts: any[] }>(`/users/${username}/saved/`)
-    // El backend retorna array de posts, convertimos a SavedItem
-    const savedPosts = response.data.saved_posts || []
-    return savedPosts.map((post: any, index: number) => ({
-      id: index,
+    const response = await api.get<{ saved_posts: any[], saved_comments: any[] }>(`/users/${username}/saved/`)
+    
+    const savedPosts = (response.data.saved_posts || []).map((post: any) => ({
+      id: `post-${post.id}`,
+      type: 'post' as const,
       post: {
         ...post,
         user: {
@@ -105,8 +105,23 @@ export const accountsService = {
         },
         image: post.image ? buildMediaUrl(post.image) : undefined
       },
-      saved_at: new Date().toISOString()
+      saved_at: post.created_at // Usamos created_at como fallback si no hay saved_at
     }))
+
+    const savedComments = (response.data.saved_comments || []).map((comment: any) => ({
+      id: `comment-${comment.id}`,
+      type: 'comment' as const,
+      comment: {
+        ...comment,
+        user: {
+          ...comment.user,
+          avatar_url: comment.user?.avatar_url ? buildMediaUrl(comment.user.avatar_url) : undefined
+        }
+      },
+      saved_at: comment.created_at
+    }))
+
+    return [...savedPosts, ...savedComments]
   },
 
   /**
