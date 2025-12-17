@@ -147,7 +147,7 @@
     "10": "October",
     "11": "November",
     "12": "December"
-  },
+  },  
   "time_ago": {
     "now": "just now",
     "second_one": "{{count}} second ago",
@@ -210,5 +210,32 @@
     "posted_by": "Posted by",
     "ago": "ago",
     "best_all_time": "Best of all time"
+  },
+  "create_community": {
+    "page_title": "Create New Community",
+    "page_subtitle": "Start a new hive for your hobby",
+    "editor": "EDITOR",
+    "preview": "PREVIEW",
+    "community_id": "Community ID",
+    "community_id_placeholder": "e.g: technology, videogames, movies",
+    "community_id_help": "The unique identifier (min. 3 characters, no spaces or special characters)",
+    "community_id_format": "Your community will be at: c/{{name}}",
+    "display_name": "Display Name",
+    "display_name_placeholder": "Community display name",
+    "display_name_help": "The name everyone will see. If left blank, the ID will be used.",
+    "avatar": "Avatar",
+    "banner": "Banner",
+    "remove": "Remove",
+    "create_button": "🐝 Create Community",
+    "creating": "Creating...",
+    "cancel": "Cancel",
+    "error_min_chars": "Minimum 3 characters",
+    "error_max_chars": "Maximum 21 characters",
+    "error_invalid_chars": "Only letters, numbers and underscores",
+    "error_spaces": "The community ID cannot have spaces or special characters.",
+    "error_already_exists": "The community \"c/{{name}}\" already exists. Please choose another name.",
+    "error_creating": "Error creating community",
+    "preview_name_default": "Community name",
+    "preview_slug_default": "community_name"
   }
 }

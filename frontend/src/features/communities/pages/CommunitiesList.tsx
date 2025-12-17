@@ -1,35 +1,43 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { communityService } from '../services/communityService'; 
 import { Community } from '../types/types';
 import { useAuthStore } from '@/app/store';
-import { CommunityCard } from '../components/CommunityCard';
-import '../styles/CommunitiesList.css';
+import styles from '../styles/CommunitiesList.module.css';
+import defaultAvatar from '@/shared/assets/images/default_avatar.png';
 
 export const CommunitiesList = () => {
   const { t } = useTranslation();
   const [communities, setCommunities] = useState<Community[]>([]);
+  const [scope, setScope] = useState('local');
+  const [sort, setSort] = useState<'alphabetical' | 'most_members' | 'most_posts' | 'newest'>('most_members');
   const [loading, setLoading] = useState(true);
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [limit, setLimit] = useState(10);
   const user = useAuthStore((state) => state.user);
-
-  // Get params from URL or defaults
-  const sort = searchParams.get('sort') || 'newest';
-  const subscribed = searchParams.get('subscribed') === 'true';
 
   useEffect(() => {
     fetchData();
-  }, [sort, subscribed, user]);
+  }, [scope, sort, user, page, limit]);
+
+  // Reset page when filters change
+  useEffect(() => {
+    setPage(1);
+  }, [scope, sort, limit]);
 
   const fetchData = async () => {
     setLoading(true);
     try {
       const data = await communityService.getAll({ 
-        sort: sort as any,
-        subscribed: subscribed && !!user
+        sort,
+        subscribed: scope === 'suscritos',
+        page,
+        limit
       });
       setCommunities(data.results);
+      setTotalPages(Math.ceil(data.count / limit));
     } catch (error) {
       console.error("Error cargando comunidades", error);
     } finally {
@@ -37,29 +45,10 @@ export const CommunitiesList = () => {
     }
   };
 
-  const handleFeedTypeChange = (type: 'local' | 'subscribed') => {
-    setSearchParams(prev => {
-      if (type === 'subscribed') {
-        prev.set('subscribed', 'true');
-      } else {
-        prev.delete('subscribed');
-      }
-      return prev;
-    });
-  };
-
-  const handleSortChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const newSort = e.target.value;
-    setSearchParams(prev => {
-      prev.set('sort', newSort);
-      return prev;
-    });
-  };
-
   const handleSubscribe = async (slug: string) => {
     try {
       await communityService.subscribe(slug);
-      fetchData();
+      fetchData(); // Recargar lista
     } catch (error) {
       console.error("Error al suscribirse", error);
     }
@@ -68,70 +57,199 @@ export const CommunitiesList = () => {
   const handleUnsubscribe = async (slug: string) => {
     try {
       await communityService.unsubscribe(slug);
-      fetchData();
+      fetchData(); // Recargar lista
     } catch (error) {
       console.error("Error al desuscribirse", error);
     }
   };
 
+  const handlePageChange = (newPage: number) => {
+    if (newPage >= 1 && newPage <= totalPages) {
+      setPage(newPage);
+      window.scrollTo(0, 0);
+    }
+  };
+
+  const handleLimitChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const newLimit = parseInt(e.target.value, 10);
+    setLimit(newLimit);
+  };
+
   return (
-    <div className="communities-page">
-      <div className="communities-header">
-        <h1 className="communities-title">{t('communities.title')}</h1>
+    <div className={styles.container}>
+        <div className={styles.pageHeader}> 
+        <h1>{t('communities.title')}</h1>
         
-        <div className="communities-filters">
-          <div className="feed-type-toggles">
-            <button
-              className={`feed-toggle ${!subscribed ? 'active' : ''}`}
-              onClick={() => handleFeedTypeChange('local')}
+        {/* Filtros */}
+        <div className={styles.filtersBar}>
+            <div className={styles.scopeButtons}>
+            <button 
+                type="button"
+                className={`${styles.filterBtn} ${scope === 'local' ? styles.filterBtnActive : ''}`}
+                onClick={() => setScope('local')}
             >
-              {t('communities.local')}
+                {t('communities.local')}
             </button>
-            {user && (
-              <button
-                className={`feed-toggle ${subscribed ? 'active' : ''}`}
-                onClick={() => handleFeedTypeChange('subscribed')}
-              >
-                {t('communities.subscribed')}
-              </button>
-            )}
-          </div>
-
-          <div className="sort-selector">
-            <span className="sort-label">{t('communities.sort_by')}</span>
-            <select
-              value={sort}
-              onChange={handleSortChange}
-              className="sort-select"
+            <button 
+                type="button"
+                className={`${styles.filterBtn} ${scope === 'suscritos' ? styles.filterBtnActive : ''}`}
+                onClick={() => setScope('suscritos')}
+                disabled={!user}
+                title={!user ? t('communities.login_to_subscribe') : ""}
             >
-              <option value="newest">{t('communities.sort_newest')}</option>
-              <option value="oldest">{t('communities.sort_oldest')}</option>
-              <option value="most_comments">{t('communities.sort_most_comments')}</option>
-              <option value="best">{t('communities.sort_best')}</option>
-            </select>
-          </div>
-        </div>
-      </div>
+                {t('communities.subscribed')}
+            </button>
+            </div>
 
-      <div className="communities-content">
-        {loading ? (
-          <div className="loading">{t('communities.loading')}</div>
-        ) : communities.length === 0 ? (
-          <div className="no-communities">{t('communities.no_communities')}</div>
-        ) : (
-          <div className="communities-grid">
-            {communities.map((community) => (
-              <CommunityCard
-                key={community.id}
-                community={community}
-                onSubscribe={handleSubscribe}
-                onUnsubscribe={handleUnsubscribe}
-                isAuthenticated={!!user}
-              />
-            ))}
+            <div className={styles.sortSelector}>
+                <label htmlFor="sort">{t('communities.sort_by')}</label>
+                <select 
+                    id="sort"
+                    className={styles.select}
+                    name="sort"
+                    value={sort}
+                    onChange={(e) => setSort(e.target.value as any)}
+                >
+                    <option value="most_members">{t('communities.sort_most_members')}</option>
+                    <option value="most_posts">{t('communities.sort_most_posts')}</option>
+                    <option value="newest">{t('communities.sort_newest')}</option>
+                    <option value="alphabetical">{t('communities.sort_alphabetical')}</option>
+                </select>
+            </div>
+        </div>
+
+        {/* Tabla */}
+        <div className={styles.tableContainer}>
+            {loading ? (
+            <div style={{ padding: '20px', textAlign: 'center', color: '#aaa' }}>
+                <p>{t('communities.loading')}</p>
+            </div>
+            ) : (
+            <table className={styles.table}>
+                <thead>
+                <tr>
+                    <th>{t('communities.table_name')}</th>
+                    <th style={{ textAlign: 'center' }}>{t('communities.table_subscribers')}</th>
+                    <th style={{ textAlign: 'center' }}>{t('communities.table_posts')}</th>
+                    <th style={{ textAlign: 'center' }}>{t('communities.table_comments')}</th>
+                    <th style={{ textAlign: 'center' }}>{t('communities.table_action')}</th>
+                </tr>
+                </thead>
+                <tbody>
+                {communities.length > 0 ? (
+                    communities.map((community) => (
+                    <tr key={community.id}>
+                        <td className={styles.cellName}>
+                        <img 
+                            src={community.avatar_url || defaultAvatar} 
+                            alt={`Avatar de ${community.name}`}
+                            className={styles.avatar}
+                            onError={(e) => {
+                                e.currentTarget.src = defaultAvatar;
+                            }}
+                        />
+                        <Link to={`/communities/${community.slug}`}>
+                            <strong style={{ display: 'block' }}>c/{community.name}</strong>
+                            <span className={styles.displayName}>
+                            {community.display_name}
+                            </span>
+                        </Link>
+                        </td>
+
+                        <td style={{ textAlign: 'center' }}>
+                        {community.subscribers_count}
+                        </td>
+
+                        <td style={{ textAlign: 'center' }}>
+                        {community.posts_count}
+                        </td>
+
+                        <td style={{ textAlign: 'center' }}>
+                        {/* Asumo que post_count es correcto, o si tienes comments_count úsalo */}
+                        {community.posts_count || 0} 
+                        </td>
+
+                        <td className={styles.cellAction} style={{ textAlign: 'center' }}>
+                        {user && community.is_owner ? (
+                            <button disabled className={styles.filterBtn} style={{ opacity: 0.5, cursor: 'default' }}>Admin</button>
+                        ) : user && community.is_subscribed ? (
+                            <button 
+                            type="button"
+                            className={`${styles.filterBtn} ${styles.subscribedBtn}`}
+                            onClick={() => handleUnsubscribe(community.slug)}
+                            >
+                            {t('communities.joined')}
+                            </button>
+                        ) : user ? (
+                            <button 
+                            type="button"
+                            className={`${styles.filterBtn} ${styles.subscribeBtn}`}
+                            onClick={() => handleSubscribe(community.slug)}
+                            >
+                            {t('communities.join')}
+                            </button>
+                        ) : (
+                            <Link to="/login" className={`${styles.filterBtn} ${styles.subscribeBtn}`}>
+                            {t('communities.join')}
+                            </Link>
+                        )}
+                        </td>
+                    </tr>
+                    ))
+                ) : (
+                    <tr>
+                    <td colSpan={5}>
+                        <div style={{ padding: '40px', textAlign: 'center', color: '#aaa' }}>
+                        <p>{t('communities.no_communities')}</p>
+                        </div>
+                    </td>
+                    </tr>
+                )}
+                </tbody>
+            </table>
+            )}
+        </div>
+
+        {/* Pagination */}
+        {!loading && communities.length > 0 && (
+          <div className={styles.pagination}>
+            {totalPages > 1 && (
+              <>
+                <button
+                  className={styles.paginationBtn}
+                  disabled={page === 1}
+                  onClick={() => handlePageChange(page - 1)}
+                >
+                  <span>←</span> <span className={styles.paginationText}>{t('common.previous')}</span>
+                </button>
+                <span className={styles.paginationInfo}>
+                  {t('common.page')} {page} {t('common.of')} {totalPages}
+                </span>
+                <button
+                  className={styles.paginationBtn}
+                  disabled={page === totalPages}
+                  onClick={() => handlePageChange(page + 1)}
+                >
+                  <span className={styles.paginationText}>{t('common.next')}</span> <span>→</span>
+                </button>
+              </>
+            )}
+            <div className={`${styles.paginationLimit} ${totalPages > 1 ? styles.withSeparator : ''}`}>
+              <label htmlFor="limit-select">{t('feed.posts_per_page')}:</label>
+              <select
+                id="limit-select"
+                value={limit}
+                onChange={handleLimitChange}
+                className={styles.limitSelect}
+              >
+                <option value="10">10</option>
+                <option value="20">20</option>
+                <option value="50">50</option>
+              </select>
+            </div>
           </div>
         )}
-      </div>
+        </div>
     </div>
   );
 };

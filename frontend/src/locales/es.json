@@ -147,7 +147,7 @@
     "10": "octubre",
     "11": "noviembre",
     "12": "diciembre"
-  },
+  },  
   "time_ago": {
     "now": "ahora mismo",
     "second_one": "hace {{count}} segundo",
@@ -210,5 +210,32 @@
     "posted_by": "Publicado por",
     "ago": "hace",
     "best_all_time": "El mejor de todos los tiempos"
+  },
+  "create_community": {
+    "page_title": "Crear Nueva Comunidad",
+    "page_subtitle": "Inicia una nueva colmena para tu afición",
+    "editor": "EDITOR",
+    "preview": "PREVIEW",
+    "community_id": "ID de la Comunidad",
+    "community_id_placeholder": "ej: tecnologia, videojuegos, cine",
+    "community_id_help": "El identificador único (min. 3 caracteres, sin espacios ni caracteres especiales)",
+    "community_id_format": "Tu comunidad estará en: c/{{name}}",
+    "display_name": "Nombre Público",
+    "display_name_placeholder": "Nombre visible de la comunidad",
+    "display_name_help": "El nombre que todos verán. Si se deja en blanco, se usará el ID.",
+    "avatar": "Avatar",
+    "banner": "Banner",
+    "remove": "Eliminar",
+    "create_button": "🐝 Crear Comunidad",
+    "creating": "Creando...",
+    "cancel": "Cancelar",
+    "error_min_chars": "Mínimo 3 caracteres",
+    "error_max_chars": "Máximo 21 caracteres",
+    "error_invalid_chars": "Solo letras, números y guiones bajos",
+    "error_spaces": "El ID de la comunidad no puede tener espacios ni caracteres especiales.",
+    "error_already_exists": "La comunidad \"c/{{name}}\" ya existe. Por favor, elige otro nombre.",
+    "error_creating": "Error al crear la comunidad",
+    "preview_name_default": "Nombre comunidad",
+    "preview_slug_default": "nombre_comunidad"
   }
 }
