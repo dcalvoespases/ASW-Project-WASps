@@ -32,8 +32,7 @@ const LoginPage = () => {
   }, []);
 
   const handleLogin = (user: typeof MOCK_USERS[number]) => {
-    // If we have the real profile, we could potentially update the mock user data here
-    // but for now we just login with the mock user structure
+  
     loginWithMockUser(user);
     navigate('/');
   };
@@ -53,7 +52,6 @@ const LoginPage = () => {
           {MOCK_USERS.map(user => {
             const profile = profiles[user.username];
             const displayName = profile?.name || user.name || user.username;
-            // If profile is loaded, use its avatar (even if null). Fallback to mock only if profile not loaded.
             const avatarUrl = profile ? profile.avatar_url : user.avatar;
             
             return (

@@ -5,7 +5,7 @@ import { UserProfile } from '../types'
 interface ProfileHeaderProps {
   profile: UserProfile
   isOwnProfile: boolean
-  onEditClick: () => void
+  onEditClick?: () => void
   postsCount?: number
   commentsCount?: number
 }
@@ -111,6 +111,23 @@ export const ProfileHeader = ({ profile, isOwnProfile, onEditClick, postsCount =
             </h1>
             <p className={styles.profileNickname}>@{profile.username}</p>
           </div>
+          {isOwnProfile && onEditClick && (
+            <button 
+              onClick={onEditClick}
+              style={{
+                padding: '0.5rem 1rem',
+                backgroundColor: '#0066cc',
+                color: 'white',
+                border: 'none',
+                borderRadius: '0.375rem',
+                fontSize: '0.875rem',
+                fontWeight: '600',
+                cursor: 'pointer'
+              }}
+            >
+              ✏️ Editar perfil
+            </button>
+          )}
         </div>
 
         {profile.bio && (

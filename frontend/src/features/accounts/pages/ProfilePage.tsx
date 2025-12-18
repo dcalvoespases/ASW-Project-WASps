@@ -91,12 +91,10 @@ export const ProfilePage = () => {
   const [savedLoading, setSavedLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   
-  // Get sort from URL or default to 'newest'
   const sortBy = (searchParams.get('sort') || 'newest') as SortType
 
   const isOwnProfile = currentUser?.username === username
 
-  // #290 - Fetch user profile
   useEffect(() => {
     const fetchProfile = async () => {
       if (!username) return
@@ -115,7 +113,6 @@ export const ProfilePage = () => {
     fetchProfile()
   }, [username])
 
-  // #290 - Fetch user posts
   const fetchUserPosts = async (sort?: SortType) => {
     if (!username) return
 
@@ -131,19 +128,16 @@ export const ProfilePage = () => {
     }
   }
 
-  // Load posts automatically when component mounts
   useEffect(() => {
     fetchUserPosts()
   }, [username])
 
-  // Re-sort posts when sortBy changes
   useEffect(() => {
     if (posts.length > 0) {
       setPosts(prevPosts => sortPosts(prevPosts, sortBy))
     }
   }, [sortBy])
 
-  // #291 - Fetch user comments
   const fetchUserComments = async (sort?: SortType) => {
     if (!username) return
 
@@ -159,19 +153,16 @@ export const ProfilePage = () => {
     }
   }
 
-  // Load comments automatically when component mounts
   useEffect(() => {
     fetchUserComments()
   }, [username])
 
-  // Re-sort comments when sortBy changes
   useEffect(() => {
     if (comments.length > 0) {
       setComments(prevComments => sortComments(prevComments, sortBy))
     }
   }, [sortBy])
 
-  // #292 - Fetch saved items (only if viewing own profile)
   const fetchSavedItems = async (sort?: SortType) => {
     if (!username || !isOwnProfile) return
 
@@ -187,21 +178,18 @@ export const ProfilePage = () => {
     }
   }
 
-  // Load saved items automatically when component mounts (only if own profile)
   useEffect(() => {
     if (isOwnProfile) {
       fetchSavedItems()
     }
   }, [username, isOwnProfile])
 
-  // Re-sort saved items when sortBy changes
   useEffect(() => {
     if (isOwnProfile && savedItems.length > 0) {
       setSavedItems(prevItems => sortSavedItems(prevItems, sortBy))
     }
   }, [sortBy, isOwnProfile])
 
-  // #289 - Handle tab changes and fetch data
   const handleTabChange = (tab: TabType) => {
     setActiveTab(tab)
 
@@ -252,7 +240,7 @@ export const ProfilePage = () => {
       <ProfileHeader 
         profile={profile} 
         isOwnProfile={isOwnProfile} 
-        onEditClick={() => {}}
+        onEditClick={() => navigate(`/users/${username}/edit`)}
         postsCount={posts.length}
         commentsCount={comments.length}
       />
