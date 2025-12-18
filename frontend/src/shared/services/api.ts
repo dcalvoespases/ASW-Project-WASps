@@ -18,11 +18,6 @@ const api: AxiosInstance = axios.create({
 // ============================================
 api.interceptors.request.use(
   (config) => {
-    // Si el data es FormData, dejar que el navegador establezca Content-Type automáticamente
-    if (config.data instanceof FormData) {
-      delete config.headers['Content-Type']
-    }
-    
     // Obtener token del store o localStorage
     const store = useAuthStore.getState()
     const token = store.user?.token || localStorage.getItem('access_token')

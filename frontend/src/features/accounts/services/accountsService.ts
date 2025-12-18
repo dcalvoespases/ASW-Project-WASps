@@ -23,14 +23,18 @@ export const accountsService = {
   updateProfile: async (username: string, data: UpdateProfileData): Promise<UserProfile> => {
     const formData = new FormData()
     
-    if (data.name !== undefined) formData.append('name', data.name || '')
-    if (data.bio !== undefined) formData.append('bio', data.bio || '')
+    if (data.name) formData.append('name', data.name)
+    if (data.bio) formData.append('bio', data.bio)
     if (data.avatar) formData.append('avatar', data.avatar)
     if (data.banner) formData.append('banner', data.banner)
     if (data.clear_avatar) formData.append('clear_avatar', 'true')
     if (data.clear_banner) formData.append('clear_banner', 'true')
 
-    const response = await api.put<UserProfile>(`/users/${username}/`, formData)
+    const response = await api.put<UserProfile>(`/users/${username}/`, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    })
     
     // Construir URLs completas para las imágenes
     const profile = response.data
