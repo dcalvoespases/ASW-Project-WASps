@@ -36,9 +36,22 @@ export const CommentsTab = ({
   // ========== MANEJADORES ==========
   const handleDelete = (commentId: number) => {
     const scrollPos = window.scrollY;
+    
+    const idsToRemove = new Set<number>([commentId]);
+    const collectDescendants = (parentId: number) => {
+      localComments.forEach(c => {
+        if (c.parent === parentId && !idsToRemove.has(c.id)) {
+          idsToRemove.add(c.id);
+          collectDescendants(c.id);
+        }
+      });
+    };
+    collectDescendants(commentId);
+
     const updatedComments = localComments.filter(
-      comment => comment.id !== commentId
+      comment => !idsToRemove.has(comment.id)
     );
+    
     setLocalComments(updatedComments);
     onCommentsUpdate?.(updatedComments);
     

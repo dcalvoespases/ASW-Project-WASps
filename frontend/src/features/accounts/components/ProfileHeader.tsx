@@ -29,7 +29,7 @@ const formatDate = (dateString: string | null | undefined, t: any): string => {
     
     if (!dateString) {
       console.warn('formatDate: dateString vacío o nulo')
-      return 'Fecha no disponible'
+      return t('common.date_not_available')
     }
     
     // Convierte a string si es necesario

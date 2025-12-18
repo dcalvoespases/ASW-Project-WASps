@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { postsService } from '../services/posts.service';
 import { PostForm } from '../components/PostForm';
 
 export const CreatePostPage: React.FC = () => {
     const navigate = useNavigate();
+    const { t } = useTranslation();
     const [error, setError] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -13,12 +15,12 @@ export const CreatePostPage: React.FC = () => {
 
         // Validate community is selected (PostForm handles title validation implicitly via required, but we can double check)
         if (!formData.get('community')) {
-            setError('Por favor selecciona una comunidad.');
+            setError(t('post_form.error_community_required'));
             return;
         }
 
         if (!formData.get('title')?.toString().trim()) {
-            setError('El título es obligatorio.');
+            setError(t('post_form.error_title_required'));
             return;
         }
 
@@ -35,7 +37,7 @@ export const CreatePostPage: React.FC = () => {
                     .join('\n');
                 setError(errorMessages);
             } else {
-                setError(data?.message || 'Error al crear el post.');
+                setError(data?.message || t('post_form.error_create_post'));
             }
         } finally {
             setIsSubmitting(false);

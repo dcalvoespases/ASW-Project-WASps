@@ -247,7 +247,7 @@ export const CommunityDetail = () => {
                 <div key={post.id} className={styles.postCard}>
                   <div className={styles.postCardContent}>
                      <p className={styles.postMeta}>
-                        {t('communities.posted_by')} u/{post.author_username} {t('communities.ago')} ...
+                        {t('communities.posted_by')} u/{post.author_username}
                      </p>
                      <h3 className={styles.postTitle}>
                       <Link to={`/posts/${post.id}`} className={styles.postTitleLink}>

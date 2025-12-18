@@ -121,7 +121,7 @@ export const ProfilePage = () => {
       const profileData = await accountsService.getUserProfile(username)
       setProfile(profileData)
     } catch (err: any) {
-      if (!isSilent) setError(err.message || 'Failed to load profile')
+      if (!isSilent) setError(err.message || t('profile.error_load_profile'))
     } finally {
       if (!isSilent) setLoading(false)
     }

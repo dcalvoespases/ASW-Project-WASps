@@ -9,10 +9,11 @@ interface CommentFormProps {
   postId?: number;
   parentCommentId?: number;
   onCommentCreated?: (comment: Comment) => void;
+  onCancel?: () => void;
   isReply?: boolean;
 }
 
-export const CommentForm = ({ postId, parentCommentId, onCommentCreated, isReply }: CommentFormProps) => {
+export const CommentForm = ({ postId, parentCommentId, onCommentCreated, onCancel, isReply }: CommentFormProps) => {
   const [content, setContent] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -23,12 +24,12 @@ export const CommentForm = ({ postId, parentCommentId, onCommentCreated, isReply
     e.preventDefault();
 
     if (!user) {
-      setError('Debes estar autenticado para comentar');
+      setError(t('comments.authRequired'));
       return;
     }
 
     if (!content.trim()) {
-      setError('El comentario no puede estar vacío');
+      setError(t('comments.emptyError'));
       return;
     }
 
@@ -56,7 +57,7 @@ export const CommentForm = ({ postId, parentCommentId, onCommentCreated, isReply
       setContent('');
     } catch (err) {
       console.error('Error creating comment:', err);
-      setError('Error al crear el comentario');
+      setError(t('comments.createError'));
     } finally {
       setIsSubmitting(false);
     }
@@ -66,7 +67,7 @@ export const CommentForm = ({ postId, parentCommentId, onCommentCreated, isReply
     return (
       <div className={styles.commentFormContainer}>
         <p className={styles.authRequired}>
-          {'Debes estar autenticado para comentar'}
+          {t('comments.authRequired')}
         </p>
       </div>
     );
@@ -77,16 +78,16 @@ export const CommentForm = ({ postId, parentCommentId, onCommentCreated, isReply
       <div className={styles.formGroup}>
         <label className={styles.formLabel}>
           {isReply 
-            ? 'Responde a este comentario'
-            : 'Escribe un comentario'}
+            ? t('comments.replyToComment')
+            : t('comments.writeComment')}
         </label>
         <textarea
           className={styles.formTextarea}
           value={content}
           onChange={(e) => setContent(e.target.value)}
           placeholder={isReply 
-            ? 'Escribe tu respuesta...'
-            : 'Comparte tu opinión...'}
+            ? t('comments.replyPlaceholder')
+            : t('comments.placeholder')}
           rows={isReply ? 3 : 4}
           disabled={isSubmitting}
         />
@@ -95,14 +96,24 @@ export const CommentForm = ({ postId, parentCommentId, onCommentCreated, isReply
       {error && <div className={styles.errorMessage}>{error}</div>}
 
       <div className={styles.formActions}>
+        {onCancel && (
+          <button
+            type="button"
+            className={styles.cancelBtn}
+            onClick={onCancel}
+            disabled={isSubmitting}
+          >
+            {t('common.cancel')}
+          </button>
+        )}
         <button
           type="submit"
           className={styles.submitBtn}
           disabled={isSubmitting || !content.trim()}
         >
           {isSubmitting
-            ? 'Publicando...'
-            : 'Publicar'}
+            ? t('comments.saving')
+            : (isReply ? t('comments.reply') : t('comments.save'))}
         </button>
       </div>
     </form>

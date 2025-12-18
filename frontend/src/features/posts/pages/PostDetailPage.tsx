@@ -208,7 +208,7 @@ export const PostDetailPage: React.FC = () => {
                     {commentsLoading && comments.length === 0 && <p>{t('common.loading')}</p>}
                     
                     {comments.length === 0 && !commentsLoading && (
-                        <p className={styles.noComments}>{t('no comments')}</p>
+                        <p className={styles.noComments}>{t('comments.noComments')}</p>
                     )}
                     
                     {comments.length > 0 && (

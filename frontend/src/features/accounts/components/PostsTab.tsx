@@ -17,7 +17,7 @@ interface PostsTabProps {
   onRefresh?: () => void
 }
 
-export const PostsTab = ({ posts, isLoading, onPostClick, onPostsUpdate, onPostSaved, savedItems = [], onSavedUpdate }: PostsTabProps) => {
+export const PostsTab = ({ posts, isLoading, onPostClick, onPostsUpdate, onPostSaved, savedItems = [], onSavedUpdate, onRefresh }: PostsTabProps) => {
   const { t } = useTranslation()
   const [localPosts, setLocalPosts] = useState<UserPost[]>(posts)
 

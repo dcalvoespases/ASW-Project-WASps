@@ -1,6 +1,7 @@
 import { Comment } from '../types';
 import { CommentCard } from '../components/CommentCard';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import styles from '../styles/CommentList.module.css';
 
 interface CommentsListProps {
@@ -35,6 +36,7 @@ export const CommentsGlobalList = ({
   onCommentCreated,
 }: CommentsListProps) => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const handlePostClick = (postId: number) => {
     navigate(`/posts/${postId}`);
@@ -42,13 +44,13 @@ export const CommentsGlobalList = ({
 
   return (
     <div className={styles.container}>
-      {loading && <p className={styles.loading}>Cargando comentarios...</p>}
+      {loading && <p className={styles.loading}>{t('comments.loading')}</p>}
 
-      {error && <div className={styles.error}>Error: {error}</div>}
+      {error && <div className={styles.error}>{t('common.error')}: {error}</div>}
 
       {!loading && !error && comments.length === 0 && (
         <div className={styles.noCommentsContainer}>
-          <p className={styles.noComments}>No hay comentarios aún. ¡Sé el primero!</p>
+          <p className={styles.noComments}>{t('comments.noComments')}</p>
         </div>
       )}
 
@@ -86,10 +88,10 @@ export const CommentsGlobalList = ({
                   onClick={() => onPageChange(page - 1)}
                   type="button"
                 >
-                  <span>←</span> <span className={styles.paginationText}>Anterior</span>
+                  <span>←</span> <span className={styles.paginationText}>{t('common.previous')}</span>
                 </button>
                 <span className={styles.paginationInfo}>
-                  Página {page} de {totalPages}
+                  {t('common.page')} {page} {t('common.of')} {totalPages}
                 </span>
                 <button
                   className={styles.paginationBtn}
@@ -97,13 +99,13 @@ export const CommentsGlobalList = ({
                   onClick={() => onPageChange(page + 1)}
                   type="button"
                 >
-                  <span className={styles.paginationText}>Siguiente</span> <span>→</span>
+                  <span className={styles.paginationText}>{t('common.next')}</span> <span>→</span>
                 </button>
               </>
             )}
             {onLimitChange && (
               <div className={`${styles.paginationLimit} ${totalPages > 1 ? styles.withSeparator : ''}`}>
-                <label htmlFor="limit-select-comments">Comentarios por página:</label>
+                <label htmlFor="limit-select-comments">{t('comments.perPage')}:</label>
                 <select
                   id="limit-select-comments"
                   value={limit}

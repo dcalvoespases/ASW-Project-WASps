@@ -35,6 +35,7 @@ export const SavedTab = ({
   const [localSavedItems, setLocalSavedItems] = useState<SavedItem[]>(savedItems)
   const [localPosts, setLocalPosts] = useState<any[]>(allPosts)
   const [localComments, setLocalComments] = useState<any[]>(allComments)
+  const { t } = useTranslation()
 
   // Sincronizar items locales cuando cambian desde el padre
   useEffect(() => {
@@ -256,7 +257,22 @@ export const SavedTab = ({
 
   const handleCommentDelete = (commentId: number) => {
     const scrollPos = window.scrollY
-    const updatedItems = localSavedItems.filter(item => !(item.type === 'comment' && item.comment?.id === commentId))
+    
+    const idsToRemove = new Set<number>([commentId]);
+    const collectDescendants = (parentId: number) => {
+      localSavedItems.forEach(item => {
+        if (item.type === 'comment' && item.comment?.parent === parentId && !idsToRemove.has(item.comment.id)) {
+          idsToRemove.add(item.comment.id);
+          collectDescendants(item.comment.id);
+        }
+      });
+    };
+    collectDescendants(commentId);
+
+    const updatedItems = localSavedItems.filter(item => 
+      !(item.type === 'comment' && idsToRemove.has(item.comment?.id || -1))
+    )
+    
     setLocalSavedItems(updatedItems)
     onSavedUpdate?.(updatedItems)
     

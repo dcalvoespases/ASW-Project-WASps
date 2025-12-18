@@ -38,15 +38,42 @@ export const useComments = (postId: number | undefined, initialSort: string = 'n
   };
 
   const removeComment = useCallback((commentId: number) => {
-    const removeRecursive = (list: Comment[]): Comment[] => {
-      return list
-        .filter(c => c.id !== commentId)
-        .map(c => ({
-          ...c,
-          replies: c.replies ? removeRecursive(c.replies) : []
-        }));
-    };
-    setComments(prevComments => removeRecursive(prevComments));
+    setComments(prev => {
+      const idsToRemove = new Set<number>([commentId]);
+      
+      // Aplanar todos los comentarios para encontrar descendientes en listas planas
+      const allComments: Comment[] = [];
+      const flatten = (l: Comment[]) => {
+        l.forEach(c => {
+          allComments.push(c);
+          if (c.replies) flatten(c.replies);
+        });
+      };
+      flatten(prev);
+
+      // Encontrar recursivamente todos los IDs de descendientes
+      const collectDescendants = (parentId: number) => {
+        allComments.forEach(c => {
+          if (c.parent === parentId && !idsToRemove.has(c.id)) {
+            idsToRemove.add(c.id);
+            collectDescendants(c.id);
+          }
+        });
+      };
+      collectDescendants(commentId);
+
+      // Filtrar recursivamente en la estructura de árbol
+      const filterRecursive = (l: Comment[]): Comment[] => {
+        return l
+          .filter(c => !idsToRemove.has(c.id))
+          .map(c => ({
+            ...c,
+            replies: c.replies ? filterRecursive(c.replies) : []
+          }));
+      };
+
+      return filterRecursive(prev);
+    });
   }, []);
 
   const updateComment = useCallback((commentId: number, updates: Partial<Comment>) => {

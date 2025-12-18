@@ -8,6 +8,7 @@ class PostSerializer(serializers.ModelSerializer):
     user = UserSerializer(read_only=True)
     community_name = serializers.CharField(source='community.name', read_only=True)
     community_slug = serializers.CharField(source='community.slug', read_only=True)
+    community_avatar_url = serializers.ImageField(source='community.avatar_url', read_only=True, allow_null=True)
     is_owner = serializers.SerializerMethodField()
     vote_score = serializers.IntegerField(source='total_votes', read_only=True)
     upvotes_count = serializers.SerializerMethodField()
@@ -18,7 +19,7 @@ class PostSerializer(serializers.ModelSerializer):
     class Meta:
         model = Post
         fields = [
-            'id', 'user', 'community', 'community_name', 'community_slug', 
+            'id', 'user', 'community', 'community_name', 'community_slug', 'community_avatar_url',
             'title', 'body', 'url', 'image', 'created_at', 
             'vote_score', 'upvotes_count', 'comment_count', 'is_owner', 'user_vote', 'is_saved'
         ]

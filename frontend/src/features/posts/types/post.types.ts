@@ -7,6 +7,7 @@ export interface Post {
     community: number; // ID of the community
     community_name: string;
     community_slug: string;
+    community_avatar_url?: string;
     user: {
         id: number;
         username: string;

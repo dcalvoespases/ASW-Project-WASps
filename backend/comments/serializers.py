@@ -15,7 +15,7 @@ class CommentSerializer(serializers.ModelSerializer):
     post_title = serializers.CharField(source='post.title', read_only=True)
     community_name = serializers.CharField(source='post.community.name', read_only=True, allow_null=True)
     community_slug = serializers.CharField(source='post.community.slug', read_only=True, allow_null=True)
-    community_avatar_url = serializers.CharField(source='post.community.avatar_url', read_only=True, allow_null=True)
+    community_avatar_url = serializers.ImageField(source='post.community.avatar_url', read_only=True, allow_null=True)
 
     class Meta:
         model = Comment

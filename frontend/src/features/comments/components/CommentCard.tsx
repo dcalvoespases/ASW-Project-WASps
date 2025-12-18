@@ -193,7 +193,7 @@ export const CommentCard = ({
 
   // ========== ELIMINACIÓN ==========
   const handleDelete = async () => {
-    if (!window.confirm('¿Estás seguro de que quieres eliminar este comentario?')) {
+    if (!window.confirm(t('comments.deleteConfirm'))) {
       return;
     }
 
@@ -202,14 +202,14 @@ export const CommentCard = ({
       onDelete?.(comment.id);
     } catch (error) {
       console.error('Error deleting:', error);
-      alert('Error al eliminar el comentario');
+      alert(t('comments.deleteError'));
     }
   };
 
   // ========== EDICIÓN ==========
   const handleEditSave = async () => {
     if (!editContent.trim()) {
-      alert('El comentario no puede estar vacío');
+      alert(t('comments.emptyError'));
       return;
     }
 
@@ -225,7 +225,7 @@ export const CommentCard = ({
       setIsEditing(false);
     } catch (error) {
       console.error('Error updating:', error);
-      alert('Error al actualizar el comentario');
+      alert(t('comments.updateError'));
     } finally {
       setIsSaving(false);
     }
@@ -284,7 +284,7 @@ export const CommentCard = ({
           {comment.user?.avatar_url && avatarLoaded ? (
             <img
               src={comment.user.avatar_url}
-              alt={comment.user?.username || 'Usuario'}
+              alt={comment.user?.username || t('comments.unknownUser')}
               className={styles.commentUserAvatar}
               onLoad={() => setAvatarLoaded(true)}
               onError={() => setAvatarLoaded(false)}
@@ -295,37 +295,21 @@ export const CommentCard = ({
             </div>
           )}
           <span className={styles.commentAuthor}>
-            {comment.user?.username || 'Usuario desconocido'}
+            {comment.user?.username || t('comments.unknownUser')}
           </span>
         </button>
         <span className={styles.wasps}>
           @wasps
         </span>
 
-        {/* Separador */}
-        <span className={styles.commentMetaSeparator}>•</span>
-
-        {comment.post_title || postTitle ? (
-          <>
-            <button
-              className={styles.commentPostTitle}
-              onClick={handlePostClick}
-              title={`Ver post: ${comment.post_title || postTitle}`}
-            >
-              {comment.post_title || postTitle}
-            </button>
-            <span className={styles.commentMetaSeparator}>•</span>
-          </>
-        ) : null}
-
         {comment.community_name && (
           <>
             <button
               className={styles.commentCommunitySection}
               onClick={handleCommunityClick}
-              title={`Ver comunidad ${comment.community_name}`}
+              title={t('comments.viewCommunity', { name: comment.community_name })}
             >
-              {comment.community_avatar_url && (
+              {comment.community_avatar_url ? (
                 <img
                   src={comment.community_avatar_url}
                   alt={comment.community_name}
@@ -334,13 +318,34 @@ export const CommentCard = ({
                     (e.target as HTMLImageElement).style.display = 'none';
                   }}
                 />
+              ) : (
+                <div className={styles.commentCommunityAvatarPlaceholder}>
+                  {comment.community_name?.charAt(0).toUpperCase() || 'C'}
+                </div>
               )}
               <span className={styles.commentCommunityName}>
-                r/{comment.community_name}
+                {comment.community_name}
               </span>
             </button>
           </>
         )}
+
+
+        <span className={styles.commentMetaSeparator}>•</span>
+
+        {comment.post_title || postTitle ? (
+          <>
+            <button
+              className={styles.commentPostTitle}
+              onClick={handlePostClick}
+              title={t('comments.viewPost', { title: comment.post_title || postTitle })}
+            >
+              {comment.post_title || postTitle}
+            </button>
+          </>
+        ) : null}
+
+        
 
         <span className={styles.spacer}></span>
 
@@ -355,7 +360,7 @@ export const CommentCard = ({
           </span>
         )}
         {(downvotesCount > 0 || upvotesCount > 0) && (
-          <span className={styles.commentMetaSeparator}>·</span>
+          <span className={styles.commentMetaSeparator}>•</span>
         )}
 
         <span className={styles.commentTimestamp} title={new Date(comment.created_at).toLocaleString()}>
@@ -374,7 +379,7 @@ export const CommentCard = ({
             className={styles.commentEditTextarea}
             value={editContent}
             onChange={(e) => setEditContent(e.target.value)}
-            placeholder={'Edita tu comentario...'}
+            placeholder={t('comments.editPlaceholder')}
             rows={4}
           />
           <div className={styles.editButtonsContainer}>
@@ -383,14 +388,14 @@ export const CommentCard = ({
               onClick={handleEditSave}
               disabled={isSaving}
             >
-              {isSaving ? 'Guardando...' : 'Guardar'}
+              {isSaving ? t('comments.saving') : t('comments.save')}
             </button>
             <button
               className={styles.editCancelBtn}
               onClick={handleEditCancel}
               disabled={isSaving}
             >
-              {'Cancelar'}
+              {t('comments.cancel')}
             </button>
           </div>
         </div>
@@ -407,11 +412,11 @@ export const CommentCard = ({
               userVote === 1 ? styles.voted : ''
             }`}
             onClick={handleUpvote}
-            title={'Upvote'}
+            title={t('comments.upvote')}
             disabled={!user}
-            aria-label="Upvote"
+            aria-label={t('comments.upvote')}
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
               <polyline points="18 15 12 9 6 15"></polyline>
             </svg>
           </button>
@@ -422,11 +427,11 @@ export const CommentCard = ({
               userVote === -1 ? styles.voted : ''
             }`}
             onClick={handleDownvote}
-            title={'Downvote'}
+            title={t('comments.downvote')}
             disabled={!user}
-            aria-label="Downvote"
+            aria-label={t('comments.downvote')}
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
               <polyline points="6 9 12 15 18 9"></polyline>
             </svg>
           </button>
@@ -436,14 +441,14 @@ export const CommentCard = ({
             className={`${styles.commentActionBtn} ${styles.saveButton} ${isSavedLocal ? styles.saved : ''}`}
             onClick={handleSave}
             disabled={!user}
-            title={isSavedLocal ? 'Desguardar' : 'Guardar'}
-            aria-label="Save comment"
+            title={isSavedLocal ? t('comments.unsave') : t('comments.save')}
+            aria-label={isSavedLocal ? t('comments.unsave') : t('comments.save')}
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={styles.iconWithMargin}>
               <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
             </svg>
             <span className={styles.actionText}>
-              {isSavedLocal ? 'Guardado' : 'Guardar'}
+              {isSavedLocal ? t('comments.saved') : t('comments.save')}
             </span>
           </button>
 
@@ -453,21 +458,21 @@ export const CommentCard = ({
               <button
                 className={`${styles.commentActionBtn} ${styles.editButton}`}
                 onClick={() => setIsEditing(true)}
-                title={'Editar'}
-                aria-label="Edit comment"
+                title={t('comments.edit')}
+                aria-label={t('comments.edit')}
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={styles.iconWithMargin}>
                   <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
                   <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
                 </svg>
-                <span className={styles.actionText}>{'Editar'}</span>
+                <span className={styles.actionText}>{t('comments.edit')}</span>
               </button>
 
               <button
                 className={`${styles.commentActionBtn} ${styles.deleteButton}`}
                 onClick={handleDelete}
-                title={'Eliminar'}
-                aria-label="Delete comment"
+                title={t('comments.delete')}
+                aria-label={t('comments.delete')}
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={styles.iconWithMargin}>
                   <polyline points="3 6 5 6 21 6"></polyline>
@@ -475,23 +480,22 @@ export const CommentCard = ({
                   <line x1="10" y1="11" x2="10" y2="17"></line>
                   <line x1="14" y1="11" x2="14" y2="17"></line>
                 </svg>
-                <span className={styles.actionText}>{'Eliminar'}</span>
+                <span className={styles.actionText}>{t('comments.delete')}</span>
               </button>
             </>
           )}
 
           {/* Reply */}
           <button
-            className={`${styles.commentActionBtn}`}
+            className={`${styles.commentActionBtn} ${styles.replyButton}`}
             onClick={() => setIsReplyingTo(!isReplyingTo)}
-            title={'Responder'}
-            aria-label="Reply to comment"
+            title={t('comments.reply')}
+            aria-label={t('comments.reply')}
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={styles.iconWithMargin}>
-              <polyline points="21 15 16 10 21 5"></polyline>
-              <path d="M4 4v7a7 7 0 0 0 7 7h12"></path>
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
             </svg>
-            <span className={styles.actionText}>{'Responder'}</span>
+            <span className={styles.actionText}>{t('comments.reply')}</span>
           </button>
         </div>
       )}
@@ -502,6 +506,7 @@ export const CommentCard = ({
           <CommentForm
             parentCommentId={comment.id}
             onCommentCreated={handleReplySuccess}
+            onCancel={() => setIsReplyingTo(false)}
             isReply={true}
           />
         </div>
@@ -513,7 +518,10 @@ export const CommentCard = ({
             <CommentCard 
               key={reply.id} 
               comment={reply}
-              onDelete={onDelete}
+              onDelete={(id) => {
+                setLocalReplies(prev => prev.filter(r => r.id !== id));
+                onDelete?.(id);
+              }}
               onEdit={onEdit}
               onSave={onSave}
               postTitle={postTitle}

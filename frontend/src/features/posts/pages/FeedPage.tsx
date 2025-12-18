@@ -291,13 +291,13 @@ export const FeedPage: React.FC = () => {
                             className={`feed-toggle ${viewType === 'posts' ? 'active' : ''}`}
                             onClick={() => setViewType('posts')}
                         >
-                            Publicaciones
+                            {t('feed.posts')}
                         </button>
                         <button
                             className={`feed-toggle ${viewType === 'comments' ? 'active' : ''}`}
                             onClick={() => setViewType('comments')}
                         >
-                            Comentarios
+                            {t('feed.comments')}
                         </button>
                         {viewType === 'posts' && (
                             <>

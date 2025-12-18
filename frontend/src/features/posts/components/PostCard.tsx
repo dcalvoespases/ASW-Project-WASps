@@ -79,7 +79,7 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onVote, onDelete, onSa
                     aria-label="Upvote"
                     disabled={isPreview}
                 >
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
                 </button>
                 <span className={`vote-count ${post.user_vote === 1 ? 'up' : post.user_vote === -1 ? 'down' : ''}`}>
                     {post.vote_score}
@@ -90,7 +90,7 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onVote, onDelete, onSa
                     aria-label="Downvote"
                     disabled={isPreview}
                 >
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
                 </button>
             </div>
 
@@ -126,15 +126,27 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onVote, onDelete, onSa
                         )}
 
                         {isPreview ? (
-                            <span className="post-community-link">@{post.community_name}</span>
+                            <span className="post-community-link">
+                                {post.community_avatar_url ? (
+                                    <img src={post.community_avatar_url} alt={post.community_name} className="post-community-avatar" />
+                                ) : (
+                                    <div className="post-community-avatar-placeholder">{post.community_name.charAt(0).toUpperCase()}</div>
+                                )}
+                                {post.community_name}
+                            </span>
                         ) : (
                             <Link to={`/communities/${post.community_slug}`} className="post-community-link">
-                                @{post.community_name}
+                                {post.community_avatar_url ? (
+                                    <img src={post.community_avatar_url} alt={post.community_name} className="post-community-avatar" />
+                                ) : (
+                                    <div className="post-community-avatar-placeholder">{post.community_name.charAt(0).toUpperCase()}</div>
+                                )}
+                                {post.community_name}
                             </Link>
                         )}
-
+                        <span className="post-meta-separator">•</span>
                         <span className="post-meta-date">
-                            • <TimeAgo date={post.created_at} />
+                            <TimeAgo date={post.created_at} />
                         </span>
                     </div>
 
@@ -177,13 +189,12 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onVote, onDelete, onSa
                             <button className="comments-btn" disabled>
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="icon-with-margin"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg> 
                                 <span className="comment-count">{post.comment_count}</span>
-                                <span className="action-text"> {t('post.comments')}</span>
+                                <span className="action-text"> {t('post.comments_count', { count: post.comment_count })}</span>
                             </button>
                         ) : (
                             <Link to={`/posts/${post.id}`} className="comments-btn">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="icon-with-margin"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg> 
-                                <span className="comment-count">{post.comment_count}</span>
-                                <span className="action-text"> {t('post.comments')}</span>
+                                <span className="action-text"> {t('post.comments_count', { count: post.comment_count })}</span>
                             </Link>
                         )}
 

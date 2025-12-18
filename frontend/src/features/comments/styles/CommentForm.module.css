@@ -92,3 +92,40 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+.cancelBtn {
+  padding: 10px 20px;
+  background-color: var(--color-border);
+  color: var(--color-text-primary);
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.cancelBtn:hover:not(:disabled) {
+  background-color: var(--color-border-hover, #ccc);
+}
+
+.cancelBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+  .commentFormContainer {
+    padding: 12px;
+    gap: 12px;
+  }
+
+  .formActions {
+    flex-direction: column;
+  }
+
+  .submitBtn,
+  .cancelBtn {
+    width: 100%;
+  }
+}

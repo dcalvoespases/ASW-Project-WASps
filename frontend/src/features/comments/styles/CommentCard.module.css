@@ -108,10 +108,10 @@
 }
 
 .commentUserAvatar {
-  width: 28px;
-  height: 28px;
-  min-width: 28px;
-  min-height: 28px;
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  min-height: 20px;
   border-radius: 50%;
   object-fit: cover;
   transition: none;
@@ -123,10 +123,10 @@
 }
 
 .commentAvatarPlaceholder {
-  width: 28px;
-  height: 28px;
-  min-width: 28px;
-  min-height: 28px;
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  min-height: 20px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -134,7 +134,7 @@
   background-color: var(--color-wasp-yellow);
   color: var(--color-text-inverse);
   font-weight: 600;
-  font-size: 14px;
+  font-size: 12px;
   border: 2px solid var(--color-wasp-yellow);
   box-shadow: 0 2px 8px rgba(245, 184, 0, 0.25);
   flex-shrink: 0;
@@ -161,7 +161,7 @@
   color: var(--color-text-secondary);
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   font-size: 14px;
   text-decoration: none;
   transition: color 0.2s ease;
@@ -172,10 +172,29 @@
 }
 
 .commentCommunityAvatar {
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  min-height: 20px;
   border-radius: 50%;
   object-fit: cover;
+  flex-shrink: 0;
+}
+
+.commentCommunityAvatarPlaceholder {
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  min-height: 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #aca3f1;
+  color: #1a1a1b;
+  font-weight: 600;
+  font-size: 12px;
+  flex-shrink: 0;
 }
 
 .commentCommunityName {
@@ -320,6 +339,14 @@
   background-color: rgba(245, 184, 0, 0.1);
 }
 
+.replyButton {
+  color: var(--color-wasp-yellow);
+}
+
+.replyButton:hover:not(:disabled) {
+  background-color: rgba(245, 184, 0, 0.1);
+}
+
 .deleteButton {
   color: #ff4444;
 }
@@ -362,19 +389,27 @@
 
   .commentHeaderTop {
     font-size: var(--font-size-xs, 12px);
-    flex-wrap: wrap;
-    gap: var(--space-6, 6px);
+    flex-wrap: nowrap;
+    gap: var(--space-4, 4px);
+    overflow: hidden;
   }
 
   .commentUserAvatar {
-    width: 20px;
-    height: 20px;
+    width: 18px;
+    height: 18px;
+  }
+
+  .commentAuthor {
+    max-width: 80px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .commentFooter {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-8, 8px);
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-12, 12px);
   }
 
   .rightSection {
@@ -403,6 +438,27 @@
 
   .commentActionBtn svg {
     margin-right: 0 !important;
+  }
+
+  .commentPostTitle {
+    max-width: 100px;
+    flex-shrink: 1;
+    min-width: 0;
+  }
+
+  .commentCommunitySection {
+    flex-shrink: 1;
+    min-width: 0;
+  }
+
+  .commentCommunityName {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .wasps {
+    display: none; /* Ocultar @wasps en móvil para ganar espacio */
   }
 }
 

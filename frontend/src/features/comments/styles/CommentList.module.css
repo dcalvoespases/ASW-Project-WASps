@@ -349,57 +349,6 @@
   }
 }
 
-/* Responsive - Mobile portrait */
-@media (max-width: 480px) {
-  .comment {
-    padding: var(--space-12, 12px);
-    margin-bottom: var(--space-12, 12px);
-  }
-
-  .commentHeaderTop {
-    font-size: var(--font-size-xs, 11px);
-    flex-wrap: wrap;
-  }
-
-  .commentUserAvatar {
-    width: 20px;
-    height: 20px;
-  }
-
-  .commentFooter {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-8, 8px);
-  }
-
-  .rightSection {
-    margin-left: 0;
-  }
-
-  .depthLevel2 {
-    margin-left: var(--space-8, 8px);
-  }
-
-  .depthLevel4 {
-    margin-left: var(--space-16, 16px);
-  }
-
-  .depthLevel6 {
-    margin-left: calc(var(--space-16, 16px) + var(--space-8, 8px));
-  }
-}
-
-/* Responsive - Tablet */
-@media (max-width: 768px) {
-  .comment {
-    padding: var(--space-12, 12px);
-  }
-
-  .commentActions {
-    gap: var(--space-12, 12px);
-  }
-}
-
 /* Paginación */
 .pagination {
   display: flex;
@@ -521,4 +470,87 @@
   border: 1px solid rgba(220, 53, 69, 0.3);
   border-radius: var(--radius-md, 8px);
   font-size: var(--font-size-sm, 13px);
+}
+
+/* Responsive - Mobile portrait */
+@media (max-width: 768px) {
+  .comment {
+    padding: var(--space-12, 12px);
+    margin-bottom: var(--space-12, 12px);
+  }
+
+  .commentHeaderTop {
+    font-size: var(--font-size-xs, 11px);
+    flex-wrap: wrap;
+  }
+
+  .commentUserAvatar {
+    width: 20px;
+    height: 20px;
+  }
+
+  .commentFooter {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-8, 8px);
+  }
+
+  .rightSection {
+    margin-left: 0;
+  }
+
+  .depthLevel2 {
+    margin-left: var(--space-8, 8px);
+  }
+
+  .depthLevel4 {
+    margin-left: var(--space-16, 16px);
+  }
+
+  .depthLevel6 {
+    margin-left: calc(var(--space-16, 16px) + var(--space-8, 8px));
+  }
+
+  .paginationText {
+    display: none !important;
+  }
+
+  .paginationBtn {
+    min-width: auto;
+    padding: 8px 12px;
+    display: flex !important;
+  }
+
+  .pagination {
+    padding: 12px;
+    gap: 8px;
+    display: flex !important;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+
+  .paginationInfo {
+    min-width: auto;
+    padding: 0;
+    font-size: 13px;
+  }
+
+  .paginationLimit {
+    width: 100%;
+    justify-content: center;
+    margin-left: 0 !important;
+    padding-left: 0 !important;
+    border-left: none !important;
+    margin-top: 0;
+  }
+
+  .paginationLimit.withSeparator {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .commentActions {
+    gap: var(--space-12, 12px);
+  }
 }
