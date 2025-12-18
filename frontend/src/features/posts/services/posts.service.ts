@@ -40,7 +40,11 @@ export const postsService = {
         return { posts: posts.map(transformPost), count: posts.length || 0, next: null, previous: null };
     },
 
-    votePost: async (id: number, action: 'upvote' | 'downvote') => {
+    votePost: async (id: number, action: 'upvote' | 'downvote', remove: boolean = false) => {
+        if (remove) {
+            const response = await api.delete(`/posts/${id}/${action}/`);
+            return response.data;
+        }
         const response = await api.post(`/posts/${id}/${action}/`);
         return response.data;
     },
@@ -64,8 +68,7 @@ export const postsService = {
     },
 
     unsavePost: async (id: number) => {
-        // El endpoint /save/ es un toggle, también usa POST
-        const response = await api.post(`/posts/${id}/save/`);
+        const response = await api.delete(`/posts/${id}/save/`);
         return response.data;
     },
 };

@@ -32,23 +32,30 @@ export const SavedTab = ({ savedItems, isLoading, onPostClick, onSavedUpdate, on
   }, [allPosts])
 
   const handleVote = async (postId: number, direction: 'up' | 'down') => {
+    let post = localSavedItems.find(i => i.type === 'post' && i.post?.id === postId)?.post;
+    if (!post) {
+      post = localPosts.find(p => p.id === postId);
+    }
+    const voteValue = direction === 'up' ? 1 : -1;
+    const remove = post ? post.user_vote === voteValue : false;
+
     try {
       const action = direction === 'up' ? 'upvote' : 'downvote'
-      await postsService.votePost(postId, action)
-      
+      await postsService.votePost(postId, action, remove)
+
       // Refetch del post para obtener datos actualizados
       const updatedPost = await postsService.getPost(postId)
       const updatedItems = localSavedItems.map(item =>
-        (item.type === 'post' && item.post?.id === postId) 
-          ? { ...item, post: updatedPost as unknown as Post } 
+        (item.type === 'post' && item.post?.id === postId)
+          ? { ...item, post: updatedPost as unknown as Post }
           : item
       )
-      
+
       // También actualizar en los posts globales si existen
       const updatedPostsList = localPosts.map(p =>
         p.id === postId ? updatedPost : p
       )
-      
+
       setLocalSavedItems(updatedItems)
       setLocalPosts(updatedPostsList)
       onSavedUpdate?.(updatedItems)
@@ -61,13 +68,13 @@ export const SavedTab = ({ savedItems, isLoading, onPostClick, onSavedUpdate, on
   const handleDelete = async (postId: number) => {
     try {
       await postsService.deletePost(postId)
-      
+
       // Remover el item guardado
       const updatedItems = localSavedItems.filter(item => !(item.type === 'post' && item.post?.id === postId))
-      
+
       // También remover de posts globales
       const updatedPostsList = localPosts.filter(p => p.id !== postId)
-      
+
       setLocalSavedItems(updatedItems)
       setLocalPosts(updatedPostsList)
       onSavedUpdate?.(updatedItems)
@@ -81,8 +88,8 @@ export const SavedTab = ({ savedItems, isLoading, onPostClick, onSavedUpdate, on
     const scrollPos = window.scrollY
     try {
       // El endpoint /save/ es un toggle que acepta POST (desguarda)
-      await postsService.savePost(postId)
-      
+      await postsService.unsavePost(postId)
+
       // Remover de guardados localmente para feedback inmediato
       const updatedItems = localSavedItems.filter(item => !(item.type === 'post' && item.post?.id === postId))
       setLocalSavedItems(updatedItems)
@@ -90,7 +97,7 @@ export const SavedTab = ({ savedItems, isLoading, onPostClick, onSavedUpdate, on
 
       // El usuario pidió que se vuelvan a cargar
       onRefresh?.()
-      
+
       // Restaurar posición de scroll en el siguiente frame
       requestAnimationFrame(() => {
         window.scrollTo(0, scrollPos)
@@ -110,7 +117,7 @@ export const SavedTab = ({ savedItems, isLoading, onPostClick, onSavedUpdate, on
       }
       // Refrescar para ver cambios
       onRefresh?.()
-      
+
       requestAnimationFrame(() => {
         window.scrollTo(0, scrollPos)
       })
@@ -122,12 +129,12 @@ export const SavedTab = ({ savedItems, isLoading, onPostClick, onSavedUpdate, on
   const handleCommentSave = async (commentId: number) => {
     const scrollPos = window.scrollY
     try {
-      await commentService.saveComment(commentId)
+      await commentService.unsaveComment(commentId)
       // Al desguardar, simplemente lo quitamos de la lista local
       const updatedItems = localSavedItems.filter(item => !(item.type === 'comment' && item.comment?.id === commentId))
       setLocalSavedItems(updatedItems)
       onSavedUpdate?.(updatedItems)
-      
+
       // El usuario pidió que se vuelvan a cargar
       onRefresh?.()
 
@@ -143,7 +150,7 @@ export const SavedTab = ({ savedItems, isLoading, onPostClick, onSavedUpdate, on
     const updatedItems = localSavedItems.filter(item => !(item.type === 'comment' && item.comment?.id === commentId))
     setLocalSavedItems(updatedItems)
     onSavedUpdate?.(updatedItems)
-    
+
     // Refrescar para actualizar contadores en el perfil
     onRefresh?.()
   }
@@ -157,7 +164,7 @@ export const SavedTab = ({ savedItems, isLoading, onPostClick, onSavedUpdate, on
     })
     setLocalSavedItems(updatedItems)
     onSavedUpdate?.(updatedItems)
-    
+
     // Opcional: refrescar si la edición afecta algo global
     onRefresh?.()
   }

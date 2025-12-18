@@ -21,8 +21,8 @@ interface CommentItemProps {
   onCommentCreated?: (comment: Comment) => void; // ✅ CORRECCIÓN: Prop necesaria
 }
 
-export const CommentCard = ({ 
-  comment, 
+export const CommentCard = ({
+  comment,
   onDelete,
   onEdit,
   onSave,
@@ -37,7 +37,7 @@ export const CommentCard = ({
   const [isSaving, setIsSaving] = useState(false);
   const [avatarLoaded, setAvatarLoaded] = useState(!!comment.user?.avatar_url);
   const [isReplyingTo, setIsReplyingTo] = useState(false);
-  
+
   // Estado local para optimismo y evitar refetch
   const [upvotesCount, setUpvotesCount] = useState(comment.upvotes_count);
   const [downvotesCount, setDownvotesCount] = useState(comment.downvotes_count);
@@ -47,8 +47,8 @@ export const CommentCard = ({
   const { user } = useAuthStore();
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { commentRef} = useScrollPreservation(comment.id);
-  
+  const { commentRef } = useScrollPreservation(comment.id);
+
   // Sincronizar estado local si las props cambian
   useEffect(() => {
     setUpvotesCount(comment.upvotes_count);
@@ -62,7 +62,8 @@ export const CommentCard = ({
   // ========== VOTACIÓN ==========
   const handleUpvote = async () => {
     if (!user) return;
-    
+
+    const remove = userVote === 1;
     const previousVote = userVote;
     const previousUpvotes = upvotesCount;
     const previousDownvotes = downvotesCount;
@@ -88,7 +89,7 @@ export const CommentCard = ({
     setDownvotesCount(newDownvotes);
 
     try {
-      await commentService.upvoteComment(comment.id);
+      await commentService.upvoteComment(comment.id, remove);
     } catch (error) {
       console.error('Error upvoting:', error);
       setUserVote(previousVote);
@@ -100,6 +101,7 @@ export const CommentCard = ({
   const handleDownvote = async () => {
     if (!user) return;
 
+    const remove = userVote === -1;
     const previousVote = userVote;
     const previousUpvotes = upvotesCount;
     const previousDownvotes = downvotesCount;
@@ -125,7 +127,7 @@ export const CommentCard = ({
     setDownvotesCount(newDownvotes);
 
     try {
-      await commentService.downvoteComment(comment.id);
+      await commentService.downvoteComment(comment.id, remove);
     } catch (error) {
       console.error('Error downvoting:', error);
       setUserVote(previousVote);
@@ -142,7 +144,11 @@ export const CommentCard = ({
     setIsSavedLocal(!isSavedLocal);
 
     try {
-      await commentService.saveComment(comment.id);
+      if (previousSaved) {
+        await commentService.unsaveComment(comment.id);
+      } else {
+        await commentService.saveComment(comment.id);
+      }
       onSave?.(comment.id);
     } catch (error) {
       console.error('Error saving:', error);
@@ -225,7 +231,7 @@ export const CommentCard = ({
   };
 
   return (
-    <div 
+    <div
       ref={commentRef}
       className={`${styles.comment} ${styles.depthLevel0}`}
       data-comment-id={comment.id}
@@ -233,7 +239,7 @@ export const CommentCard = ({
       {/* ========== ENCABEZADO PRINCIPAL ========== */}
       <div className={styles.commentHeaderTop}>
         {/* Usuario que comentó */}
-        <button 
+        <button
           className={styles.commentAuthorSection}
           onClick={handleUserClick}
           disabled={!comment.user?.username}
@@ -360,9 +366,8 @@ export const CommentCard = ({
         <div className={styles.commentFooter}>
           {/* Upvote */}
           <button
-            className={`${styles.commentActionBtn} ${styles.upvote} ${
-              userVote === 1 ? styles.voted : ''
-            }`}
+            className={`${styles.commentActionBtn} ${styles.upvote} ${userVote === 1 ? styles.voted : ''
+              }`}
             onClick={handleUpvote}
             title={'Upvote'}
             disabled={!user}
@@ -375,9 +380,8 @@ export const CommentCard = ({
 
           {/* Downvote */}
           <button
-            className={`${styles.commentActionBtn} ${styles.downvote} ${
-              userVote === -1 ? styles.voted : ''
-            }`}
+            className={`${styles.commentActionBtn} ${styles.downvote} ${userVote === -1 ? styles.voted : ''
+              }`}
             onClick={handleDownvote}
             title={'Downvote'}
             disabled={!user}
@@ -467,8 +471,8 @@ export const CommentCard = ({
       {showReplies && comment.replies && comment.replies.length > 0 && (
         <div className={styles.repliesSection}>
           {comment.replies.map((reply) => (
-            <CommentCard 
-              key={reply.id} 
+            <CommentCard
+              key={reply.id}
               comment={reply}
               onDelete={onDelete}
               onEdit={onEdit}

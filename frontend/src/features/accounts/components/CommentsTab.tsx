@@ -37,7 +37,7 @@ export const CommentsTab = ({
     );
     setLocalComments(updatedComments);
     onCommentsUpdate?.(updatedComments);
-    
+
     // Refrescar para actualizar contadores en el perfil
     onRefresh?.();
   };
@@ -48,26 +48,33 @@ export const CommentsTab = ({
     );
     setLocalComments(updatedComments);
     onCommentsUpdate?.(updatedComments);
-    
+
     // Refrescar si es necesario
     onRefresh?.();
   };
 
   const handleSave = async (commentId: number) => {
     const scrollPos = window.scrollY;
+    const comment = localComments.find(c => c.id === commentId);
+    if (!comment) return;
+
     try {
-      await commentService.saveComment(commentId);
-      
+      if (comment.is_saved) {
+        await commentService.unsaveComment(commentId);
+      } else {
+        await commentService.saveComment(commentId);
+      }
+
       // Actualizar estado local de forma optimista
       const updatedComments = localComments.map(c =>
         c.id === commentId ? { ...c, is_saved: !c.is_saved } : c
       );
       setLocalComments(updatedComments);
       onCommentsUpdate?.(updatedComments);
-      
+
       // Notificar al padre para que refresque la pestaña de Saved si es necesario
       onCommentSaved?.();
-      
+
       // Refrescar perfil si es necesario
       onRefresh?.();
 

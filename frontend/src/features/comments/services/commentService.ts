@@ -36,17 +36,17 @@ export const commentService = {
   fetchComments: async (postId: number): Promise<Comment[]> => {
     try {
       const response = await api.get<CommentResponse>(`/posts/${postId}/comments/`);
-      
+
       // Si la respuesta tiene structure paginada con results
       if (response.data.results) {
         return response.data.results;
       }
-      
+
       // Si es un array directo
       if (Array.isArray(response.data)) {
         return response.data as Comment[];
       }
-      
+
       return [];
     } catch (error) {
       console.error(`Error fetching comments for post ${postId}:`, error);
@@ -96,7 +96,7 @@ export const commentService = {
    */
   createReply: async (parentCommentId: number, content: string): Promise<Comment> => {
     try {
-      const response = await api.post<Comment>('/comments/', 
+      const response = await api.post<Comment>('/comments/',
         { content: content },
         { params: { parent: parentCommentId } }
       );
@@ -110,8 +110,12 @@ export const commentService = {
   /**
    * Vota positivamente un comentario
    */
-  upvoteComment: async (commentId: number): Promise<VoteResponse> => {
+  upvoteComment: async (commentId: number, remove: boolean = false): Promise<VoteResponse> => {
     try {
+      if (remove) {
+        const response = await api.delete<VoteResponse>(`/comments/${commentId}/upvote/`);
+        return response.data;
+      }
       const response = await api.post<VoteResponse>(`/comments/${commentId}/upvote/`);
       return response.data;
     } catch (error) {
@@ -123,8 +127,12 @@ export const commentService = {
   /**
    * Vota negativamente un comentario
    */
-  downvoteComment: async (commentId: number): Promise<VoteResponse> => {
+  downvoteComment: async (commentId: number, remove: boolean = false): Promise<VoteResponse> => {
     try {
+      if (remove) {
+        const response = await api.delete<VoteResponse>(`/comments/${commentId}/downvote/`);
+        return response.data;
+      }
       const response = await api.post<VoteResponse>(`/comments/${commentId}/downvote/`);
       return response.data;
     } catch (error) {
@@ -134,7 +142,7 @@ export const commentService = {
   },
 
   /**
-   * Guarda/deguarda un comentario
+   * Guarda un comentario
    */
   saveComment: async (commentId: number): Promise<VoteResponse> => {
     try {
@@ -142,6 +150,19 @@ export const commentService = {
       return response.data;
     } catch (error) {
       console.error(`Error saving comment ${commentId}:`, error);
+      throw error;
+    }
+  },
+
+  /**
+   * Elimina el guardado de un comentario
+   */
+  unsaveComment: async (commentId: number): Promise<VoteResponse> => {
+    try {
+      const response = await api.delete<VoteResponse>(`/comments/${commentId}/save/`);
+      return response.data;
+    } catch (error) {
+      console.error(`Error unsaving comment ${commentId}:`, error);
       throw error;
     }
   },

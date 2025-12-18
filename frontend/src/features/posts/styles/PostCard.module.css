@@ -1,0 +1,403 @@
+/* PostCard.module.css */
+
+.postCard {
+    display: flex;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-left: 3px solid var(--color-wasp-yellow-dark);
+    border-radius: 8px;
+    margin-bottom: 10px;
+    overflow: hidden;
+    transition: all 0.2s;
+}
+
+.postCard:hover {
+    border-left-color: var(--color-wasp-yellow);
+    border-color: var(--color-wasp-yellow-dark);
+    background-color: var(--color-surface-hover);
+}
+
+.postCardDetail {
+    cursor: default;
+}
+
+.postCardDetail:hover {
+    transform: none;
+    background-color: var(--color-surface);
+}
+
+.previewMode {
+    /* Styles for preview mode */
+}
+
+/* Vote Section */
+.voteSection {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    /* Ensure vertical centering */
+    width: 40px;
+    padding: 8px 4px;
+    background-color: rgba(0, 0, 0, 0.1);
+}
+
+.voteButton {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--color-text-secondary);
+    font-size: 16px;
+    padding: 2px 4px;
+    border-radius: 4px;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.voteButton:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.voteButton.upvote.voted {
+    color: var(--color-upvote);
+}
+
+.upvote {}
+
+.downvote {}
+
+.voted {}
+
+.voteButton.downvote.voted {
+    color: #FF5752;
+}
+
+.voteCount {
+    font-size: 14px;
+    font-weight: bold;
+    margin: 4px 0;
+    color: var(--color-text-primary);
+}
+
+.voteCount.up {
+    color: var(--color-upvote);
+}
+
+.up {}
+
+.down {}
+
+.voteCount.down {
+    color: #FF5752;
+}
+
+/* Content Section */
+.postContent {
+    flex: 1;
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+}
+
+.postTextContent {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+}
+
+.postHeader {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+}
+
+.postAvatarLink {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+}
+
+.postAvatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.postAvatarPlaceholder {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background-color: var(--color-wasp-yellow);
+    color: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 12px;
+}
+
+.postAuthorLink {
+    color: var(--color-wasp-yellow);
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.postAuthorLink:hover {
+    text-decoration: underline;
+}
+
+.postCommunityLink {
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.postCommunityLink:hover {
+    text-decoration: underline;
+    color: var(--color-text-primary);
+}
+
+.postMetaDate {
+    color: var(--color-text-secondary);
+    font-size: 12px;
+}
+
+.postBodyContainer {
+    flex: 1;
+}
+
+.postTitleLink {
+    text-decoration: none;
+    color: inherit;
+}
+
+.postTitle {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--color-text-primary);
+    margin: 0 0 8px 0;
+    line-height: 1.2;
+    word-break: break-word;
+    overflow-wrap: break-word;
+}
+
+/* Truncate title to 2 lines in card view (not detail) */
+.postCard:not(.postCardDetail) .postTitle {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.postPreview {
+    font-size: 14px;
+    color: var(--color-text-secondary);
+    margin: 0 0 8px 0;
+    /* Truncate body preview to 3 lines */
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    word-break: break-word;
+    overflow-wrap: break-word;
+}
+
+.postBody {
+    font-size: 14px;
+    color: var(--color-text-primary);
+    word-break: break-word;
+    overflow-wrap: break-word;
+}
+
+.postLink {
+    font-size: 12px;
+    color: var(--color-wasp-yellow);
+    text-decoration: none;
+    word-break: break-all;
+    /* Prevent overflow */
+}
+
+.postLink:hover {
+    text-decoration: underline;
+}
+
+.postThumbnail {
+    width: 100px;
+    height: 75px;
+    border-radius: 4px;
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 1px solid var(--color-border);
+}
+
+.postThumbnail img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.postImageFull {
+    padding-right: 6px;
+    box-sizing: border-box;
+}
+
+/* Footer */
+.postFooter {
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+    /* Allow wrapping */
+    container-type: inline-size;
+}
+
+.postAction,
+.commentsBtn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--color-text-secondary);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 6px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.2s;
+    text-decoration: none;
+}
+
+@container (max-width: 400px) {
+    .actionText {
+        display: none;
+    }
+
+    .postAction,
+    .commentsBtn {
+        padding: 6px;
+    }
+
+    .postAction svg,
+    .commentsBtn svg {
+        margin-right: 0 !important;
+    }
+
+    /* Ensure comment count still has spacing since we removed SVG margin */
+    .commentCount {
+        margin-left: 6px;
+    }
+}
+
+.postAction:hover,
+.commentsBtn:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.saveButton.saved {
+    color: var(--color-wasp-yellow);
+}
+
+.saved {}
+
+.editButton {
+    color: var(--color-wasp-yellow);
+}
+
+.editButton:hover {
+    background-color: rgba(245, 184, 0, 0.1);
+}
+
+.deleteButton {
+    color: #ff4444;
+}
+
+.deleteButton:hover {
+    background-color: rgba(255, 68, 68, 0.1);
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 768px) {
+
+    /* Keep post-card as row to have vote section on left */
+    .postCard {
+        flex-direction: row;
+        align-items: stretch;
+    }
+
+    /* Stack content vertically (thumbnail on top of text) */
+    .postContent {
+        flex-direction: column;
+        align-items: flex-start;
+        min-width: 0;
+        /* Prevent overflow */
+    }
+
+    .postThumbnail {
+        width: 100%;
+        height: auto;
+        max-height: 250px;
+        order: -1;
+        /* Ensure thumbnail is at the top */
+        margin-bottom: 12px;
+        margin-right: 0;
+    }
+
+    .postTextContent {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .postCard {
+        margin-bottom: 8px;
+    }
+
+    .voteSection {
+        width: 32px;
+        padding: 4px 2px;
+    }
+
+    .postContent {
+        padding: 8px;
+        gap: 8px;
+    }
+
+    .postThumbnail {
+        width: 100%;
+        height: 150px;
+    }
+
+    .postTitle {
+        font-size: 16px;
+    }
+
+    .postHeader {
+        font-size: 11px;
+    }
+
+    .postFooter {
+        gap: 8px;
+    }
+}
+
+.commentCount {
+    font-weight: 700;
+    margin-left: 4px;
+}
+
+@media (max-width: 450px) {
+    /* Fallback for browsers that don't support container queries or for general small screens */
+    /* We can keep this or remove it if we trust container queries support (modern browsers do) */
+}

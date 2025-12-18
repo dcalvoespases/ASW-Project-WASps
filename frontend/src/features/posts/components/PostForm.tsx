@@ -5,7 +5,7 @@ import { CommunitySelector } from '../../communities/components/CommunitySelecto
 import { Post } from '../types/post.types';
 import { PostCard } from './PostCard';
 import { useAuthStore } from '@/app/store';
-import '../styles/PostForm.css';
+import styles from '../styles/PostForm.module.css';
 
 type TabType = 'post' | 'image' | 'link';
 
@@ -26,12 +26,12 @@ interface PostFormProps {
     error: string | null;
 }
 
-export const PostForm: React.FC<PostFormProps> = ({ 
-    mode, 
-    initialValues, 
-    onSubmit, 
-    isSubmitting, 
-    error 
+export const PostForm: React.FC<PostFormProps> = ({
+    mode,
+    initialValues,
+    onSubmit,
+    isSubmitting,
+    error
 }) => {
     const navigate = useNavigate();
     const { user } = useAuthStore();
@@ -83,10 +83,10 @@ export const PostForm: React.FC<PostFormProps> = ({
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        
+
         const formData = new FormData();
         formData.append('title', title);
-        
+
         // Always append community, for both create and edit
         formData.append('community', selectedCommunity);
 
@@ -116,24 +116,24 @@ export const PostForm: React.FC<PostFormProps> = ({
     };
 
     return (
-        <div className="post-form-container">
-            <div className="post-form-header">
+        <div className={styles.postFormContainer}>
+            <div className={styles.postFormHeader}>
                 <h1>{mode === 'create' ? t('post_form.create_title') : t('post_form.edit_title')}</h1>
                 <p>{mode === 'create' ? t('post_form.create_subtitle') : t('post_form.edit_subtitle', { community: selectedCommunityName })}</p>
             </div>
 
-            <div className="post-form-layout">
-                <div className="form-section">
-                    <div className="preview-label">{t('post_form.editor')}</div>
-                    <div className="post-form-card">
+            <div className={styles.postFormLayout}>
+                <div className={styles.formSection}>
+                    <div className={styles.previewLabel}>{t('post_form.editor')}</div>
+                    <div className={styles.postFormCard}>
                         {error && (
-                            <div className="error-message">
+                            <div className={styles.errorMessage}>
                                 {error}
                             </div>
                         )}
 
                         <form onSubmit={handleSubmit}>
-                            <div className="form-group community-selector-container">
+                            <div className={`${styles.formGroup} ${styles.communitySelectorContainer}`}>
                                 <label>{t('post_form.community')}</label>
                                 <CommunitySelector
                                     onSelect={(id, name) => {
@@ -144,11 +144,11 @@ export const PostForm: React.FC<PostFormProps> = ({
                                 />
                             </div>
 
-                            <div className="tabs-nav">
+                            <div className={styles.tabsNav}>
                                 <button
                                     type="button"
                                     onClick={() => setActiveTab('post')}
-                                    className={`tab-btn ${activeTab === 'post' ? 'active' : ''}`}
+                                    className={`${styles.tabBtn} ${activeTab === 'post' ? styles.active : ''}`}
                                 >
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                         <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
@@ -159,7 +159,7 @@ export const PostForm: React.FC<PostFormProps> = ({
                                 <button
                                     type="button"
                                     onClick={() => setActiveTab('image')}
-                                    className={`tab-btn ${activeTab === 'image' ? 'active' : ''}`}
+                                    className={`${styles.tabBtn} ${activeTab === 'image' ? styles.active : ''}`}
                                 >
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                         <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
@@ -171,7 +171,7 @@ export const PostForm: React.FC<PostFormProps> = ({
                                 <button
                                     type="button"
                                     onClick={() => setActiveTab('link')}
-                                    className={`tab-btn ${activeTab === 'link' ? 'active' : ''}`}
+                                    className={`${styles.tabBtn} ${activeTab === 'link' ? styles.active : ''}`}
                                 >
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                         <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
@@ -181,26 +181,26 @@ export const PostForm: React.FC<PostFormProps> = ({
                                 </button>
                             </div>
 
-                            <div className="form-group">
+                            <div className={styles.formGroup}>
                                 <label htmlFor="title">{t('post_form.title')}</label>
                                 <input
                                     type="text"
                                     id="title"
-                                    className="form-input"
+                                    className={styles.formInput}
                                     value={title}
                                     onChange={(e) => setTitle(e.target.value)}
                                     maxLength={300}
                                     placeholder={t('post_form.title_placeholder')}
                                 />
-                                <p className="form-char-count">{title.length}/300</p>
+                                <p className={styles.formCharCount}>{title.length}/300</p>
                             </div>
 
                             {activeTab === 'post' && (
-                                <div className="form-group">
+                                <div className={styles.formGroup}>
                                     <label htmlFor="body">{t('post_form.body')}</label>
                                     <textarea
                                         id="body"
-                                        className="form-textarea"
+                                        className={styles.formTextarea}
                                         rows={8}
                                         value={body}
                                         onChange={(e) => setBody(e.target.value)}
@@ -210,11 +210,11 @@ export const PostForm: React.FC<PostFormProps> = ({
                             )}
 
                             {activeTab === 'image' && (
-                                <div className="form-group">
+                                <div className={styles.formGroup}>
                                     <label htmlFor="image">{t('post_form.image')}</label>
                                     {currentImageUrl && !imageFile && (
                                         <div style={{ marginBottom: '10px' }}>
-                                            <p className="form-help-text">{t('post_form.current_image')}</p>
+                                            <p className={styles.formHelpText}>{t('post_form.current_image')}</p>
                                             <img src={currentImageUrl} alt="Current" style={{ maxHeight: '200px', borderRadius: '4px' }} />
                                         </div>
                                     )}
@@ -222,25 +222,25 @@ export const PostForm: React.FC<PostFormProps> = ({
                                         type="file"
                                         id="image"
                                         ref={fileInputRef}
-                                        className="form-file-input"
+                                        className={styles.formFileInput}
                                         accept="image/*"
                                         onChange={(e) => setImageFile(e.target.files ? e.target.files[0] : null)}
                                     />
-                                    <p className="form-help-text">
-                                        {mode === 'edit' && currentImageUrl 
+                                    <p className={styles.formHelpText}>
+                                        {mode === 'edit' && currentImageUrl
                                             ? t('post_form.replace_image_help')
                                             : t('post_form.upload_image_help')}
                                     </p>
                                     {imageFile && (
                                         <div style={{ marginTop: '10px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                            <p className="form-help-text" style={{ color: 'var(--color-wasp-yellow)', margin: 0 }}>{t('post_form.selected')}: {imageFile.name}</p>
+                                            <p className={styles.formHelpText} style={{ color: 'var(--color-wasp-yellow)', margin: 0 }}>{t('post_form.selected')}: {imageFile.name}</p>
                                             <button
                                                 type="button"
                                                 onClick={() => {
                                                     setImageFile(null);
                                                     if (fileInputRef.current) fileInputRef.current.value = '';
                                                 }}
-                                                className="btn btn-danger btn-sm"
+                                                className={`${styles.btn} ${styles.btnDanger} ${styles.btnSm}`}
                                             >
                                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                                     <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -254,25 +254,25 @@ export const PostForm: React.FC<PostFormProps> = ({
                             )}
 
                             {activeTab === 'link' && (
-                                <div className="form-group">
+                                <div className={styles.formGroup}>
                                     <label htmlFor="url">{t('post_form.url')}</label>
                                     <input
                                         type="url"
                                         id="url"
-                                        className="form-input"
+                                        className={styles.formInput}
                                         value={url}
                                         onChange={(e) => setUrl(e.target.value)}
                                         placeholder="https://example.com"
                                     />
-                                    <p className="form-help-text">{t('post_form.url_help')}</p>
+                                    <p className={styles.formHelpText}>{t('post_form.url_help')}</p>
                                 </div>
                             )}
 
-                            <div className="form-actions">
+                            <div className={styles.formActions}>
                                 <button
                                     type="submit"
                                     disabled={isSubmitting}
-                                    className="btn btn-primary"
+                                    className={`${styles.btn} ${styles.btnPrimary}`}
                                 >
                                     {isSubmitting ? (mode === 'create' ? t('common.saving') : t('common.saving')) : (
                                         <>
@@ -295,7 +295,7 @@ export const PostForm: React.FC<PostFormProps> = ({
                                 <button
                                     type="button"
                                     onClick={() => navigate(mode === 'create' ? '/' : -1)}
-                                    className="btn btn-secondary"
+                                    className={`${styles.btn} ${styles.btnSecondary}`}
                                 >
                                     {t('common.cancel')}
                                 </button>
@@ -304,8 +304,8 @@ export const PostForm: React.FC<PostFormProps> = ({
                     </div>
                 </div>
 
-                <div className="preview-section">
-                    <div className="preview-label">{t('post_form.preview')}</div>
+                <div className={styles.previewSection}>
+                    <div className={styles.previewLabel}>{t('post_form.preview')}</div>
                     <PostCard post={previewPost} isPreview={true} />
                 </div>
             </div>

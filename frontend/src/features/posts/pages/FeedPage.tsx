@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { CommentsGlobalList } from '@/features/comments/pages/CommentsGlobalList';
 import { useCommentsManager } from '@/features/comments/hooks/useCommentsManager';
 import { useAuthStore } from '@/app/store';
-import '../styles/FeedPage.css';
+import styles from '../styles/FeedPage.module.css';
 
 export const FeedPage: React.FC = () => {
     const [posts, setPosts] = useState<Post[]>([]);
@@ -53,13 +53,13 @@ export const FeedPage: React.FC = () => {
 
     // Comments manager for global / subscribed comments listing
     const sortParamStr = searchParams.get('sort') || 'newest'
-    const sortParam = ['newest', 'oldest', 'best', 'most_comments'].includes(sortParamStr) 
+    const sortParam = ['newest', 'oldest', 'best', 'most_comments'].includes(sortParamStr)
         ? (sortParamStr as 'newest' | 'oldest' | 'best' | 'most_comments')
         : 'newest'
     const filterParam = searchParams.get('subscribed') === 'true' ? 'subscribed' : 'global'
-    const commentsManager = useCommentsManager({ 
-        initialLimit: 10, 
-        initialSort: sortParam, 
+    const commentsManager = useCommentsManager({
+        initialLimit: 10,
+        initialSort: sortParam,
         initialFilter: filterParam
     })
 
@@ -120,6 +120,11 @@ export const FeedPage: React.FC = () => {
     const handleVote = async (postId: number, direction: 'up' | 'down') => {
         if (!user) return;
 
+        const post = posts.find(p => p.id === postId);
+        if (!post) return;
+        const voteValue = direction === 'up' ? 1 : -1;
+        const remove = post.user_vote === voteValue;
+
         // Optimistic update
         setPosts(currentPosts =>
             currentPosts.map(post => {
@@ -156,7 +161,7 @@ export const FeedPage: React.FC = () => {
 
         try {
             const action = direction === 'up' ? 'upvote' : 'downvote';
-            await postsService.votePost(postId, action);
+            await postsService.votePost(postId, action, remove);
         } catch (error) {
             console.error('Failed to vote:', error);
         }
@@ -176,27 +181,44 @@ export const FeedPage: React.FC = () => {
     const handleSave = async (postId: number) => {
         if (!user) return;
 
+        const post = posts.find(p => p.id === postId);
+        if (!post) return;
+
+        const wasSaved = post.is_saved;
+
+        // Optimistic update
+        setPosts(currentPosts =>
+            currentPosts.map(p => {
+                if (p.id === postId) {
+                    return {
+                        ...p,
+                        is_saved: !wasSaved
+                    };
+                }
+                return p;
+            })
+        );
+
         try {
-            // Llamar a la API para guardar/desguardar
-            await postsService.savePost(postId);
-            
-            // Refetchar el post para obtener el estado correcto
-            const updatedPost = await postsService.getPost(postId);
-            
-            // Update the post's saved status
-            setPosts(currentPosts =>
-                currentPosts.map(post => {
-                    if (post.id === postId) {
-                        return {
-                            ...post,
-                            is_saved: updatedPost.is_saved
-                        };
-                    }
-                    return post;
-                })
-            );
+            if (wasSaved) {
+                await postsService.unsavePost(postId);
+            } else {
+                await postsService.savePost(postId);
+            }
         } catch (error) {
             console.error('Failed to save/unsave post:', error);
+            // Revert
+            setPosts(currentPosts =>
+                currentPosts.map(p => {
+                    if (p.id === postId) {
+                        return {
+                            ...p,
+                            is_saved: wasSaved
+                        };
+                    }
+                    return p;
+                })
+            );
         }
     };
 
@@ -210,7 +232,10 @@ export const FeedPage: React.FC = () => {
     };
 
     const handleCommentSave = (commentId: number) => {
-        console.log('Comment saved:', commentId);
+        const comment = commentsManager.comments.find(c => c.id === commentId);
+        if (comment) {
+            commentsManager.updateComment(commentId, { is_saved: !comment.is_saved });
+        }
     };
 
     const handleCommentCreated = (newComment: Comment) => {
@@ -219,18 +244,18 @@ export const FeedPage: React.FC = () => {
     };
 
     return (
-        <div className="feed-page">
-            <div className="feed-header">
-                <div className="feed-filters">
-                    <div className="feed-type-toggles">
+        <div className={styles.feedPage}>
+            <div className={styles.feedHeader}>
+                <div className={styles.feedFilters}>
+                    <div className={styles.feedTypeToggles}>
                         <button
-                            className={`feed-toggle ${viewType === 'posts' ? 'active' : ''}`}
+                            className={`${styles.feedToggle} ${viewType === 'posts' ? styles.active : ''}`}
                             onClick={() => setViewType('posts')}
                         >
                             Publicaciones
                         </button>
                         <button
-                            className={`feed-toggle ${viewType === 'comments' ? 'active' : ''}`}
+                            className={`${styles.feedToggle} ${viewType === 'comments' ? styles.active : ''}`}
                             onClick={() => setViewType('comments')}
                         >
                             Comentarios
@@ -238,14 +263,14 @@ export const FeedPage: React.FC = () => {
                         {viewType === 'posts' && (
                             <>
                                 <button
-                                    className={`feed-toggle ${!subscribed ? 'active' : ''}`}
+                                    className={`${styles.feedToggle} ${!subscribed ? styles.active : ''}`}
                                     onClick={() => handleFeedTypeChange('global')}
                                 >
                                     {t('feed.global')}
                                 </button>
                                 {user && (
                                     <button
-                                        className={`feed-toggle ${subscribed ? 'active' : ''}`}
+                                        className={`${styles.feedToggle} ${subscribed ? styles.active : ''}`}
                                         onClick={() => handleFeedTypeChange('subscribed')}
                                     >
                                         {t('feed.subscribed')}
@@ -254,32 +279,32 @@ export const FeedPage: React.FC = () => {
                             </>
                         )}
                         {viewType === 'comments' && (
-                          <>
-                            <button
-                              className={`feed-toggle ${!(searchParams.get('subscribed') === 'true') ? 'active' : ''}`}
-                              onClick={() => { setSearchParams(prev => { prev.delete('subscribed'); return prev }) }}
-                            >
-                              {t('feed.global')}
-                            </button>
-                            {user && (
-                              <button
-                                className={`feed-toggle ${searchParams.get('subscribed') === 'true' ? 'active' : ''}`}
-                                onClick={() => { setSearchParams(prev => { prev.set('subscribed', 'true'); return prev }) }}
-                              >
-                                {t('feed.subscribed')}
-                              </button>
-                            )}
-                          </>
+                            <>
+                                <button
+                                    className={`${styles.feedToggle} ${!(searchParams.get('subscribed') === 'true') ? styles.active : ''}`}
+                                    onClick={() => { setSearchParams(prev => { prev.delete('subscribed'); return prev }) }}
+                                >
+                                    {t('feed.global')}
+                                </button>
+                                {user && (
+                                    <button
+                                        className={`${styles.feedToggle} ${searchParams.get('subscribed') === 'true' ? styles.active : ''}`}
+                                        onClick={() => { setSearchParams(prev => { prev.set('subscribed', 'true'); return prev }) }}
+                                    >
+                                        {t('feed.subscribed')}
+                                    </button>
+                                )}
+                            </>
                         )}
                     </div>
 
                     {viewType === 'posts' && (
-                        <div className="sort-selector">
-                            <span className="sort-label">{t('feed.sort_by')}:</span>
+                        <div className={styles.sortSelector}>
+                            <span className={styles.sortLabel}>{t('feed.sort_by')}:</span>
                             <select
                                 value={sort}
                                 onChange={handleSortChange}
-                                className="sort-select"
+                                className={styles.sortSelect}
                             >
                                 <option value="newest">{t('feed.sort_newest')}</option>
                                 <option value="oldest">{t('feed.sort_oldest')}</option>
@@ -290,12 +315,12 @@ export const FeedPage: React.FC = () => {
                     )}
 
                     {viewType === 'comments' && (
-                        <div className="sort-selector">
-                            <span className="sort-label">{t('feed.sort_by')}:</span>
+                        <div className={styles.sortSelector}>
+                            <span className={styles.sortLabel}>{t('feed.sort_by')}:</span>
                             <select
                                 value={searchParams.get('sort') || 'newest'}
                                 onChange={(e) => { setSearchParams(prev => { prev.set('sort', e.target.value); return prev }) }}
-                                className="sort-select"
+                                className={styles.sortSelect}
                             >
                                 <option value="newest">{t('feed.sort_newest')}</option>
                                 <option value="oldest">{t('feed.sort_oldest')}</option>
@@ -307,17 +332,17 @@ export const FeedPage: React.FC = () => {
                 </div>
             </div>
 
-            <div className="feed-content">
+            <div className={styles.feedContent}>
                 {viewType === 'posts' ? (
                     <>
                         {loading ? (
-                            <div className="loading">{t('common.loading')}</div>
+                            <div className={styles.loading}>{t('common.loading')}</div>
                         ) : (
                             <>
                                 {posts.length === 0 ? (
-                                    <div className="no-posts">{t('feed.no_posts')}</div>
+                                    <div className={styles.noPosts}>{t('feed.no_posts')}</div>
                                 ) : (
-                                    <div className="posts-list">
+                                    <div className={styles.postsList}>
                                         {posts.map(post => (
                                             <PostCard
                                                 key={post.id}
@@ -330,35 +355,35 @@ export const FeedPage: React.FC = () => {
                                     </div>
                                 )}
 
-                                <div className="pagination">
+                                <div className={styles.pagination}>
                                     {totalPages > 1 && (
                                         <>
                                             <button
-                                                className="pagination-btn"
+                                                className={styles.paginationBtn}
                                                 disabled={page === 1}
                                                 onClick={() => handlePageChange(page - 1)}
                                             >
-                                                <span>←</span> <span className="pagination-text">{t('common.previous')}</span>
+                                                <span>←</span> <span className={styles.paginationText}>{t('common.previous')}</span>
                                             </button>
-                                            <span className="pagination-info">
+                                            <span className={styles.paginationInfo}>
                                                 {t('common.page')} {page} {t('common.of')} {totalPages}
                                             </span>
                                             <button
-                                                className="pagination-btn"
+                                                className={styles.paginationBtn}
                                                 disabled={page === totalPages}
                                                 onClick={() => handlePageChange(page + 1)}
                                             >
-                                                <span className="pagination-text">{t('common.next')}</span> <span>→</span>
+                                                <span className={styles.paginationText}>{t('common.next')}</span> <span>→</span>
                                             </button>
                                         </>
                                     )}
-                                    <div className={`pagination-limit ${totalPages > 1 ? 'with-separator' : ''}`}>
+                                    <div className={`${styles.paginationLimit} ${totalPages > 1 ? styles.withSeparator : ''}`}>
                                         <label htmlFor="limit-select">{t('feed.posts_per_page')}:</label>
                                         <select
                                             id="limit-select"
                                             value={limit}
                                             onChange={handleLimitChange}
-                                            className="limit-select"
+                                            className={styles.limitSelect}
                                         >
                                             <option value="10">10</option>
                                             <option value="20">20</option>
@@ -377,7 +402,7 @@ export const FeedPage: React.FC = () => {
                         page={commentsManager.page}
                         totalPages={commentsManager.totalPages}
                         limit={commentsManager.limit}
-                        onPageChange={(p) => { commentsManager.setPage(p); window.scrollTo(0,0); }}
+                        onPageChange={(p) => { commentsManager.setPage(p); window.scrollTo(0, 0); }}
                         onLimitChange={(newLimit) => commentsManager.setPageSize(newLimit)}
                         onCommentDelete={handleCommentDelete}
                         onCommentEdit={handleCommentEdit}

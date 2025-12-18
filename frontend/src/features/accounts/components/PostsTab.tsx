@@ -35,19 +35,23 @@ export const PostsTab = ({ posts, isLoading, onPostClick, onPostsUpdate, onPostS
   }
 
   const handleVote = async (postId: number, direction: 'up' | 'down') => {
+    const post = localPosts.find(p => p.id === postId);
+    const voteValue = direction === 'up' ? 1 : -1;
+    const remove = post ? post.user_vote === voteValue : false;
+
     try {
       const action = direction === 'up' ? 'upvote' : 'downvote'
-      await postsService.votePost(postId, action)
-      
+      await postsService.votePost(postId, action, remove)
+
       // Refetch del post para obtener datos actualizados (votos, etc)
       const updatedPost = await postsService.getPost(postId)
       const updatedPosts = localPosts.map(post =>
         post.id === postId ? (updatedPost as unknown as UserPost) : post
       )
-      
+
       setLocalPosts(updatedPosts)
       onPostsUpdate?.(updatedPosts)
-      
+
       // Si el post está guardado, actualizar también en saved items
       updateSavedItemsIfExists(updatedPost as UserPost)
     } catch (error) {
@@ -58,12 +62,12 @@ export const PostsTab = ({ posts, isLoading, onPostClick, onPostsUpdate, onPostS
   const handleDelete = async (postId: number) => {
     try {
       await postsService.deletePost(postId)
-      
+
       // Remover el post del listado
       const updatedPosts = localPosts.filter(post => post.id !== postId)
       setLocalPosts(updatedPosts)
       onPostsUpdate?.(updatedPosts)
-      
+
       // Refrescar para actualizar contadores en el perfil
       onRefresh?.()
     } catch (error) {
@@ -73,19 +77,25 @@ export const PostsTab = ({ posts, isLoading, onPostClick, onPostsUpdate, onPostS
 
   const handleSave = async (postId: number) => {
     const scrollPos = window.scrollY
+    const post = localPosts.find(p => p.id === postId);
+    if (!post) return;
+
     try {
-      // El endpoint /save/ es un toggle que acepta POST
-      await postsService.savePost(postId)
-      
+      if (post.is_saved) {
+        await postsService.unsavePost(postId);
+      } else {
+        await postsService.savePost(postId);
+      }
+
       // Refetch para actualizar is_saved
       const updatedPost = await postsService.getPost(postId)
-      const updatedPosts = localPosts.map(p => 
+      const updatedPosts = localPosts.map(p =>
         p.id === postId ? (updatedPost as unknown as UserPost) : p
       )
-      
+
       setLocalPosts(updatedPosts)
       onPostsUpdate?.(updatedPosts)
-      
+
       // Sincronizar con saved items
       if (updatedPost.is_saved) {
         // Si se guardó, verificar si ya existe en saved

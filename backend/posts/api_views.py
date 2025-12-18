@@ -224,7 +224,7 @@ class PostUpvoteView(APIView):
 
     @extend_schema(
         summary="Upvote a post",
-        description="Toggle upvote on a post.",
+        description="Add an upvote to a post.",
         request=None,
         responses={
             200: OpenApiResponse(
@@ -239,13 +239,30 @@ class PostUpvoteView(APIView):
         post = get_object_or_404(Post, pk=pk)
         user = request.user
 
-        if user in post.upvotes.all():
-            post.upvotes.remove(user)
-            message = "Upvote removed"
-        else:
-            post.upvotes.add(user)
-            post.downvotes.remove(user)
-            message = "Upvoted"
+        post.upvotes.add(user)
+        post.downvotes.remove(user)
+        message = "Upvoted"
+
+        return Response({"message": message, "total_votes": post.total_votes()})
+
+    @extend_schema(
+        summary="Remove upvote from a post",
+        description="Remove an upvote from a post.",
+        responses={
+            200: OpenApiResponse(
+                description="Upvote removed",
+                examples=[OpenApiExample('Upvote removed', value={"message": "Upvote removed", "total_votes": 9})]
+            ),
+            401: OpenApiResponse(response=ErrorSerializer, description="Unauthorized"),
+            404: OpenApiResponse(response=ErrorSerializer, description="Not Found")
+        }
+    )
+    def delete(self, request, pk):
+        post = get_object_or_404(Post, pk=pk)
+        user = request.user
+
+        post.upvotes.remove(user)
+        message = "Upvote removed"
 
         return Response({"message": message, "total_votes": post.total_votes()})
 
@@ -254,7 +271,7 @@ class PostDownvoteView(APIView):
 
     @extend_schema(
         summary="Downvote a post",
-        description="Toggle downvote on a post.",
+        description="Add a downvote to a post.",
         request=None,
         responses={
             200: OpenApiResponse(
@@ -269,13 +286,30 @@ class PostDownvoteView(APIView):
         post = get_object_or_404(Post, pk=pk)
         user = request.user
 
-        if user in post.downvotes.all():
-            post.downvotes.remove(user)
-            message = "Downvote removed"
-        else:
-            post.downvotes.add(user)
-            post.upvotes.remove(user)
-            message = "Downvoted"
+        post.downvotes.add(user)
+        post.upvotes.remove(user)
+        message = "Downvoted"
+
+        return Response({"message": message, "total_votes": post.total_votes()})
+
+    @extend_schema(
+        summary="Remove downvote from a post",
+        description="Remove a downvote from a post.",
+        responses={
+            200: OpenApiResponse(
+                description="Downvote removed",
+                examples=[OpenApiExample('Downvote removed', value={"message": "Downvote removed", "total_votes": 11})]
+            ),
+            401: OpenApiResponse(response=ErrorSerializer, description="Unauthorized"),
+            404: OpenApiResponse(response=ErrorSerializer, description="Not Found")
+        }
+    )
+    def delete(self, request, pk):
+        post = get_object_or_404(Post, pk=pk)
+        user = request.user
+
+        post.downvotes.remove(user)
+        message = "Downvote removed"
 
         return Response({"message": message, "total_votes": post.total_votes()})
 
@@ -283,8 +317,8 @@ class PostSaveView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     @extend_schema(
-        summary="Save/Unsave a post",
-        description="Toggle save status of a post for the current user.",
+        summary="Save a post",
+        description="Save a post for the current user.",
         request=None,
         responses={
             200: OpenApiResponse(
@@ -299,13 +333,30 @@ class PostSaveView(APIView):
         post = get_object_or_404(Post, pk=pk)
         user = request.user
 
-        if user in post.saved_by.all():
-            post.saved_by.remove(user)
-            saved = False
-            message = "Post unsaved"
-        else:
-            post.saved_by.add(user)
-            saved = True
-            message = "Post saved"
+        post.saved_by.add(user)
+        saved = True
+        message = "Post saved"
+
+        return Response({"message": message, "is_saved": saved})
+
+    @extend_schema(
+        summary="Unsave a post",
+        description="Unsave a post for the current user.",
+        responses={
+            200: OpenApiResponse(
+                description="Unsave successful",
+                examples=[OpenApiExample('Unsaved', value={"message": "Post unsaved", "is_saved": False})]
+            ),
+            401: OpenApiResponse(response=ErrorSerializer, description="Unauthorized"),
+            404: OpenApiResponse(response=ErrorSerializer, description="Not Found")
+        }
+    )
+    def delete(self, request, pk):
+        post = get_object_or_404(Post, pk=pk)
+        user = request.user
+
+        post.saved_by.remove(user)
+        saved = False
+        message = "Post unsaved"
 
         return Response({"message": message, "is_saved": saved})

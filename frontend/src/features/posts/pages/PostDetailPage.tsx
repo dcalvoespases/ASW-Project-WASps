@@ -8,7 +8,7 @@ import { useComments } from '@/features/comments/hooks/useComments';
 import { CommentCard } from '@/features/comments/components/CommentCard';
 import { CommentForm } from '@/features/comments/components/CommentForm';
 import { useTranslation } from 'react-i18next';
-import '../styles/FeedPage.css';
+import styles from '../styles/FeedPage.module.css';
 
 export const PostDetailPage: React.FC = () => {
     const { id } = useParams<{ id: string }>();
@@ -68,6 +68,7 @@ export const PostDetailPage: React.FC = () => {
         // Optimistic update
         const isUp = direction === 'up';
         const voteValue = isUp ? 1 : -1;
+        const remove = post.user_vote === voteValue;
         let newVote = voteValue;
         let scoreDiff = 0;
 
@@ -90,7 +91,7 @@ export const PostDetailPage: React.FC = () => {
 
         try {
             const action = direction === 'up' ? 'upvote' : 'downvote';
-            await postsService.votePost(post.id, action);
+            await postsService.votePost(post.id, action, remove);
         } catch (error) {
             console.error('Failed to vote:', error);
             // Revert could be implemented here
@@ -99,21 +100,27 @@ export const PostDetailPage: React.FC = () => {
 
     const handleSave = async () => {
         if (!post) return;
-        
+
+        const wasSaved = post.is_saved;
+
         // Optimistic update
         setPost(prev => prev ? ({
             ...prev,
-            is_saved: !prev.is_saved
+            is_saved: !wasSaved
         }) : null);
 
         try {
-            await postsService.savePost(post.id);
+            if (wasSaved) {
+                await postsService.unsavePost(post.id);
+            } else {
+                await postsService.savePost(post.id);
+            }
         } catch (error) {
             console.error('Failed to save/unsave post:', error);
             // Revert the optimistic update on error
             setPost(prev => prev ? ({
                 ...prev,
-                is_saved: !prev.is_saved
+                is_saved: !wasSaved
             }) : null);
         }
     };
@@ -127,15 +134,18 @@ export const PostDetailPage: React.FC = () => {
     };
 
     const handleCommentSave = (commentId: number) => {
-        console.log('Comment saved:', commentId);
+        const comment = comments.find(c => c.id === commentId);
+        if (comment) {
+            updateComment(commentId, { is_saved: !comment.is_saved });
+        }
     };
 
-    if (loading) return <div className="loading">{t('common.loading')}</div>;
-    if (error || !post) return <div className="no-posts">{error || t('post.not_found')}</div>;
+    if (loading) return <div className={styles.loading}>{t('common.loading')}</div>;
+    if (error || !post) return <div className={styles.noPosts}>{error || t('post.not_found')}</div>;
 
     return (
-        <div className="post-detail-container">
-            <Link to="/" className="btn-back">← {t('common.back_to_posts')}</Link>
+        <div className={styles.postDetailContainer}>
+            <Link to="/" className={styles.btnBack}>← {t('common.back_to_posts')}</Link>
 
             <div className="post-detail-card">
                 <PostCard
@@ -152,34 +162,34 @@ export const PostDetailPage: React.FC = () => {
                     </h3>
 
                     {post && (
-                        <CommentForm 
-                            postId={post.id} 
+                        <CommentForm
+                            postId={post.id}
                             onCommentCreated={refetchComments}
                         />
                     )}
-                    
+
                     {commentsLoading && comments.length === 0 && <p>{t('common.loading')}</p>}
-                    
+
                     {comments.length === 0 && !commentsLoading && (
                         <p style={{ color: 'var(--color-text-secondary)' }}>{t('no comments')}</p>
                     )}
-                    
+
                     {comments.length > 0 && (
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                        {comments.map(comment => (
-                            <CommentCard
-                            key={comment.id}
-                            comment={comment}
-                            postTitle={post.title}
-                            postId={post.id}
-                            onDelete={handleCommentDelete}
-                            onEdit={handleCommentEdit}
-                            onSave={handleCommentSave}
-                            onPostClick={() => navigate(`/posts/${post.id}`)}
-                            onCommentCreated={refetchComments}
-                            showReplies={true}
-                            />
-                        ))}
+                            {comments.map(comment => (
+                                <CommentCard
+                                    key={comment.id}
+                                    comment={comment}
+                                    postTitle={post.title}
+                                    postId={post.id}
+                                    onDelete={handleCommentDelete}
+                                    onEdit={handleCommentEdit}
+                                    onSave={handleCommentSave}
+                                    onPostClick={() => navigate(`/posts/${post.id}`)}
+                                    onCommentCreated={refetchComments}
+                                    showReplies={true}
+                                />
+                            ))}
                         </div>
                     )}
                 </div>

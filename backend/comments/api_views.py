@@ -429,11 +429,11 @@ class CommentUpvoteView(APIView):
 
     @extend_schema(
         summary="Upvote a comment",
-        description="Toggle an upvote for the authenticated user on the given comment. Requires authentication.",
+        description="Add an upvote to a comment.",
         request=None,
         responses={
             200: OpenApiResponse(
-                description="Upvote toggled successfully",
+                description="Upvote successful",
                 examples=[
                     OpenApiExample('Upvoted', value={"message": "Upvoted", "vote_score": 1})
                 ]
@@ -460,13 +460,43 @@ class CommentUpvoteView(APIView):
         comment = get_object_or_404(Comment, pk=pk)
         user = request.user
         
-        if user in comment.upvotes.all():
-            comment.upvotes.remove(user)
-            message = "Upvote removed"
-        else:
-            comment.upvotes.add(user)
-            comment.downvotes.remove(user)
-            message = "Upvoted"
+        comment.upvotes.add(user)
+        comment.downvotes.remove(user)
+        message = "Upvoted"
+        
+        return Response(
+            {"message": message, "vote_score": comment.score},
+            status=status.HTTP_200_OK
+        )
+
+    @extend_schema(
+        summary="Remove upvote from a comment",
+        description="Remove an upvote from a comment.",
+        responses={
+            200: OpenApiResponse(
+                description="Upvote removed",
+                examples=[
+                    OpenApiExample('Upvote removed', value={"message": "Upvote removed", "vote_score": 0})
+                ]
+            ),
+            401: OpenApiResponse(
+                response=ErrorSerializer,
+                description="Unauthorized - Authentication required",
+                examples=[OpenApiExample('errorExample', value={'message': 'Unauthorized - Authentication required'})]
+            ),
+            404: OpenApiResponse(
+                response=ErrorSerializer,
+                description="Not Found - Comment does not exist",
+                examples=[OpenApiExample('errorExample', value={'message': 'Not Found - Comment does not exist'})]
+            )
+        }
+    )
+    def delete(self, request, pk):
+        comment = get_object_or_404(Comment, pk=pk)
+        user = request.user
+        
+        comment.upvotes.remove(user)
+        message = "Upvote removed"
         
         return Response(
             {"message": message, "vote_score": comment.score},
@@ -480,11 +510,11 @@ class CommentDownvoteView(APIView):
 
     @extend_schema(
         summary="Downvote a comment",
-        description="Toggle a downvote for the authenticated user on the given comment. Requires authentication.",
+        description="Add a downvote to a comment.",
         request=None,
         responses={
             200: OpenApiResponse(
-                description="Downvote toggled successfully",
+                description="Downvote successful",
                 examples=[
                     OpenApiExample('Downvoted', value={"message": "Downvoted", "vote_score": -1})
                 ]
@@ -511,13 +541,43 @@ class CommentDownvoteView(APIView):
         comment = get_object_or_404(Comment, pk=pk)
         user = request.user
         
-        if user in comment.downvotes.all():
-            comment.downvotes.remove(user)
-            message = "Downvote removed"
-        else:
-            comment.downvotes.add(user)
-            comment.upvotes.remove(user)
-            message = "Downvoted"
+        comment.downvotes.add(user)
+        comment.upvotes.remove(user)
+        message = "Downvoted"
+        
+        return Response(
+            {"message": message, "vote_score": comment.score},
+            status=status.HTTP_200_OK
+        )
+
+    @extend_schema(
+        summary="Remove downvote from a comment",
+        description="Remove a downvote from a comment.",
+        responses={
+            200: OpenApiResponse(
+                description="Downvote removed",
+                examples=[
+                    OpenApiExample('Downvote removed', value={"message": "Downvote removed", "vote_score": 0})
+                ]
+            ),
+            401: OpenApiResponse(
+                response=ErrorSerializer,
+                description="Unauthorized - Authentication required",
+                examples=[OpenApiExample('errorExample', value={'message': 'Unauthorized - Authentication required'})]
+            ),
+            404: OpenApiResponse(
+                response=ErrorSerializer,
+                description="Not Found - Comment does not exist",
+                examples=[OpenApiExample('errorExample', value={'message': 'Not Found - Comment does not exist'})]
+            )
+        }
+    )
+    def delete(self, request, pk):
+        comment = get_object_or_404(Comment, pk=pk)
+        user = request.user
+        
+        comment.downvotes.remove(user)
+        message = "Downvote removed"
         
         return Response(
             {"message": message, "vote_score": comment.score},
@@ -530,12 +590,12 @@ class CommentSaveView(APIView):
     parser_classes = [parsers.JSONParser]
 
     @extend_schema(
-        summary="Save/Unsave a comment",
-        description="Toggle save status of a comment for the current user. Requires authentication.",
+        summary="Save a comment",
+        description="Save a comment for the current user.",
         request=None,
         responses={
             200: OpenApiResponse(
-                description="Save status toggled successfully",
+                description="Save successful",
                 examples=[
                     OpenApiExample('Saved', value={"message": "Comment saved", "is_saved": True})
                 ]
@@ -563,15 +623,44 @@ class CommentSaveView(APIView):
         comment = get_object_or_404(Comment, pk=pk)
         user = request.user
 
+        comment.saved_by.add(user)
+        saved = True
+        message = "Comment saved"
 
-        if user in comment.saved_by.all():
-            comment.saved_by.remove(user)
-            saved = False
-            message = "Comment unsaved"
-        else:
-            comment.saved_by.add(user)
-            saved = True
-            message = "Comment saved"
+        return Response(
+            {"message": message, "is_saved": saved},
+            status=status.HTTP_200_OK
+        )
+
+    @extend_schema(
+        summary="Unsave a comment",
+        description="Unsave a comment for the current user.",
+        responses={
+            200: OpenApiResponse(
+                description="Unsave successful",
+                examples=[
+                    OpenApiExample('Unsaved', value={"message": "Comment unsaved", "is_saved": False})
+                ]
+            ),
+            401: OpenApiResponse(
+                response=ErrorSerializer,
+                description="Unauthorized - Authentication required",
+                examples=[OpenApiExample('errorExample', value={'message': 'Unauthorized - Authentication required'})]
+            ),
+            404: OpenApiResponse(
+                response=ErrorSerializer,
+                description="Not Found - Comment does not exist",
+                examples=[OpenApiExample('errorExample', value={'message': 'Not Found - Comment does not exist'})]
+            )
+        }
+    )
+    def delete(self, request, pk):
+        comment = get_object_or_404(Comment, pk=pk)
+        user = request.user
+
+        comment.saved_by.remove(user)
+        saved = False
+        message = "Comment unsaved"
 
         return Response(
             {"message": message, "is_saved": saved},
