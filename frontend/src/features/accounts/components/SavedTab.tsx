@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import styles from '../styles/ProfilePage.module.css'
 import { SavedItem } from '../types'
 import { PostCard } from '@/features/posts/components/PostCard'
@@ -15,6 +16,7 @@ interface SavedTabProps {
 }
 
 export const SavedTab = ({ savedItems, isLoading, onPostClick, onSavedUpdate, onPostsUpdate, allPosts = [] }: SavedTabProps) => {
+  const { t } = useTranslation()
   const [localSavedItems, setLocalSavedItems] = useState<SavedItem[]>(savedItems)
   const [localPosts, setLocalPosts] = useState<any[]>(allPosts)
 
@@ -109,7 +111,7 @@ export const SavedTab = ({ savedItems, isLoading, onPostClick, onSavedUpdate, on
     return (
       <div className={styles.emptyState}>
         <div className={styles.emptyIcon}>🔖</div>
-        <div className={styles.emptyMessage}>Actualmente no dispones de saved</div>
+        <div className={styles.emptyMessage}>{t('profile.no_saved')}</div>
       </div>
     )
   }

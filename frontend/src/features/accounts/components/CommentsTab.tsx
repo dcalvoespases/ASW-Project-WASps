@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import styles from '../styles/ProfilePage.module.css'
 import { UserComment } from '../types'
 import { CommentCard } from './CommentCard'
@@ -12,6 +13,7 @@ interface CommentsTabProps {
 }
 
 export const CommentsTab = ({ comments, isLoading, onPostClick, onCommentsUpdate }: CommentsTabProps) => {
+  const { t } = useTranslation()
   const [localComments, setLocalComments] = useState<UserComment[]>(comments)
 
   // Actualizar comments locales cuando cambian desde el padre
@@ -52,7 +54,7 @@ export const CommentsTab = ({ comments, isLoading, onPostClick, onCommentsUpdate
     return (
       <div className={styles.emptyState}>
         <div className={styles.emptyIcon}>💬</div>
-        <div className={styles.emptyMessage}>Actualmente no dispones de comments</div>
+        <div className={styles.emptyMessage}>{t('profile.no_comments')}</div>
       </div>
     )
   }

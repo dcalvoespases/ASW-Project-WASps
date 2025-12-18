@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import styles from '../styles/ProfilePage.module.css'
 import { UserPost } from '../types'
 import { PostCard } from '@/features/posts/components/PostCard'
@@ -16,6 +17,7 @@ interface PostsTabProps {
 }
 
 export const PostsTab = ({ posts, isLoading, onPostClick, onPostsUpdate, onPostSaved, savedItems = [], onSavedUpdate }: PostsTabProps) => {
+  const { t } = useTranslation()
   const [localPosts, setLocalPosts] = useState<UserPost[]>(posts)
 
   // Sincronizar posts locales cuando cambian desde el padre
@@ -114,7 +116,7 @@ export const PostsTab = ({ posts, isLoading, onPostClick, onPostsUpdate, onPostS
     return (
       <div className={styles.emptyState}>
         <div className={styles.emptyIcon}>📝</div>
-        <div className={styles.emptyMessage}>Actualmente no dispones de posts</div>
+        <div className={styles.emptyMessage}>{t('profile.no_posts')}</div>
       </div>
     )
   }

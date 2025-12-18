@@ -98,7 +98,7 @@
     "profile_not_found": "Profile not found",
     "posts": "Posts",
     "comments": "Comments",
-    "publications": "Publications",
+    "publications": "Posts",
     "comments_tab": "Comments",
     "saved": "Saved",
     "sort_newest": "Newest",
@@ -106,7 +106,10 @@
     "sort_most_comments": "Most Comments",
     "sort_best": "Best Rated",
     "loading": "Loading...",
-    "edit_button": "Edit Profile"
+    "edit_button": "Edit Profile",
+    "no_posts": "You currently don't have any posts",
+    "no_comments": "You currently don't have any comments",
+    "no_saved": "You currently don't have any saved items"
   },
   "edit_profile": {
     "title": "Edit Profile",
