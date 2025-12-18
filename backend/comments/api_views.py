@@ -553,16 +553,8 @@ class CommentSaveView(APIView):
         }
     )
     def post(self, request, pk):
-        if request.data:
-            return Response(
-                {'detail': 'This endpoint does not accept a request body.'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-        
-
         comment = get_object_or_404(Comment, pk=pk)
         user = request.user
-
 
         if user in comment.saved_by.all():
             comment.saved_by.remove(user)

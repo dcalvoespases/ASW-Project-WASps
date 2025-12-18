@@ -12,7 +12,7 @@ interface CommentsTabProps {
   isLoading: boolean;
   onPostClick: (postId: number) => void;
   onCommentsUpdate?: (comments: Comment[]) => void;
-  onCommentSaved?: () => void;
+  onCommentSaved?: (comment: Comment, isSaved: boolean) => void;
   onRefresh?: () => void;
 }
 
@@ -35,6 +35,7 @@ export const CommentsTab = ({
 
   // ========== MANEJADORES ==========
   const handleDelete = (commentId: number) => {
+    const scrollPos = window.scrollY;
     const updatedComments = localComments.filter(
       comment => comment.id !== commentId
     );
@@ -43,9 +44,14 @@ export const CommentsTab = ({
     
     // Refrescar para actualizar contadores en el perfil
     onRefresh?.();
+
+    requestAnimationFrame(() => {
+      window.scrollTo(0, scrollPos);
+    });
   };
 
   const handleEdit = (commentId: number, newContent: string) => {
+    const scrollPos = window.scrollY;
     const updatedComments = localComments.map(c =>
       c.id === commentId ? { ...c, content: newContent } : c
     );
@@ -54,38 +60,53 @@ export const CommentsTab = ({
     
     // Refrescar si es necesario
     onRefresh?.();
+
+    requestAnimationFrame(() => {
+      window.scrollTo(0, scrollPos);
+    });
   };
 
-  const handleSave = async (commentId: number) => {
+  const handleSave = (commentId: number) => {
     const scrollPos = window.scrollY;
-    try {
-      await commentService.saveComment(commentId);
-      
-      // Actualizar estado local de forma optimista
-      const updatedComments = localComments.map(c =>
-        c.id === commentId ? { ...c, is_saved: !c.is_saved } : c
-      );
-      setLocalComments(updatedComments);
-      onCommentsUpdate?.(updatedComments);
-      
-      // Notificar al padre para que refresque la pestaña de Saved si es necesario
-      onCommentSaved?.();
-      
-      // Refrescar perfil si es necesario
-      onRefresh?.();
+    const comment = localComments.find(c => c.id === commentId);
+    if (!comment) return;
 
-      requestAnimationFrame(() => {
-        window.scrollTo(0, scrollPos);
-      });
-    } catch (error) {
-      console.error('Error saving comment:', error);
-    }
+    const newSavedStatus = !comment.is_saved;
+
+    // Actualizar estado local de forma optimista
+    const updatedComments = localComments.map(c =>
+      c.id === commentId ? { ...c, is_saved: newSavedStatus } : c
+    );
+    setLocalComments(updatedComments);
+    onCommentsUpdate?.(updatedComments);
+    
+    // Notificar al padre para que refresque la pestaña de Saved si es necesario
+    onCommentSaved?.(comment, newSavedStatus);
+    
+    // Refrescar perfil si es necesario
+    onRefresh?.();
+
+    requestAnimationFrame(() => {
+      window.scrollTo(0, scrollPos);
+    });
   };
 
   const handleCommentCreated = (newComment: Comment) => {
     const updatedComments = [newComment, ...localComments];
     setLocalComments(updatedComments);
     onCommentsUpdate?.(updatedComments);
+    
+    // Refrescar contadores del perfil
+    onRefresh?.();
+  };
+
+  const handleVote = () => {
+    const scrollPos = window.scrollY;
+    // Solo refrescamos para actualizar contadores globales
+    onRefresh?.();
+    requestAnimationFrame(() => {
+      window.scrollTo(0, scrollPos);
+    });
   };
 
   // ========== RENDER ==========
@@ -117,11 +138,13 @@ export const CommentsTab = ({
           onDelete={handleDelete}
           onEdit={handleEdit}
           onSave={handleSave}
+          onVote={handleVote}
           onPostClick={(postId) => {
             navigate(`/posts/${postId}`);
             onPostClick(postId);
           }}
           onCommentCreated={handleCommentCreated}
+          showReplies={true}
         />
       ))}
     </div>

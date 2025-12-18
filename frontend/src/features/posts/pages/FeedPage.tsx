@@ -6,6 +6,7 @@ import { PostCard } from '../components/PostCard';
 import { useTranslation } from 'react-i18next';
 import { CommentsGlobalList } from '@/features/comments/pages/CommentsGlobalList';
 import { useCommentsManager } from '@/features/comments/hooks/useCommentsManager';
+import { Comment } from '@/features/comments/types';
 import { useAuthStore } from '@/app/store';
 import '../styles/FeedPage.css';
 
@@ -202,15 +203,42 @@ export const FeedPage: React.FC = () => {
 
     // ========== MANEJADORES COMENTARIOS ==========
     const handleCommentDelete = (commentId: number) => {
+        const scrollPos = window.scrollY;
         commentsManager.removeComment(commentId);
+        requestAnimationFrame(() => {
+            window.scrollTo(0, scrollPos);
+        });
     };
 
     const handleCommentEdit = (commentId: number, newContent: string) => {
+        const scrollPos = window.scrollY;
         commentsManager.updateComment(commentId, { content: newContent });
+        requestAnimationFrame(() => {
+            window.scrollTo(0, scrollPos);
+        });
     };
 
     const handleCommentSave = (commentId: number) => {
-        console.log('Comment saved:', commentId);
+        const scrollPos = window.scrollY;
+        const findComment = (list: Comment[]): Comment | null => {
+            for (const c of list) {
+                if (c.id === commentId) return c;
+                if (c.replies) {
+                    const found = findComment(c.replies);
+                    if (found) return found;
+                }
+            }
+            return null;
+        };
+
+        const comment = findComment(commentsManager.comments);
+        if (comment) {
+            commentsManager.updateComment(commentId, { is_saved: !comment.is_saved });
+        }
+
+        requestAnimationFrame(() => {
+            window.scrollTo(0, scrollPos);
+        });
     };
 
     const handleCommentCreated = (newComment: Comment) => {
@@ -418,6 +446,10 @@ export const FeedPage: React.FC = () => {
                         onCommentDelete={handleCommentDelete}
                         onCommentEdit={handleCommentEdit}
                         onCommentSave={handleCommentSave}
+                        onCommentVote={() => {
+                            // Solo para preservar scroll si fuera necesario, 
+                            // pero CommentCard ya es optimista.
+                        }}
                         onCommentCreated={(newComment) => {
                             console.log('Nuevo comentario recibido en FeedPage:', newComment);
                             commentsManager.addComment(newComment);

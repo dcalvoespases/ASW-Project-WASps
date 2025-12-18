@@ -15,6 +15,7 @@ interface CommentsListProps {
   onCommentDelete?: (commentId: number) => void;
   onCommentEdit?: (commentId: number, newContent: string) => void;
   onCommentSave?: (commentId: number) => void;
+  onCommentVote?: (commentId: number, direction: 'up' | 'down') => void;
   onCommentCreated?: (comment: Comment) => void; // ✅ Asegurar que está aquí
 }
 
@@ -30,6 +31,7 @@ export const CommentsGlobalList = ({
   onCommentDelete,
   onCommentEdit,
   onCommentSave,
+  onCommentVote,
   onCommentCreated,
 }: CommentsListProps) => {
   const navigate = useNavigate();
@@ -66,6 +68,7 @@ export const CommentsGlobalList = ({
                   onDelete={onCommentDelete}
                   onEdit={onCommentEdit}
                   onSave={onCommentSave}
+                  onVote={onCommentVote}
                   onPostClick={handlePostClick}
                   onCommentCreated={onCommentCreated}
                   showReplies={false}

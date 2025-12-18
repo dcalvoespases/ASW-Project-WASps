@@ -65,12 +65,31 @@ export const useCommentsManager = ({
   }, [])
 
   const removeComment = useCallback((id: number) => {
-    setComments(prev => prev.filter(c => c.id !== id))
-  }, [])
+    const removeRecursive = (list: Comment[]): Comment[] => {
+      return list
+        .filter(c => c.id !== id)
+        .map(c => ({
+          ...c,
+          replies: c.replies ? removeRecursive(c.replies) : []
+        }));
+    };
+    setComments(prev => removeRecursive(prev));
+  }, []);
 
   const updateComment = useCallback((id: number, u: Partial<Comment>) => {
-    setComments(prev => prev.map(c => (c.id === id ? { ...c, ...u } : c)))
-  }, [])
+    const updateRecursive = (list: Comment[]): Comment[] => {
+      return list.map(c => {
+        if (c.id === id) {
+          return { ...c, ...u };
+        }
+        if (c.replies && c.replies.length > 0) {
+          return { ...c, replies: updateRecursive(c.replies) };
+        }
+        return c;
+      });
+    };
+    setComments(prev => updateRecursive(prev));
+  }, []);
 
   const setPageSize = (n: number) => {
     setLimit(n)

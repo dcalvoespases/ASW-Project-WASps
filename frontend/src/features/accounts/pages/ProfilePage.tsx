@@ -111,17 +111,18 @@ export const ProfilePage = () => {
 
   const isOwnProfile = currentUser?.username === username
 
-  const fetchProfile = async () => {
+  // #290 - Fetch user profile
+  const fetchProfile = async (isSilent = false) => {
     if (!username) return
 
     try {
-      setLoading(true)
+      if (!isSilent && !profile) setLoading(true)
       const profileData = await accountsService.getUserProfile(username)
       setProfile(profileData)
     } catch (err: any) {
-      setError(err.message || 'Failed to load profile')
+      if (!isSilent) setError(err.message || 'Failed to load profile')
     } finally {
-      setLoading(false)
+      if (!isSilent) setLoading(false)
     }
   }
 
@@ -220,6 +221,27 @@ export const ProfilePage = () => {
 
   const handlePostClick = (postId: number) => {
     navigate(`/posts/${postId}`)
+  }
+
+  const handleCommentSaved = (comment: Comment, isSaved: boolean) => {
+    if (isSaved) {
+      // Add to savedItems optimistically
+      const newItem: SavedItem = {
+        id: `comment-${comment.id}`,
+        type: 'comment',
+        comment: { ...comment, is_saved: true },
+        saved_at: new Date().toISOString()
+      };
+      setSavedItems(prev => sortSavedItems([newItem, ...prev], sortBy));
+    } else {
+      // Remove from savedItems optimistically
+      setSavedItems(prev => prev.filter(item => !(item.type === 'comment' && item.comment?.id === comment.id)));
+    }
+    
+    // Still fetch from backend after a short delay to ensure persistence and correct data
+    setTimeout(() => {
+      fetchSavedItems();
+    }, 500);
   }
 
   if (loading && !profile) {
@@ -321,7 +343,7 @@ export const ProfilePage = () => {
             onPostSaved={() => fetchSavedItems()}
             savedItems={savedItems}
             onSavedUpdate={setSavedItems}
-            onRefresh={() => fetchProfile()}
+            onRefresh={() => fetchProfile(true)}
           />
         )}
         {activeTab === 'comments' && (
@@ -330,8 +352,8 @@ export const ProfilePage = () => {
             isLoading={commentsLoading}
             onPostClick={handlePostClick}
             onCommentsUpdate={setComments}
-            onCommentSaved={() => fetchSavedItems()}
-            onRefresh={() => fetchProfile()}
+            onCommentSaved={handleCommentSaved}
+            onRefresh={() => fetchProfile(true)}
           />
         )}
         {activeTab === 'saved' && (
@@ -342,9 +364,13 @@ export const ProfilePage = () => {
             onSavedUpdate={setSavedItems}
             onPostsUpdate={setPosts}
             allPosts={posts}
+            onCommentsUpdate={setComments}
+            allComments={comments}
             onRefresh={() => {
-              fetchSavedItems();
-              fetchProfile();
+              // No llamamos a fetchSavedItems aquí para evitar que los items 
+              // desguardados reaparezcan por lag del backend.
+              // La actualización local en SavedTab ya es suficiente.
+              fetchProfile(true);
             }}
           />
         )}

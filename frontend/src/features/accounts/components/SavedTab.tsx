@@ -15,13 +15,26 @@ interface SavedTabProps {
   onSavedUpdate?: (items: SavedItem[]) => void
   onPostsUpdate?: (posts: any[]) => void
   allPosts?: any[]
+  onCommentsUpdate?: (comments: any[]) => void
+  allComments?: any[]
   onRefresh?: () => void
 }
 
-export const SavedTab = ({ savedItems, isLoading, onPostClick, onSavedUpdate, onPostsUpdate, allPosts = [] }: SavedTabProps) => {
+export const SavedTab = ({ 
+  savedItems, 
+  isLoading, 
+  onPostClick, 
+  onSavedUpdate, 
+  onPostsUpdate, 
+  allPosts = [], 
+  onCommentsUpdate,
+  allComments = [],
+  onRefresh 
+}: SavedTabProps) => {
   const { t } = useTranslation()
   const [localSavedItems, setLocalSavedItems] = useState<SavedItem[]>(savedItems)
   const [localPosts, setLocalPosts] = useState<any[]>(allPosts)
+  const [localComments, setLocalComments] = useState<any[]>(allComments)
 
   // Sincronizar items locales cuando cambian desde el padre
   useEffect(() => {
@@ -32,6 +45,11 @@ export const SavedTab = ({ savedItems, isLoading, onPostClick, onSavedUpdate, on
   useEffect(() => {
     setLocalPosts(allPosts)
   }, [allPosts])
+
+  // Sincronizar comentarios locales
+  useEffect(() => {
+    setLocalComments(allComments)
+  }, [allComments])
 
   const handleVote = async (postId: number, direction: 'up' | 'down') => {
     try {
@@ -102,55 +120,55 @@ export const SavedTab = ({ savedItems, isLoading, onPostClick, onSavedUpdate, on
     }
   }
 
-  const handleCommentVote = async (commentId: number, direction: 'up' | 'down') => {
+  const handleCommentVote = async (_commentId: number, _direction: 'up' | 'down') => {
     const scrollPos = window.scrollY
-    try {
-      if (direction === 'up') {
-        await commentService.upvoteComment(commentId)
-      } else {
-        await commentService.downvoteComment(commentId)
-      }
-      // Refrescar para ver cambios
-      onRefresh?.()
-      
-      requestAnimationFrame(() => {
-        window.scrollTo(0, scrollPos)
-      })
-    } catch (error) {
-      console.error('Error voting on comment:', error)
-    }
+    // No llamamos a la API aquí porque CommentCard ya lo hace
+    // Solo refrescamos para actualizar contadores globales (karma, etc)
+    onRefresh?.()
+    
+    requestAnimationFrame(() => {
+      window.scrollTo(0, scrollPos)
+    })
   }
 
-  const handleCommentSave = async (commentId: number) => {
+  const handleCommentSave = (commentId: number) => {
     const scrollPos = window.scrollY
-    try {
-      await commentService.saveComment(commentId)
-      // Al desguardar, simplemente lo quitamos de la lista local
-      const updatedItems = localSavedItems.filter(item => !(item.type === 'comment' && item.comment?.id === commentId))
-      setLocalSavedItems(updatedItems)
-      onSavedUpdate?.(updatedItems)
-      
-      // El usuario pidió que se vuelvan a cargar
-      onRefresh?.()
+    // Al desguardar, simplemente lo quitamos de la lista local
+    const updatedItems = localSavedItems.filter(item => !(item.type === 'comment' && item.comment?.id === commentId))
+    setLocalSavedItems(updatedItems)
+    onSavedUpdate?.(updatedItems)
+    
+    // También actualizar en la lista de comentarios global si existe
+    const updatedCommentsList = localComments.map(c => 
+      c.id === commentId ? { ...c, is_saved: false } : c
+    )
+    setLocalComments(updatedCommentsList)
+    onCommentsUpdate?.(updatedCommentsList)
 
-      requestAnimationFrame(() => {
-        window.scrollTo(0, scrollPos)
-      })
-    } catch (error) {
-      console.error('Error unsaving comment:', error)
-    }
+    // El usuario pidió que se vuelvan a cargar
+    onRefresh?.()
+
+    requestAnimationFrame(() => {
+      window.scrollTo(0, scrollPos)
+    })
   }
 
   const handleCommentDelete = (commentId: number) => {
+    const scrollPos = window.scrollY
     const updatedItems = localSavedItems.filter(item => !(item.type === 'comment' && item.comment?.id === commentId))
     setLocalSavedItems(updatedItems)
     onSavedUpdate?.(updatedItems)
     
     // Refrescar para actualizar contadores en el perfil
     onRefresh?.()
+
+    requestAnimationFrame(() => {
+      window.scrollTo(0, scrollPos)
+    })
   }
 
   const handleCommentEdit = (commentId: number, newContent: string) => {
+    const scrollPos = window.scrollY
     const updatedItems = localSavedItems.map(item => {
       if (item.type === 'comment' && item.comment?.id === commentId) {
         return { ...item, comment: { ...item.comment, content: newContent } }
@@ -162,6 +180,10 @@ export const SavedTab = ({ savedItems, isLoading, onPostClick, onSavedUpdate, on
     
     // Opcional: refrescar si la edición afecta algo global
     onRefresh?.()
+
+    requestAnimationFrame(() => {
+      window.scrollTo(0, scrollPos)
+    })
   }
 
   if (isLoading && (!localSavedItems || localSavedItems.length === 0)) {
@@ -206,6 +228,16 @@ export const SavedTab = ({ savedItems, isLoading, onPostClick, onSavedUpdate, on
                 onEdit={handleCommentEdit}
                 onPostClick={onPostClick}
                 postId={item.comment.post}
+                onCommentCreated={(newComment) => {
+                  // Actualizar la lista de comentarios local para que aparezca en la otra pestaña
+                  const updatedComments = [newComment, ...localComments];
+                  setLocalComments(updatedComments);
+                  onCommentsUpdate?.(updatedComments);
+                  
+                  // Refrescar contadores del perfil
+                  onRefresh?.();
+                }}
+                showReplies={true}
               />
             </div>
           )

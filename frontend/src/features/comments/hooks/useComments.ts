@@ -33,19 +33,30 @@ export const useComments = (postId: number | undefined) => {
   }, [refetch]);
 
   const removeComment = useCallback((commentId: number) => {
-    setComments(prevComments =>
-      prevComments.filter(c => c.id !== commentId)
-    );
+    const removeRecursive = (list: Comment[]): Comment[] => {
+      return list
+        .filter(c => c.id !== commentId)
+        .map(c => ({
+          ...c,
+          replies: c.replies ? removeRecursive(c.replies) : []
+        }));
+    };
+    setComments(prevComments => removeRecursive(prevComments));
   }, []);
 
   const updateComment = useCallback((commentId: number, updates: Partial<Comment>) => {
-    setComments(prevComments =>
-      prevComments.map(c =>
-        c.id === commentId
-          ? { ...c, ...updates }
-          : c
-      )
-    );
+    const updateRecursive = (list: Comment[]): Comment[] => {
+      return list.map(c => {
+        if (c.id === commentId) {
+          return { ...c, ...updates };
+        }
+        if (c.replies && c.replies.length > 0) {
+          return { ...c, replies: updateRecursive(c.replies) };
+        }
+        return c;
+      });
+    };
+    setComments(prevComments => updateRecursive(prevComments));
   }, []);
 
   const addComment = useCallback((newComment: Comment) => {

@@ -7,6 +7,7 @@ import { PostCard } from '../components/PostCard';
 import { useComments } from '@/features/comments/hooks/useComments';
 import { CommentCard } from '@/features/comments/components/CommentCard';
 import { CommentForm } from '@/features/comments/components/CommentForm';
+import { Comment } from '@/features/comments/types';
 import { useTranslation } from 'react-i18next';
 import '../styles/FeedPage.css';
 
@@ -119,15 +120,43 @@ export const PostDetailPage: React.FC = () => {
     };
 
     const handleCommentDelete = (commentId: number) => {
+        const scrollPos = window.scrollY;
         removeComment(commentId);
+        requestAnimationFrame(() => {
+            window.scrollTo(0, scrollPos);
+        });
     };
 
     const handleCommentEdit = (commentId: number, newContent: string) => {
+        const scrollPos = window.scrollY;
         updateComment(commentId, { content: newContent });
+        requestAnimationFrame(() => {
+            window.scrollTo(0, scrollPos);
+        });
     };
 
     const handleCommentSave = (commentId: number) => {
-        console.log('Comment saved:', commentId);
+        const scrollPos = window.scrollY;
+        // Encontrar el comentario para saber su estado actual
+        const findComment = (list: Comment[]): Comment | null => {
+            for (const c of list) {
+                if (c.id === commentId) return c;
+                if (c.replies) {
+                    const found = findComment(c.replies);
+                    if (found) return found;
+                }
+            }
+            return null;
+        };
+
+        const comment = findComment(comments);
+        if (comment) {
+            updateComment(commentId, { is_saved: !comment.is_saved });
+        }
+
+        requestAnimationFrame(() => {
+            window.scrollTo(0, scrollPos);
+        });
     };
 
     if (loading) return <div className="loading">{t('common.loading')}</div>;
@@ -175,6 +204,7 @@ export const PostDetailPage: React.FC = () => {
                             onDelete={handleCommentDelete}
                             onEdit={handleCommentEdit}
                             onSave={handleCommentSave}
+                            onVote={() => {}}
                             onPostClick={() => navigate(`/posts/${post.id}`)}
                             onCommentCreated={refetchComments}
                             showReplies={true}

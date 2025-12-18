@@ -1,7 +1,7 @@
 import { Comment } from '../types';
 import { commentService } from '../services/commentService';
 import { useAuthStore } from '@/app/store';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { TimeAgo } from '@/shared/components/TimeAgo';
@@ -14,6 +14,7 @@ interface CommentItemProps {
   onDelete?: (commentId: number) => void;
   onEdit?: (commentId: number, newContent: string) => void;
   onSave?: (commentId: number) => void;
+  onVote?: (commentId: number, direction: 'up' | 'down') => void;
   postTitle?: string;
   postId?: number;
   onPostClick?: (postId: number) => void;
@@ -26,6 +27,7 @@ export const CommentCard = ({
   onDelete,
   onEdit,
   onSave,
+  onVote,
   postTitle,
   postId,
   onPostClick,
@@ -43,20 +45,57 @@ export const CommentCard = ({
   const [downvotesCount, setDownvotesCount] = useState(comment.downvotes_count);
   const [userVote, setUserVote] = useState(comment.user_vote);
   const [isSavedLocal, setIsSavedLocal] = useState(comment.is_saved);
+  const [localReplies, setLocalReplies] = useState<Comment[]>(comment.replies || []);
+  const prevCommentRef = useRef(comment);
 
   const { user } = useAuthStore();
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { commentRef} = useScrollPreservation(comment.id);
   
-  // Sincronizar estado local si las props cambian
+  // Sincronizar estado local si las props cambian de verdad
   useEffect(() => {
-    setUpvotesCount(comment.upvotes_count);
-    setDownvotesCount(comment.downvotes_count);
-    setUserVote(comment.user_vote);
-    setIsSavedLocal(comment.is_saved);
-    setEditContent(comment.content);
-    setAvatarLoaded(!!comment.user?.avatar_url);
+    const hasIdChanged = prevCommentRef.current.id !== comment.id;
+    
+    if (hasIdChanged) {
+      // Si el ID cambia, reseteamos todo al nuevo comentario
+      setUpvotesCount(comment.upvotes_count);
+      setDownvotesCount(comment.downvotes_count);
+      setUserVote(comment.user_vote);
+      setIsSavedLocal(comment.is_saved);
+      setEditContent(comment.content);
+      setAvatarLoaded(!!comment.user?.avatar_url);
+      setLocalReplies(comment.replies || []);
+    } else {
+      // Si el ID es el mismo, actualizamos cada campo SOLO si ha cambiado en las props
+      // Y si es diferente de nuestro estado local (para no machacar cambios optimistas)
+      
+      if (comment.content !== prevCommentRef.current.content) {
+        setEditContent(comment.content);
+      }
+      
+      if (comment.is_saved !== prevCommentRef.current.is_saved) {
+        setIsSavedLocal(comment.is_saved);
+      }
+
+      // Para los votos, solo actualizamos si el valor de la prop ha cambiado respecto a la prop anterior
+      // Esto indica que ha habido un cambio externo real (ej. refresco de página o actualización de otro componente)
+      if (comment.user_vote !== prevCommentRef.current.user_vote) {
+        setUserVote(comment.user_vote);
+      }
+      if (comment.upvotes_count !== prevCommentRef.current.upvotes_count) {
+        setUpvotesCount(comment.upvotes_count);
+      }
+      if (comment.downvotes_count !== prevCommentRef.current.downvotes_count) {
+        setDownvotesCount(comment.downvotes_count);
+      }
+
+      if (comment.replies !== prevCommentRef.current.replies) {
+        setLocalReplies(comment.replies || []);
+      }
+    }
+    
+    prevCommentRef.current = comment;
   }, [comment, postTitle]);
 
   // ========== VOTACIÓN ==========
@@ -89,6 +128,7 @@ export const CommentCard = ({
 
     try {
       await commentService.upvoteComment(comment.id);
+      onVote?.(comment.id, 'up');
     } catch (error) {
       console.error('Error upvoting:', error);
       setUserVote(previousVote);
@@ -126,6 +166,7 @@ export const CommentCard = ({
 
     try {
       await commentService.downvoteComment(comment.id);
+      onVote?.(comment.id, 'down');
     } catch (error) {
       console.error('Error downvoting:', error);
       setUserVote(previousVote);
@@ -218,6 +259,8 @@ export const CommentCard = ({
 
   const handleReplySuccess = (newReply: Comment) => {
     setIsReplyingTo(false);
+    // Añadir a respuestas locales para feedback inmediato
+    setLocalReplies(prev => [newReply, ...prev]);
     // Propagamos hacia arriba inmediatamente
     if (onCommentCreated) {
       onCommentCreated(newReply);
@@ -464,9 +507,9 @@ export const CommentCard = ({
         </div>
       )}
 
-      {showReplies && comment.replies && comment.replies.length > 0 && (
+      {showReplies && localReplies && localReplies.length > 0 && (
         <div className={styles.repliesSection}>
-          {comment.replies.map((reply) => (
+          {localReplies.map((reply) => (
             <CommentCard 
               key={reply.id} 
               comment={reply}
