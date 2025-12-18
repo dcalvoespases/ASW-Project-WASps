@@ -281,18 +281,18 @@ class AllCommentsListView(generics.ListCreateAPIView):
                 return Response({'detail': 'Invalid page parameter; must be a positive integer'}, status=status.HTTP_400_BAD_REQUEST)
 
         qs_or_list = self.get_queryset()
+        total_count = len(qs_or_list) if isinstance(qs_or_list, list) else qs_or_list.count()
 
         start = (page_int - 1) * limit_int
         end = start + limit_int
 
-        if isinstance(qs_or_list, list):
-            page_slice = qs_or_list[start:end]
-        else:
-
-            page_slice = qs_or_list[start:end]
+        page_slice = qs_or_list[start:end]
 
         serializer = self.get_serializer(page_slice, many=True)
-        return Response(serializer.data)
+        return Response({
+            'count': total_count,
+            'results': serializer.data
+        })
 
     @extend_schema(
         summary="Reply a comment",
