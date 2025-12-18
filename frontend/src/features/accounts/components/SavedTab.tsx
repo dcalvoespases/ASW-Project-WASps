@@ -7,6 +7,8 @@ import { postsService } from '@/features/posts/services/posts.service'
 import { CommentCard } from '@/features/comments/components/CommentCard'
 import { commentService } from '@/features/comments/services/commentService'
 
+import { Comment } from '@/features/comments/types'
+
 interface SavedTabProps {
   savedItems: SavedItem[]
   isLoading: boolean
@@ -14,12 +16,25 @@ interface SavedTabProps {
   onSavedUpdate?: (items: SavedItem[]) => void
   onPostsUpdate?: (posts: any[]) => void
   allPosts?: any[]
+  onCommentsUpdate?: (comments: Comment[]) => void
+  allComments?: Comment[]
   onRefresh?: () => void
 }
 
-export const SavedTab = ({ savedItems, isLoading, onPostClick, onSavedUpdate, onPostsUpdate, allPosts = [], onRefresh }: SavedTabProps) => {
+export const SavedTab = ({ 
+  savedItems, 
+  isLoading, 
+  onPostClick, 
+  onSavedUpdate, 
+  onPostsUpdate, 
+  allPosts = [], 
+  onCommentsUpdate,
+  allComments = [],
+  onRefresh 
+}: SavedTabProps) => {
   const [localSavedItems, setLocalSavedItems] = useState<SavedItem[]>(savedItems)
   const [localPosts, setLocalPosts] = useState<any[]>(allPosts)
+  const [localComments, setLocalComments] = useState<Comment[]>(allComments)
 
   // Sincronizar items locales cuando cambian desde el padre
   useEffect(() => {
@@ -30,6 +45,11 @@ export const SavedTab = ({ savedItems, isLoading, onPostClick, onSavedUpdate, on
   useEffect(() => {
     setLocalPosts(allPosts)
   }, [allPosts])
+
+  // Sincronizar comentarios locales
+  useEffect(() => {
+    setLocalComments(allComments)
+  }, [allComments])
 
   const handleVote = async (postId: number, direction: 'up' | 'down') => {
     let post = localSavedItems.find(i => i.type === 'post' && i.post?.id === postId)?.post;
@@ -95,6 +115,13 @@ export const SavedTab = ({ savedItems, isLoading, onPostClick, onSavedUpdate, on
       setLocalSavedItems(updatedItems)
       onSavedUpdate?.(updatedItems)
 
+      // Actualizar estado global de posts
+      const updatedPostsList = localPosts.map(p => 
+        p.id === postId ? { ...p, is_saved: false } : p
+      )
+      setLocalPosts(updatedPostsList)
+      onPostsUpdate?.(updatedPostsList)
+
       // El usuario pidió que se vuelvan a cargar
       onRefresh?.()
 
@@ -134,6 +161,13 @@ export const SavedTab = ({ savedItems, isLoading, onPostClick, onSavedUpdate, on
       const updatedItems = localSavedItems.filter(item => !(item.type === 'comment' && item.comment?.id === commentId))
       setLocalSavedItems(updatedItems)
       onSavedUpdate?.(updatedItems)
+
+      // Actualizar estado global de comentarios
+      const updatedCommentsList = localComments.map(c => 
+        c.id === commentId ? { ...c, is_saved: false } : c
+      )
+      setLocalComments(updatedCommentsList)
+      onCommentsUpdate?.(updatedCommentsList)
 
       // El usuario pidió que se vuelvan a cargar
       onRefresh?.()

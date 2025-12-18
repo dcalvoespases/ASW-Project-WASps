@@ -344,6 +344,8 @@ export const ProfilePage = () => {
             onPostClick={handlePostClick}
             onCommentsUpdate={setComments}
             onCommentSaved={() => fetchSavedItems()}
+            savedItems={savedItems}
+            onSavedUpdate={setSavedItems}
             onRefresh={() => fetchProfile()}
           />
         )}
@@ -355,6 +357,8 @@ export const ProfilePage = () => {
             onSavedUpdate={setSavedItems}
             onPostsUpdate={setPosts}
             allPosts={posts}
+            onCommentsUpdate={setComments}
+            allComments={comments}
             onRefresh={() => {
               fetchSavedItems();
               fetchProfile();

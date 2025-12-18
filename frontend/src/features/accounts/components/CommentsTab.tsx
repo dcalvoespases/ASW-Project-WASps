@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import styles from '../styles/ProfilePage.module.css';
 import { CommentCard } from '@/features/comments/components/CommentCard';
 import { Comment } from '@/features/comments/types';
+import { SavedItem } from '../types';
 import { useNavigate } from 'react-router-dom';
 import { commentService } from '@/features/comments/services/commentService';
 
@@ -11,6 +12,8 @@ interface CommentsTabProps {
   onPostClick: (postId: number) => void;
   onCommentsUpdate?: (comments: Comment[]) => void;
   onCommentSaved?: () => void;
+  savedItems?: SavedItem[];
+  onSavedUpdate?: (items: SavedItem[]) => void;
   onRefresh?: () => void;
 }
 
@@ -20,6 +23,8 @@ export const CommentsTab = ({
   onPostClick,
   onCommentsUpdate,
   onCommentSaved,
+  savedItems = [],
+  onSavedUpdate,
   onRefresh,
 }: CommentsTabProps) => {
   const [localComments, setLocalComments] = useState<Comment[]>(comments);
@@ -71,6 +76,26 @@ export const CommentsTab = ({
       );
       setLocalComments(updatedComments);
       onCommentsUpdate?.(updatedComments);
+
+      // Optimistic update for savedItems
+      const updatedComment = updatedComments.find(c => c.id === commentId);
+      if (updatedComment) {
+        if (updatedComment.is_saved) {
+             const exists = savedItems.some(item => item.comment?.id === commentId);
+             if (!exists) {
+                 const newSavedItem: SavedItem = {
+                     id: `saved_comment_${commentId}`,
+                     comment: updatedComment,
+                     type: 'comment',
+                     saved_at: new Date().toISOString()
+                 };
+                 onSavedUpdate?.([...savedItems, newSavedItem]);
+             }
+        } else {
+             const filteredSaved = savedItems.filter(item => item.comment?.id !== commentId);
+             onSavedUpdate?.(filteredSaved);
+        }
+      }
 
       // Notificar al padre para que refresque la pestaña de Saved si es necesario
       onCommentSaved?.();

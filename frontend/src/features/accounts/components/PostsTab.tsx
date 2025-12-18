@@ -99,20 +99,23 @@ export const PostsTab = ({ posts, isLoading, onPostClick, onPostsUpdate, onPostS
       // Sincronizar con saved items
       if (updatedPost.is_saved) {
         // Si se guardó, verificar si ya existe en saved
-        const exists = savedItems.some(item => item.post.id === postId)
+        const exists = savedItems.some(item => item.post?.id === postId)
         if (!exists) {
           const newSavedItem = {
             id: `saved_${postId}`,
             post: updatedPost,
+            type: 'post',
             saved_at: new Date().toISOString()
           }
           onSavedUpdate?.([...savedItems, newSavedItem])
         }
       } else {
         // Si se desgurdó, remover de saved items
-        const filteredSaved = savedItems.filter(item => item.post.id !== postId)
+        const filteredSaved = savedItems.filter(item => item.post?.id !== postId)
         onSavedUpdate?.(filteredSaved)
       }
+      
+      onPostSaved?.()
 
       requestAnimationFrame(() => {
         window.scrollTo(0, scrollPos)
