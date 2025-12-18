@@ -240,7 +240,6 @@ export const ProfilePage = () => {
       <ProfileHeader 
         profile={profile} 
         isOwnProfile={isOwnProfile} 
-        onEditClick={() => navigate(`/users/${username}/edit`)}
         postsCount={posts.length}
         commentsCount={comments.length}
       />

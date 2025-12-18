@@ -106,7 +106,10 @@
     "sort_most_comments": "Más comentados",
     "sort_best": "Mejor votado",
     "loading": "Cargando...",
-    "edit_button": "Editar Perfil"
+    "edit_button": "Editar Perfil",
+    "no_posts": "Actualmente no dispones de posts",
+    "no_comments": "Actualmente no dispones de comentarios",
+    "no_saved": "Actualmente no dispones de guardados"
   },
   "edit_profile": {
     "title": "Editar Perfil",
