@@ -3,9 +3,7 @@ import { UserProfile, UpdateProfileData, UserPost, UserComment, SavedItem } from
 import { buildMediaUrl } from '../utils/urlHelpers'
 
 export const accountsService = {
-  /**
-   * #285 - Fetch user profile
-   */
+
   getUserProfile: async (username: string): Promise<UserProfile> => {
     const response = await api.get<UserProfile>(`/users/${username}/`)
     const profile = response.data
@@ -21,24 +19,18 @@ export const accountsService = {
     return profile
   },
 
-  /**
-   * #285 - Update user profile (PUT /api/users/{username}/)
-   */
+
   updateProfile: async (username: string, data: UpdateProfileData): Promise<UserProfile> => {
     const formData = new FormData()
     
-    if (data.name) formData.append('name', data.name)
-    if (data.bio) formData.append('bio', data.bio)
+    if (data.name !== undefined) formData.append('name', data.name || '')
+    if (data.bio !== undefined) formData.append('bio', data.bio || '')
     if (data.avatar) formData.append('avatar', data.avatar)
     if (data.banner) formData.append('banner', data.banner)
     if (data.clear_avatar) formData.append('clear_avatar', 'true')
     if (data.clear_banner) formData.append('clear_banner', 'true')
 
-    const response = await api.put<UserProfile>(`/users/${username}/`, formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
-    })
+    const response = await api.put<UserProfile>(`/users/${username}/`, formData)
     
     // Construir URLs completas para las imágenes
     const profile = response.data
@@ -52,9 +44,6 @@ export const accountsService = {
     return profile
   },
 
-  /**
-   * #290 - Fetch user's posts (GET /api/users/{username}/posts/)
-   */
   getUserPosts: async (username: string): Promise<UserPost[]> => {
     const response = await api.get<{ results: UserPost[] }>(`/users/${username}/posts/`)
     const posts = response.data.results || []
@@ -70,9 +59,7 @@ export const accountsService = {
     }))
   },
 
-  /**
-   * #291 - Fetch user's comments (GET /api/users/{username}/comments/)
-   */
+
   getUserComments: async (username: string): Promise<UserComment[]> => {
     const response = await api.get<{ results: UserComment[] }>(`/users/${username}/comments/`)
     const comments = response.data.results || []
@@ -87,10 +74,6 @@ export const accountsService = {
     }))
   },
 
-  /**
-   * #292 - Fetch user's saved items (GET /api/users/{username}/saved/)
-   * Only available when viewing own profile
-   */
   getUserSavedItems: async (username: string): Promise<SavedItem[]> => {
     const response = await api.get<{ saved_posts: any[] }>(`/users/${username}/saved/`)
     // El backend retorna array de posts, convertimos a SavedItem
@@ -109,16 +92,12 @@ export const accountsService = {
     }))
   },
 
-  /**
-   * Vote on a comment (POST /api/comments/{id}/vote/)
-   */
+
   voteComment: async (commentId: number, direction: 'up' | 'down'): Promise<void> => {
     await api.post(`/comments/${commentId}/vote/`, { direction })
   },
 
-  /**
-   * Delete a comment (DELETE /api/comments/{id}/)
-   */
+
   deleteComment: async (commentId: number): Promise<void> => {
     await api.delete(`/comments/${commentId}/`)
   },

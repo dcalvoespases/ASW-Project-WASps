@@ -1,253 +1,263 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuthStore } from '@/app/store'
-import styles from '../styles/EditProfilePage.module.css'
-import { UserProfile } from '../types'
 import { accountsService } from '../services/accountsService'
+import '../styles/EditProfilePage.css'
 
 export const EditProfilePage = () => {
+  const { username } = useParams<{ username: string }>()
   const navigate = useNavigate()
   const currentUser = useAuthStore(state => state.user)
   const { t } = useTranslation()
 
-  const [formData, setFormData] = useState({
-    name: '',
-    bio: '',
-  })
+  const [name, setName] = useState('')
+  const [bio, setBio] = useState('')
   const [avatarFile, setAvatarFile] = useState<File | null>(null)
   const [bannerFile, setBannerFile] = useState<File | null>(null)
-  const [clearAvatar, setClearAvatar] = useState(false)
-  const [clearBanner, setClearBanner] = useState(false)
   const [avatarPreview, setAvatarPreview] = useState<string>('')
   const [bannerPreview, setBannerPreview] = useState<string>('')
   const [loading, setLoading] = useState(true)
-  const [submitting, setSubmitting] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
 
-  // Fetch user profile
+  // Cargar perfil
   useEffect(() => {
     if (!currentUser?.username) {
       navigate('/login')
       return
     }
 
-    const fetchProfile = async () => {
+    if (currentUser.username !== username) {
+      navigate(`/users/${currentUser.username}`)
+      return
+    }
+
+    const loadProfile = async () => {
       try {
         setLoading(true)
-        const profileData = await accountsService.getUserProfile(currentUser.username)
-        setFormData({
-          name: profileData.name || '',
-          bio: profileData.bio || '',
-        })
-        if (profileData.avatar_url) {
-          setAvatarPreview(profileData.avatar_url)
+        const profile = await accountsService.getUserProfile(username || '')
+        setName(profile.name || '')
+        setBio(profile.bio || '')
+        if (profile.avatar_url) {
+          setAvatarPreview(profile.avatar_url)
         }
-        if (profileData.banner_url) {
-          setBannerPreview(profileData.banner_url)
+        if (profile.banner_url) {
+          setBannerPreview(profile.banner_url)
         }
+        setError('')
       } catch (err: any) {
-        setError(err.message || t('edit_profile.failed_to_load'))
+        setError(t('edit_profile.failed_to_load'))
       } finally {
         setLoading(false)
       }
     }
 
-    fetchProfile()
-  }, [currentUser, navigate, t])
+    loadProfile()
+  }, [username, currentUser, navigate, t])
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>, type: 'avatar' | 'banner') => {
     const file = e.target.files?.[0]
     if (!file) return
 
-    if (type === 'avatar') {
-      setAvatarFile(file)
-      const reader = new FileReader()
-      reader.onload = () => {
-        setAvatarPreview(reader.result as string)
+    const reader = new FileReader()
+    reader.onload = () => {
+      const preview = reader.result as string
+      if (type === 'avatar') {
+        setAvatarFile(file)
+        setAvatarPreview(preview)
+      } else {
+        setBannerFile(file)
+        setBannerPreview(preview)
       }
-      reader.readAsDataURL(file)
-    } else {
-      setBannerFile(file)
-      const reader = new FileReader()
-      reader.onload = () => {
-        setBannerPreview(reader.result as string)
-      }
-      reader.readAsDataURL(file)
     }
+    reader.readAsDataURL(file)
   }
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target
-    setFormData(prev => ({
-      ...prev,
-      [name]: value,
-    }))
+  const handleClearAvatar = () => {
+    setAvatarFile(null)
+    setAvatarPreview('')
+    const fileInput = document.getElementById('avatar') as HTMLInputElement
+    if (fileInput) fileInput.value = ''
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleClearBanner = () => {
+    setBannerFile(null)
+    setBannerPreview('')
+    const fileInput = document.getElementById('banner') as HTMLInputElement
+    if (fileInput) fileInput.value = ''
+  }
+
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!currentUser?.username) return
 
     try {
-      setSubmitting(true)
-      setError(null)
+      setSaving(true)
+      setError('')
 
-      const updateData = new FormData()
-      updateData.append('name', formData.name)
-      updateData.append('bio', formData.bio)
-
-      if (avatarFile) {
-        updateData.append('avatar', avatarFile)
+      const updateData = {
+        name,
+        bio,
+        ...(avatarFile && { avatar: avatarFile }),
+        ...(bannerFile && { banner: bannerFile }),
       }
 
-      if (bannerFile) {
-        updateData.append('banner', bannerFile)
-      }
+      await accountsService.updateProfile(currentUser.username, updateData)
 
-      if (clearAvatar) {
-        updateData.append('clear_avatar', 'true')
-      }
-
-      if (clearBanner) {
-        updateData.append('clear_banner', 'true')
-      }
-
-      await accountsService.updateProfile(currentUser.username, updateData as any)
-      navigate(`/profile/${currentUser.username}`)
+      navigate(`/users/${currentUser.username}`)
     } catch (err: any) {
+      console.error('Error updating profile:', err)
       setError(err.message || t('edit_profile.failed_to_update'))
     } finally {
-      setSubmitting(false)
+      setSaving(false)
     }
   }
 
+  const handleCancel = () => {
+    navigate(`/users/${currentUser?.username}`)
+  }
+
   if (loading) {
-    return <div className={styles.container}>{t('common.loading')}</div>
+    return <div className="create-post-container" style={{ textAlign: 'center', padding: '2rem' }}>{t('common.loading')}</div>
   }
 
   return (
-    <div className={styles.container}>
-      <div className={styles.formContainer}>
-        <h1 className={styles.title}>{t('edit_profile.title')}</h1>
+    <div className="create-post-container">
+      <h1 style={{ marginBottom: '2rem', fontSize: '2rem', fontWeight: 'bold' }}>{t('edit_profile.title')}</h1>
 
-        {error && <div className={styles.errorMessage}>{error}</div>}
+      {error && (
+        <div className="error-message">
+          {error}
+        </div>
+      )}
 
-        <form onSubmit={handleSubmit}>
-          {/* Name */}
-          <div className={styles.formGroup}>
-            <label htmlFor="name" className={styles.label}>
-              {t('edit_profile.display_name')}
-            </label>
+      <form onSubmit={handleSave}>
+        <div className="form-group">
+          <label htmlFor="name">{t('edit_profile.display_name')}</label>
+          <input
+            id="name"
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder={t('edit_profile.display_name')}
+            maxLength={150}
+            className="form-input"
+          />
+          <p className="form-help-text">{t('edit_profile.display_name_help')}</p>
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="bio">{t('edit_profile.bio')}</label>
+          <textarea
+            id="bio"
+            value={bio}
+            onChange={(e) => setBio(e.target.value)}
+            placeholder={t('edit_profile.bio_placeholder')}
+            maxLength={500}
+            className="form-textarea"
+          />
+          <p className="form-help-text">{bio.length}/500 {t('edit_profile.characters')}</p>
+        </div>
+
+        <div className="form-group">
+          <label>{t('edit_profile.avatar')}</label>
+          {avatarPreview && (
+            <div className="profile-preview-container">
+              <img 
+                src={avatarPreview} 
+                alt="Avatar preview" 
+                className="profile-preview avatar-preview"
+              />
+              <p className="preview-label">{t('edit_profile.avatar_preview')}</p>
+            </div>
+          )}
+          <div className="file-input-wrapper">
             <input
-              type="text"
-              id="name"
-              name="name"
-              value={formData.name}
-              onChange={handleInputChange}
-              className={styles.input}
-              maxLength={150}
-            />
-          </div>
-
-          {/* Bio */}
-          <div className={styles.formGroup}>
-            <label htmlFor="bio" className={styles.label}>
-              {t('edit_profile.bio')}
-            </label>
-            <textarea
-              id="bio"
-              name="bio"
-              value={formData.bio}
-              onChange={handleInputChange}
-              className={`${styles.input} ${styles.textarea}`}
-              maxLength={500}
-            />
-            <p className={styles.formHelpText}>{t('edit_profile.character_count', { current: formData.bio.length, max: 500 })}</p>
-          </div>
-
-          {/* Avatar */}
-          <div className={styles.formGroup}>
-            <label htmlFor="avatar" className={styles.label}>
-              {t('edit_profile.avatar')}
-            </label>
-            {avatarPreview && (
-              <div className={styles.currentImagePreview}>
-                <img src={avatarPreview} alt="Avatar actual" className={styles.avatarPreviewSmall} />
-                <span className={styles.previewLabel}>{t('edit_profile.avatar_preview')}</span>
-              </div>
-            )}
-            {avatarPreview && (
-              <div style={{ margin: '8px 0' }}>
-                <input
-                  type="checkbox"
-                  id="clear_avatar"
-                  checked={clearAvatar}
-                  onChange={(e) => setClearAvatar(e.target.checked)}
-                />
-                <label htmlFor="clear_avatar" style={{ display: 'inline', fontWeight: 'normal', marginLeft: '8px' }}>
-                  {t('edit_profile.clear_avatar')}
-                </label>
-              </div>
-            )}
-            <input
-              type="file"
               id="avatar"
+              type="file"
               accept="image/*"
               onChange={(e) => handleFileChange(e, 'avatar')}
-              className={styles.fileInput}
+              className="form-input"
             />
-          </div>
-
-          {/* Banner */}
-          <div className={styles.formGroup}>
-            <label htmlFor="banner" className={styles.label}>
-              {t('edit_profile.banner')}
+            <label htmlFor="avatar" className="file-input-label">
+              {t('edit_profile.select_file')}
             </label>
-            {bannerPreview && (
-              <div className={styles.currentImagePreview}>
-                <img src={bannerPreview} alt="Banner actual" className={styles.bannerPreviewSmall} />
-                <span className={styles.previewLabel}>{t('edit_profile.banner_preview')}</span>
-              </div>
-            )}
-            {bannerPreview && (
-              <div style={{ margin: '8px 0' }}>
-                <input
-                  type="checkbox"
-                  id="clear_banner"
-                  checked={clearBanner}
-                  onChange={(e) => setClearBanner(e.target.checked)}
-                />
-                <label htmlFor="clear_banner" style={{ display: 'inline', fontWeight: 'normal', marginLeft: '8px' }}>
-                  {t('edit_profile.clear_banner')}
-                </label>
-              </div>
-            )}
+          </div>
+          {avatarPreview && (
+            <div className="checkbox-group">
+              <input
+                type="checkbox"
+                id="clear-avatar"
+                onChange={handleClearAvatar}
+                className="checkbox-input"
+              />
+              <label htmlFor="clear-avatar" className="checkbox-label">
+                {t('edit_profile.clear_avatar')}
+              </label>
+            </div>
+          )}
+        </div>
+
+        <div className="form-group">
+          <label>{t('edit_profile.banner')}</label>
+          {bannerPreview && (
+            <div className="profile-preview-container">
+              <img 
+                src={bannerPreview} 
+                alt="Banner preview" 
+                className="profile-preview banner-preview"
+              />
+              <p className="preview-label">{t('edit_profile.banner_preview')}</p>
+            </div>
+          )}
+          <div className="file-input-wrapper">
             <input
-              type="file"
               id="banner"
+              type="file"
               accept="image/*"
               onChange={(e) => handleFileChange(e, 'banner')}
-              className={styles.fileInput}
+              className="form-input"
             />
+            <label htmlFor="banner" className="file-input-label">
+              {t('edit_profile.select_file')}
+            </label>
           </div>
+          {bannerPreview && (
+            <div className="checkbox-group">
+              <input
+                type="checkbox"
+                id="clear-banner"
+                onChange={handleClearBanner}
+                className="checkbox-input"
+              />
+              <label htmlFor="clear-banner" className="checkbox-label">
+                {t('edit_profile.clear_banner')}
+              </label>
+            </div>
+          )}
+        </div>
 
-          {/* Form Actions */}
-          <div className={styles.formActions}>
-            <button type="submit" className={`${styles.btn} ${styles.btnPrimary}`} disabled={submitting}>
-              💾 {submitting ? t('edit_profile.saving') : t('edit_profile.save')}
-            </button>
-            <button
-              type="button"
-              className={`${styles.btn} ${styles.btnSecondary}`}
-              onClick={() => navigate(`/profile/${currentUser?.username}`)}
-              disabled={submitting}
-            >
-              {t('edit_profile.cancel')}
-            </button>
-          </div>
-        </form>
-      </div>
+        <div className="form-actions">
+          <button
+            type="submit"
+            disabled={saving}
+            className="btn btn-primary"
+            style={{ cursor: saving ? 'not-allowed' : 'pointer', opacity: saving ? 0.6 : 1 }}
+          >
+            💾 {saving ? t('edit_profile.saving') : t('edit_profile.save')}
+          </button>
+          <button
+            type="button"
+            onClick={handleCancel}
+            disabled={saving}
+            className="btn btn-secondary"
+            style={{ cursor: saving ? 'not-allowed' : 'pointer', opacity: saving ? 0.6 : 1 }}
+          >
+            {t('edit_profile.cancel')}
+          </button>
+        </div>
+      </form>
     </div>
   )
 }

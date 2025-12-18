@@ -133,6 +133,7 @@
     "save": "Guardar cambios",
     "saving": "Guardando...",
     "character_count": "{{current}}/500",
+    "characters": "caracteres",
     "select_file": "Seleccionar archivo",
     "no_file_selected": "Ningún archivo seleccionado"
   },  "months": {

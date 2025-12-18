@@ -133,6 +133,7 @@
     "save": "Save changes",
     "saving": "Saving...",
     "character_count": "{{current}}/500",
+    "characters": "characters",
     "select_file": "Select file",
     "no_file_selected": "No file selected"
   },  "months": {
