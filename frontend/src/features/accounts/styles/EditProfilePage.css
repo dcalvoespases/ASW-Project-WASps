@@ -1,8 +1,8 @@
 /* Buttons */
 .btn {
-    padding: 12px 24px;
+    padding: 12px 32px;
     border: none;
-    border-radius: 6px;
+    border-radius: 25px;
     font-weight: 600;
     font-size: 14px;
     cursor: pointer;
@@ -42,7 +42,7 @@
     display: block;
     font-weight: 600;
     margin-bottom: 8px;
-    font-size: 14px;
+    font-size: 26px;
     color: var(--color-text-primary);
 }
 
@@ -59,7 +59,7 @@
 .form-control {
     width: 100%;
     background-color: var(--color-bg-darker, #2a2a2a);
-    border: 2px solid var(--color-border);
+    border: 2px solid var(--color-wasp-yellow);
     border-radius: 8px;
     padding: 12px;
     color: var(--color-text-primary);
@@ -67,6 +67,7 @@
     font-family: inherit;
     transition: all 0.2s;
     box-sizing: border-box;
+    box-shadow: 0 0 8px rgba(245, 184, 0, 0.3);
 }
 
 .form-input:focus,
@@ -111,10 +112,11 @@
 /* Media Container */
 .media-container {
     background-color: var(--color-bg-darker, #1a1a1a);
-    border: 2px solid var(--color-border);
+    border: 2px solid rgba(245, 184, 0, 0.25);
     border-radius: 12px;
     padding: 16px;
     margin-top: 12px;
+    box-shadow: 0 0 10px rgba(245, 184, 0, 0.2);
 }
 
 /* Profile Preview Styles */
@@ -137,8 +139,8 @@
 }
 
 .avatar-preview {
-    width: 200px;
-    height: 200px;
+    width: 160px;
+    height: 160px;
     border-radius: 50%;
     object-fit: cover;
 }
@@ -153,7 +155,7 @@
 
 .preview-label {
     margin-top: 8px;
-    font-size: 12px;
+    font-size: 10px;
     color: var(--color-text-secondary);
     font-style: italic;
 }

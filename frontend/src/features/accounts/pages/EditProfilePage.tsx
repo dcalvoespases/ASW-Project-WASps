@@ -147,13 +147,14 @@ export const EditProfilePage = () => {
     <div className="create-post-container">
       <h1 style={{ marginBottom: '2rem', fontSize: '2rem', fontWeight: 'bold' }}>{t('edit_profile.title')}</h1>
 
-      {error && (
-        <div className="error-message">
-          {error}
-        </div>
-      )}
+      <div className="edit-profile-card">
+        {error && (
+          <div className="error-message">
+            {error}
+          </div>
+        )}
 
-      <form onSubmit={handleSave}>
+        <form onSubmit={handleSave}>
         <div className="form-group">
           <label htmlFor="name">{t('edit_profile.display_name')}</label>
           <input
@@ -285,6 +286,7 @@ export const EditProfilePage = () => {
           </button>
         </div>
       </form>
+      </div>
     </div>
   )
 }
