@@ -400,6 +400,12 @@ CORS_ALLOWED_ORIGINS = [
     'https://editor.swagger.io',
     f'https://{RAILWAY_URL}',
 ]
+
+# Add additional origins from environment variable
+additional_origins = os.environ.get('CORS_ALLOWED_ORIGINS', '')
+if additional_origins:
+    CORS_ALLOWED_ORIGINS.extend([origin.strip() for origin in additional_origins.split(',') if origin.strip()])
+
 # Permitir envío de credenciales desde el frontend (cookies, Authorization header)
 CORS_ALLOW_CREDENTIALS = True
 
