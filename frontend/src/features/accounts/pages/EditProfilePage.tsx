@@ -17,6 +17,8 @@ export const EditProfilePage = () => {
   const [bannerFile, setBannerFile] = useState<File | null>(null)
   const [avatarPreview, setAvatarPreview] = useState<string>('')
   const [bannerPreview, setBannerPreview] = useState<string>('')
+  const [clearAvatarFlag, setClearAvatarFlag] = useState(false)
+  const [clearBannerFlag, setClearBannerFlag] = useState(false)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -74,18 +76,12 @@ export const EditProfilePage = () => {
     reader.readAsDataURL(file)
   }
 
-  const handleClearAvatar = () => {
-    setAvatarFile(null)
-    setAvatarPreview('')
-    const fileInput = document.getElementById('avatar') as HTMLInputElement
-    if (fileInput) fileInput.value = ''
+  const handleClearAvatarToggle = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setClearAvatarFlag(e.target.checked)
   }
 
-  const handleClearBanner = () => {
-    setBannerFile(null)
-    setBannerPreview('')
-    const fileInput = document.getElementById('banner') as HTMLInputElement
-    if (fileInput) fileInput.value = ''
+  const handleClearBannerToggle = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setClearBannerFlag(e.target.checked)
   }
 
   const handleSave = async (e: React.FormEvent) => {
@@ -96,19 +92,44 @@ export const EditProfilePage = () => {
       setSaving(true)
       setError('')
 
-      const updateData = {
-        name,
-        bio,
-        ...(avatarFile && { avatar: avatarFile }),
-        ...(bannerFile && { banner: bannerFile }),
+      const updateData = new FormData()
+      updateData.append('name', name)
+      updateData.append('bio', bio)
+
+      if (avatarFile) {
+        updateData.append('avatar', avatarFile)
+      }
+      if (bannerFile) {
+        updateData.append('banner', bannerFile)
+      }
+      if (clearAvatarFlag) {
+        updateData.append('clear_avatar', 'true')
+      }
+      if (clearBannerFlag) {
+        updateData.append('clear_banner', 'true')
       }
 
-      await accountsService.updateProfile(currentUser.username, updateData)
+      await accountsService.updateProfile(currentUser.username, updateData as any)
+
+      // Limpiar estados después de guardar exitosamente
+      if (clearAvatarFlag) {
+        setAvatarFile(null)
+        setAvatarPreview('')
+        setClearAvatarFlag(false)
+        const fileInput = document.getElementById('avatar') as HTMLInputElement
+        if (fileInput) fileInput.value = ''
+      }
+      if (clearBannerFlag) {
+        setBannerFile(null)
+        setBannerPreview('')
+        setClearBannerFlag(false)
+        const fileInput = document.getElementById('banner') as HTMLInputElement
+        if (fileInput) fileInput.value = ''
+      }
 
       navigate(`/users/${currentUser.username}`)
     } catch (err: any) {
-      console.error('Error updating profile:', err)
-      setError(err.message || t('edit_profile.failed_to_update'))
+      setError(t('edit_profile.failed_to_update'))
     } finally {
       setSaving(false)
     }
@@ -162,80 +183,86 @@ export const EditProfilePage = () => {
 
         <div className="form-group">
           <label>{t('edit_profile.avatar')}</label>
-          {avatarPreview && (
-            <div className="profile-preview-container">
-              <img 
-                src={avatarPreview} 
-                alt="Avatar preview" 
-                className="profile-preview avatar-preview"
-              />
-              <p className="preview-label">{t('edit_profile.avatar_preview')}</p>
-            </div>
-          )}
-          <div className="file-input-wrapper">
-            <input
-              id="avatar"
-              type="file"
-              accept="image/*"
-              onChange={(e) => handleFileChange(e, 'avatar')}
-              className="form-input"
-            />
-            <label htmlFor="avatar" className="file-input-label">
-              {t('edit_profile.select_file')}
-            </label>
-          </div>
-          {avatarPreview && (
-            <div className="checkbox-group">
+          <div className="media-container">
+            {avatarPreview && (
+              <>
+                <div className={`profile-preview-container ${clearAvatarFlag ? 'will-be-removed' : ''}`}>
+                  <img 
+                    src={avatarPreview} 
+                    alt="Avatar preview" 
+                    className="profile-preview avatar-preview"
+                  />
+                  <p className="preview-label">{t('edit_profile.avatar_preview')}</p>
+                </div>
+                <div className="checkbox-group">
+                  <input
+                    type="checkbox"
+                    id="clear-avatar"
+                    checked={clearAvatarFlag}
+                    onChange={handleClearAvatarToggle}
+                    className="checkbox-input"
+                  />
+                  <label htmlFor="clear-avatar" className="checkbox-label">
+                    {t('edit_profile.clear_avatar')}
+                  </label>
+                </div>
+              </>
+            )}
+            <div className="file-input-wrapper">
               <input
-                type="checkbox"
-                id="clear-avatar"
-                onChange={handleClearAvatar}
-                className="checkbox-input"
+                id="avatar"
+                type="file"
+                accept="image/*"
+                onChange={(e) => handleFileChange(e, 'avatar')}
+                className="form-input"
               />
-              <label htmlFor="clear-avatar" className="checkbox-label">
-                {t('edit_profile.clear_avatar')}
+              <label htmlFor="avatar" className="file-input-label">
+                {t('edit_profile.select_file')}
               </label>
             </div>
-          )}
+          </div>
         </div>
 
         <div className="form-group">
           <label>{t('edit_profile.banner')}</label>
-          {bannerPreview && (
-            <div className="profile-preview-container">
-              <img 
-                src={bannerPreview} 
-                alt="Banner preview" 
-                className="profile-preview banner-preview"
-              />
-              <p className="preview-label">{t('edit_profile.banner_preview')}</p>
-            </div>
-          )}
-          <div className="file-input-wrapper">
-            <input
-              id="banner"
-              type="file"
-              accept="image/*"
-              onChange={(e) => handleFileChange(e, 'banner')}
-              className="form-input"
-            />
-            <label htmlFor="banner" className="file-input-label">
-              {t('edit_profile.select_file')}
-            </label>
-          </div>
-          {bannerPreview && (
-            <div className="checkbox-group">
+          <div className="media-container">
+            {bannerPreview && (
+              <>
+                <div className={`profile-preview-container ${clearBannerFlag ? 'will-be-removed' : ''}`}>
+                  <img 
+                    src={bannerPreview} 
+                    alt="Banner preview" 
+                    className="profile-preview banner-preview"
+                  />
+                  <p className="preview-label">{t('edit_profile.banner_preview')}</p>
+                </div>
+                <div className="checkbox-group">
+                  <input
+                    type="checkbox"
+                    id="clear-banner"
+                    checked={clearBannerFlag}
+                    onChange={handleClearBannerToggle}
+                    className="checkbox-input"
+                  />
+                  <label htmlFor="clear-banner" className="checkbox-label">
+                    {t('edit_profile.clear_banner')}
+                  </label>
+                </div>
+              </>
+            )}
+            <div className="file-input-wrapper">
               <input
-                type="checkbox"
-                id="clear-banner"
-                onChange={handleClearBanner}
-                className="checkbox-input"
+                id="banner"
+                type="file"
+                accept="image/*"
+                onChange={(e) => handleFileChange(e, 'banner')}
+                className="form-input"
               />
-              <label htmlFor="clear-banner" className="checkbox-label">
-                {t('edit_profile.clear_banner')}
+              <label htmlFor="banner" className="file-input-label">
+                {t('edit_profile.select_file')}
               </label>
             </div>
-          )}
+          </div>
         </div>
 
         <div className="form-actions">
