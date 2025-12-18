@@ -83,7 +83,7 @@ const formatDate = (dateString: string | null | undefined, t: any): string => {
   }
 }
 
-export const ProfileHeader = ({ profile, isOwnProfile, postsCount = 0, commentsCount = 0 }: ProfileHeaderProps) => {
+export const ProfileHeader = ({ profile, isOwnProfile, onEditClick, postsCount = 0, commentsCount = 0 }: ProfileHeaderProps) => {
   const { t } = useTranslation()
   // Usa date_joined si existe, si no usa created_at
   const dateToUse = profile.date_joined || profile.created_at
