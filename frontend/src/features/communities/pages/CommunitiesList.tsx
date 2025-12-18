@@ -235,7 +235,7 @@ export const CommunitiesList = () => {
               </>
             )}
             <div className={`${styles.paginationLimit} ${totalPages > 1 ? styles.withSeparator : ''}`}>
-              <label htmlFor="limit-select">{t('feed.posts_per_page')}:</label>
+              <label htmlFor="limit-select">{t('communities.communities_per_page')}:</label>
               <select
                 id="limit-select"
                 value={limit}

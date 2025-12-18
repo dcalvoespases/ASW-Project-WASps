@@ -16,20 +16,20 @@ export const FeedPage: React.FC = () => {
     const [limit, setLimit] = useState(10);
     const [searchParams, setSearchParams] = useSearchParams();
     const { user } = useAuthStore();
-    const { t } = useTranslation();
-
-    // Get params from URL or defaults
+    const { t } = useTranslation();    // Get params from URL or defaults
     const sort = searchParams.get('sort') || 'newest';
     const subscribed = searchParams.get('subscribed') === 'true';
+    const search = searchParams.get('search') || '';
 
     useEffect(() => {
         const fetchPosts = async () => {
             setLoading(true);
             try {
-                console.log('Fetching posts with params:', { sort, subscribed: subscribed && !!user, page, limit });
+                console.log('Fetching posts with params:', { sort, subscribed: subscribed && !!user, search, page, limit });
                 const data = await postsService.getPosts({
                     sort,
                     subscribed: subscribed && !!user,
+                    search: search || undefined,
                     page,
                     limit
                 });
@@ -45,12 +45,10 @@ export const FeedPage: React.FC = () => {
         };
 
         fetchPosts();
-    }, [sort, subscribed, user, page, limit]);
-
-    // Reset page when filters or limit change
+    }, [sort, subscribed, search, user, page, limit]);    // Reset page when filters or limit change
     useEffect(() => {
         setPage(1);
-    }, [sort, subscribed, limit]);
+    }, [sort, subscribed, search, limit]);
 
     const handleFeedTypeChange = (type: 'global' | 'subscribed') => {
         setSearchParams(prev => {
@@ -164,11 +162,44 @@ export const FeedPage: React.FC = () => {
         } catch (error) {
             console.error('Failed to save/unsave post:', error);
         }
-    };
-
-    return (
-        <div className="feed-page">
-            <div className="feed-header">
+    };    return (
+        <div className="feed-page">            <div className="feed-header">
+                {search && (
+                    <div style={{
+                        padding: '12px 16px',
+                        backgroundColor: 'rgba(245, 184, 0, 0.1)',
+                        borderRadius: '8px',
+                        marginBottom: '16px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '8px'
+                    }}>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <span>{t('feed.search_results')} <strong>{search}</strong></span>
+                        <button
+                            onClick={() => {
+                                setSearchParams(prev => {
+                                    prev.delete('search');
+                                    return prev;
+                                });
+                            }}
+                            style={{
+                                marginLeft: 'auto',
+                                background: 'transparent',
+                                border: 'none',
+                                color: 'var(--color-text-secondary)',
+                                cursor: 'pointer',
+                                padding: '4px 8px'
+                            }}
+                            title={t('feed.clear_search')}
+                        >
+                            ✕
+                        </button>
+                    </div>
+                )}
                 <div className="feed-filters">
                     <div className="feed-type-toggles">
                         <button

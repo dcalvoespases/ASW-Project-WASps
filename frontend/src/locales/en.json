@@ -17,8 +17,7 @@
     "previous": "Previous",
     "page": "Page",
     "of": "of"
-  },
-  "navbar": {
+  },  "navbar": {
     "home": "Home",
     "communities": "Communities",
     "create_post": "Create Post",
@@ -27,7 +26,8 @@
     "view_profile": "View Profile",
     "edit_profile_nav": "Edit Profile",
     "logout": "Logout",
-    "user": "User"
+    "user": "User",
+    "search_placeholder": "Search WASps..."
   },
   "post": {
     "posted_by": "Posted by",
@@ -39,8 +39,7 @@
     "delete": "Delete",
     "read_more": "Read more",
     "not_found": "Post not found"
-  },
-  "feed": {
+  },  "feed": {
     "global": "Global",
     "subscribed": "Subscribed",
     "sort_by": "Sort by",
@@ -54,7 +53,9 @@
     "sort_newest": "Newest",
     "sort_oldest": "Oldest",
     "sort_most_comments": "Most Comments",
-    "sort_best": "Best"
+    "sort_best": "Best",
+    "search_results": "Results for:",
+    "clear_search": "Clear search"
   },
   "post_form": {
     "create_title": "Create Post",
@@ -179,7 +180,8 @@
     "comments_in_development": "Comments view in development 🚧",
     "posted_by": "Posted by",
     "ago": "ago",
-    "best_all_time": "Best of all time"
+    "best_all_time": "Best of all time",
+    "communities_per_page": "Communities per page"
   },
   "create_community": {
     "page_title": "Create New Community",
