@@ -125,7 +125,7 @@ class CommentsApiTests(APITestCase):
         self.assertEqual(r4.status_code, status.HTTP_200_OK)
         self.assertEqual(comment.saved_by.filter(id=self.user.id).count(), 1)
 
-    def test_sorting_newest_oldest_most_commented_best(self):
+    def test_sorting_newest_oldest_most_comments_best(self):
         # newest/oldest: create one older comment
         import datetime
         older = Comment.objects.create(post=self.post_a, user=self.other, content='older')
@@ -138,11 +138,11 @@ class CommentsApiTests(APITestCase):
         r_oldest = self.client.get('/api/comments/?sort=oldest')
         self.assertEqual(r_oldest.status_code, status.HTTP_200_OK)
 
-        # most_commented: make comment_a1 have replies
+        # most_comments: make comment_a1 have replies
         reply1 = Comment.objects.create(post=self.post_a, user=self.other, parent=self.comment_a1, content='r1')
         reply2 = Comment.objects.create(post=self.post_a, user=self.other, parent=self.comment_a1, content='r2')
 
-        r_most = self.client.get('/api/comments/?sort=most_commented')
+        r_most = self.client.get('/api/comments/?sort=most_comments')
         self.assertEqual(r_most.status_code, status.HTTP_200_OK)
         if isinstance(r_most.data, dict) and 'results' in r_most.data:
             data = r_most.data['results']

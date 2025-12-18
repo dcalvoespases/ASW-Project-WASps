@@ -234,7 +234,7 @@ class AllCommentsListView(generics.ListCreateAPIView):
                 upvote_count=Count('upvotes'),
                 downvote_count=Count('downvotes')
             ).order_by('-upvote_count', 'downvote_count')
-        elif sort == 'most_commented':
+        elif sort == 'most_comments':
             all_comments = list(queryset)
             counts = compute_descendant_counts(all_comments)
             sorted_comments = sorted(
@@ -249,7 +249,7 @@ class AllCommentsListView(generics.ListCreateAPIView):
 
     def list(self, request, *args, **kwargs):
         sort = request.query_params.get('sort', 'newest')
-        allowed_sorts = {'newest', 'oldest', 'most_commented', 'best'}
+        allowed_sorts = {'newest', 'oldest', 'most_comments', 'best'}
         if sort not in allowed_sorts:
             return Response({'detail': 'Invalid sort parameter'}, status=status.HTTP_400_BAD_REQUEST)
 
@@ -400,7 +400,7 @@ class AllCommentsListView(generics.ListCreateAPIView):
         description="Retrieve a list of all comments.",
         parameters=[
             OpenApiParameter(name='search', description='Search in comment body', required=False, type=OpenApiTypes.STR),
-            OpenApiParameter(name='sort', description='Sort comments by: newest (default), oldest, most_commented, best', required=False, type=OpenApiTypes.STR, enum=['newest', 'oldest', 'most_commented', 'best']),
+            OpenApiParameter(name='sort', description='Sort comments by: newest (default), oldest, most_comments, best', required=False, type=OpenApiTypes.STR, enum=['newest', 'oldest', 'most_comments', 'best']),
             OpenApiParameter(name='subscribed', description='Filter by subscribed communities (true/false)', required=False, type=OpenApiTypes.BOOL),
             OpenApiParameter(name='limit', description='Number of comments per page (positive integer).', required=False, type=OpenApiTypes.INT),
             OpenApiParameter(name='page', description='A page number within the paginated result set.', required=False, type=OpenApiTypes.INT),
