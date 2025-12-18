@@ -23,8 +23,10 @@ export const accountsService = {
   updateProfile: async (username: string, data: UpdateProfileData): Promise<UserProfile> => {
     const formData = new FormData()
     
-    if (data.name) formData.append('name', data.name)
-    if (data.bio) formData.append('bio', data.bio)
+    // Siempre enviar name y bio
+    formData.append('name', data.name || '')
+    formData.append('bio', data.bio || '')
+    
     if (data.avatar) formData.append('avatar', data.avatar)
     if (data.banner) formData.append('banner', data.banner)
     if (data.clear_avatar) formData.append('clear_avatar', 'true')

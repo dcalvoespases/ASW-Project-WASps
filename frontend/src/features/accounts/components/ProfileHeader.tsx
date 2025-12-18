@@ -98,9 +98,11 @@ export const ProfileHeader = ({ profile, isOwnProfile, onEditClick, postsCount =
       )}
       
       <div className={`${styles.profileAvatarContainer} ${!profile.banner_url ? styles.noBanner : ''}`}>
-        {profile.avatar_url && (
-          <img src={profile.avatar_url} alt={`Avatar de ${profile.username}`} className={`${styles.profileAvatar} ${styles.profileAvatarImg}`} />
-        )}
+        <img 
+          src={profile.avatar_url || '/assets/avatar_def_wasps.png'} 
+          alt={`Avatar de ${profile.username}`} 
+          className={`${styles.profileAvatar} ${styles.profileAvatarImg}`} 
+        />
       </div>
 
       <div className={styles.profileInfo}>
