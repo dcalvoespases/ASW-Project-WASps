@@ -1,3 +1,11 @@
+/* Edit Profile Page */
+.edit-profile-title {
+    margin-bottom: 2rem;
+    font-size: 2rem;
+    font-weight: bold;
+    color: var(--color-wasp-yellow);
+}
+
 /* Buttons */
 .btn {
     padding: 12px 32px;

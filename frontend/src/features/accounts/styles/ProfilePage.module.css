@@ -56,6 +56,27 @@
   margin-bottom: 10px;
 }
 
+.editButton {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0.6rem 1.2rem;
+  background-color: var(--color-wasp-yellow);
+  color: #000;
+  border: none;
+  border-radius: 25px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.editButton:hover {
+  background-color: var(--color-wasp-yellow-light);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(245, 184, 0, 0.3);
+}
+
 .profileUsername {
   font-size: 2rem;
   font-weight: bold;
