@@ -37,7 +37,7 @@ export interface UserPost {
     username: string;
     avatar_url?: string;
   };
-  upvotes_count?: number;
+  upvotes_count: number;
   downvotes_count?: number;
   vote_score?: number;
   comment_count?: number;

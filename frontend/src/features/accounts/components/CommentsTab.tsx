@@ -100,8 +100,58 @@ export const CommentsTab = ({
     onRefresh?.();
   };
 
-  const handleVote = () => {
+  const handleVote = (commentId: number, direction: 'up' | 'down') => {
     const scrollPos = window.scrollY;
+    
+    // Actualizar el contador localmente para que el ordenamiento sea correcto
+    const updatedComments = localComments.map(c => {
+      if (c.id === commentId) {
+        const isUp = direction === 'up';
+        const currentVote = c.user_vote;
+        let newUpvotes = c.upvotes_count;
+        let newDownvotes = c.downvotes_count;
+        let newVote = 0;
+
+        if (isUp) {
+          if (currentVote === 1) {
+            newUpvotes -= 1;
+            newVote = 0;
+          } else if (currentVote === -1) {
+            newUpvotes += 1;
+            newDownvotes -= 1;
+            newVote = 1;
+          } else {
+            newUpvotes += 1;
+            newVote = 1;
+          }
+        } else {
+          if (currentVote === -1) {
+            newDownvotes -= 1;
+            newVote = 0;
+          } else if (currentVote === 1) {
+            newUpvotes -= 1;
+            newDownvotes += 1;
+            newVote = -1;
+          } else {
+            newDownvotes += 1;
+            newVote = -1;
+          }
+        }
+
+        return {
+          ...c,
+          upvotes_count: newUpvotes,
+          downvotes_count: newDownvotes,
+          vote_score: newUpvotes - newDownvotes,
+          user_vote: newVote
+        };
+      }
+      return c;
+    });
+
+    setLocalComments(updatedComments);
+    onCommentsUpdate?.(updatedComments);
+
     // Solo refrescamos para actualizar contadores globales
     onRefresh?.();
     requestAnimationFrame(() => {
@@ -132,7 +182,10 @@ export const CommentsTab = ({
       {localComments.map((comment) => (
         <CommentCard
           key={comment.id}
-          comment={comment}
+          comment={{
+            ...comment,
+            replies: [],
+          }}
           postTitle={comment.post_title}
           postId={comment.post}
           onDelete={handleDelete}
@@ -144,7 +197,7 @@ export const CommentsTab = ({
             onPostClick(postId);
           }}
           onCommentCreated={handleCommentCreated}
-          showReplies={true}
+          showReplies={false}
         />
       ))}
     </div>

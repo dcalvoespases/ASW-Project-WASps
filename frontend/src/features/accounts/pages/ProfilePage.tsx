@@ -22,7 +22,7 @@ const sortPosts = (posts: UserPost[], sortBy: SortType): UserPost[] => {
     case 'oldest':
       return sorted.sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime())
     case 'best':
-      return sorted.sort((a, b) => (b.vote_score || 0) - (a.vote_score || 0))
+      return sorted.sort((a, b) => (b.upvotes_count || 0) - (a.upvotes_count || 0))
     case 'most_comments':
       return sorted.sort((a, b) => {
         const bCount = (b.comments_count || b.comment_count || 0)
@@ -43,9 +43,10 @@ const sortComments = (comments: UserComment[], sortBy: SortType): UserComment[] 
     case 'oldest':
       return sorted.sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime())
     case 'best':
-      return sorted.sort((a, b) => (b.vote_score || 0) - (a.vote_score || 0))
+      return sorted.sort((a, b) => (b.upvotes_count || 0) - (a.upvotes_count || 0))
     case 'most_comments':
-      return sorted.sort((a, b) => (b.vote_score || 0) - (a.vote_score || 0))
+      // Para comentarios, "más comentados" podría interpretarse como más respuestas
+      return sorted.sort((a, b) => (b.replies?.length || 0) - (a.replies?.length || 0))
     default:
       return sorted
   }
@@ -56,8 +57,8 @@ const sortSavedItems = (items: SavedItem[], sortBy: SortType): SavedItem[] => {
   const sorted = [...items]
   
   const getScore = (item: SavedItem) => {
-    if (item.type === 'post' && item.post) return item.post.vote_score || 0
-    if (item.type === 'comment' && item.comment) return item.comment.score || 0
+    if (item.type === 'post' && item.post) return item.post.upvotes_count || 0
+    if (item.type === 'comment' && item.comment) return item.comment.upvotes_count || 0
     return 0
   }
 
@@ -320,13 +321,9 @@ export const ProfilePage = () => {
           >
             <option value="newest">{t('profile.sort_newest')}</option>
             <option value="oldest">{t('profile.sort_oldest')}</option>
-            {(activeTab === 'posts' || activeTab === 'saved') ? (
-              <>
-                <option value="most_comments">{t('profile.sort_most_comments')}</option>
-                <option value="best">{t('profile.sort_best')}</option>
-              </>
-            ) : (
-              <option value="best">{t('profile.sort_best')}</option>
+            <option value="best">{t('profile.sort_best')}</option>
+            {(activeTab === 'posts' || activeTab === 'saved') && (
+              <option value="most_comments">{t('profile.sort_most_comments')}</option>
             )}
           </select>
         </div>

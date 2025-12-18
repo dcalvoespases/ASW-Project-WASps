@@ -33,9 +33,11 @@ export const commentService = {
    * Obtiene todos los comentarios de un post (solo raíz, sin replies)
    * El backend devuelve comentarios anidados dentro de cada uno
    */
-  fetchComments: async (postId: number): Promise<Comment[]> => {
+  fetchComments: async (postId: number, sort: string = 'newest'): Promise<Comment[]> => {
     try {
-      const response = await api.get<CommentResponse>(`/posts/${postId}/comments/`);
+      const response = await api.get<CommentResponse>(`/posts/${postId}/comments/`, {
+        params: { sort }
+      });
       
       // Si la respuesta tiene structure paginada con results
       if (response.data.results) {
@@ -56,9 +58,15 @@ export const commentService = {
 
   /**
    * Obtiene comentarios globales (paginados) o filtrados
-   * params: page, limit, sort, subscribed
+   * params: page, limit, sort, subscribed, community
    */
-  fetchAll: async (params: { page?: number; limit?: number; sort?: string; subscribed?: boolean }): Promise<{ count: number; results: Comment[] }> => {
+  fetchAll: async (params: { 
+    page?: number; 
+    limit?: number; 
+    sort?: string; 
+    subscribed?: boolean;
+    community?: string;
+  }): Promise<{ count: number; results: Comment[] }> => {
     try {
       const response = await api.get<CommentResponse>('/comments/', { params });
       const data = response.data as any;

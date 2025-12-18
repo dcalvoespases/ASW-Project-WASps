@@ -2,10 +2,11 @@ import { useState, useEffect, useCallback } from 'react';
 import { Comment } from '../types/index';
 import { commentService } from '../services/commentService';
 
-export const useComments = (postId: number | undefined) => {
+export const useComments = (postId: number | undefined, initialSort: string = 'newest') => {
   const [comments, setComments] = useState<Comment[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [sort, setSort] = useState(initialSort);
 
   const refetch = useCallback(async () => {
     if (!postId) {
@@ -17,7 +18,7 @@ export const useComments = (postId: number | undefined) => {
     setError(null);
 
     try {
-      const data = await commentService.fetchComments(postId);
+      const data = await commentService.fetchComments(postId, sort);
       setComments(data || []);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Error al cargar comentarios';
@@ -26,11 +27,15 @@ export const useComments = (postId: number | undefined) => {
     } finally {
       setLoading(false);
     }
-  }, [postId]);
+  }, [postId, sort]);
 
   useEffect(() => {
     refetch();
   }, [refetch]);
+
+  const changeSort = (newSort: string) => {
+    setSort(newSort);
+  };
 
   const removeComment = useCallback((commentId: number) => {
     const removeRecursive = (list: Comment[]): Comment[] => {
@@ -68,6 +73,8 @@ export const useComments = (postId: number | undefined) => {
     setComments,
     loading,
     error,
+    sort,
+    changeSort,
     refetch,
     removeComment,
     updateComment,

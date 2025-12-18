@@ -22,6 +22,8 @@ export const PostDetailPage: React.FC = () => {
     const {
         comments,
         loading: commentsLoading,
+        sort,
+        changeSort,
         removeComment,
         updateComment,
         refetch: refetchComments,
@@ -176,9 +178,31 @@ export const PostDetailPage: React.FC = () => {
                 />
 
                 <div style={{ marginTop: '32px', padding: '24px', backgroundColor: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: '12px' }}>
-                    <h3 style={{ marginTop: 0, marginBottom: '20px', fontSize: '20px', fontWeight: '600', paddingBottom: '12px', borderBottom: '1px solid var(--color-border)', color: 'var(--color-wasp-yellow)' }}>
-                        {t('post.comments')} ({totalCommentsCount})
-                    </h3>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', paddingBottom: '12px', borderBottom: '1px solid var(--color-border)' }}>
+                        <h3 style={{ margin: 0, fontSize: '20px', fontWeight: '600', color: 'var(--color-wasp-yellow)' }}>
+                            {t('post.comments')} ({totalCommentsCount})
+                        </h3>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <span style={{ fontSize: '14px', color: 'var(--color-text-secondary)' }}>{t('feed.sort_by')}:</span>
+                            <select 
+                                value={sort} 
+                                onChange={(e) => changeSort(e.target.value)}
+                                style={{ 
+                                    backgroundColor: 'var(--color-bg)', 
+                                    color: 'var(--color-text)', 
+                                    border: '1px solid var(--color-border)', 
+                                    borderRadius: '4px', 
+                                    padding: '4px 8px',
+                                    fontSize: '14px',
+                                    cursor: 'pointer'
+                                }}
+                            >
+                                <option value="newest">{t('feed.sort_newest')}</option>
+                                <option value="oldest">{t('feed.sort_oldest')}</option>
+                                <option value="popular">{t('feed.sort_best')}</option>
+                            </select>
+                        </div>
+                    </div>
 
                     {post && (
                         <CommentForm 

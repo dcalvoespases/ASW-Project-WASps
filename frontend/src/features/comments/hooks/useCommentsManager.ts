@@ -3,13 +3,14 @@ import { commentService } from '@/features/comments/services/commentService'
 import { Comment } from '../types'
 
 type SortOption = 'newest' | 'oldest' | 'best' | 'most_comments'
-type FilterOption = 'global' | 'subscribed'
+type FilterOption = 'global' | 'subscribed' | 'community'
 
 interface UseCommentsManagerOptions {
   initialPage?: number
   initialLimit?: number
   initialSort?: SortOption
   initialFilter?: FilterOption
+  communitySlug?: string
 }
 
 export const useCommentsManager = ({
@@ -17,9 +18,11 @@ export const useCommentsManager = ({
   initialLimit = 10,
   initialSort = 'newest',
   initialFilter = 'global',
+  communitySlug,
 }: UseCommentsManagerOptions = {}) => {
   const [comments, setComments] = useState<Comment[]>([])
   const [loading, setLoading] = useState(false)
+  const [isRefreshing, setIsRefreshing] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const [page, setPage] = useState(initialPage)
@@ -28,8 +31,12 @@ export const useCommentsManager = ({
   const [sort, setSort] = useState<SortOption>(initialSort)
   const [filter, setFilter] = useState<FilterOption>(initialFilter)
 
-  const fetchPage = useCallback(async () => {
-    setLoading(true)
+  const fetchPage = useCallback(async (silent = false) => {
+    if (silent) {
+      setIsRefreshing(true)
+    } else {
+      setLoading(true)
+    }
     setError(null)
     try {
       const subscribed = filter === 'subscribed'
@@ -38,6 +45,7 @@ export const useCommentsManager = ({
         limit,
         sort,
         subscribed,
+        community: filter === 'community' ? communitySlug : undefined,
       })
 
       const results: Comment[] = res?.results || []
@@ -50,8 +58,9 @@ export const useCommentsManager = ({
       setError(err?.message ?? 'Error loading comments')
     } finally {
       setLoading(false)
+      setIsRefreshing(false)
     }
-  }, [page, limit, sort, filter])
+  }, [page, limit, sort, filter, communitySlug])
 
   useEffect(() => {
     fetchPage()
@@ -109,6 +118,7 @@ export const useCommentsManager = ({
   return {
     comments,
     loading,
+    isRefreshing,
     error,
     page,
     totalPages,
@@ -122,5 +132,6 @@ export const useCommentsManager = ({
     updateComment,
     removeComment,
     addComment,
+    refresh: fetchPage,
   }
 }

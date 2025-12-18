@@ -217,6 +217,10 @@ class AllCommentsListView(generics.ListCreateAPIView):
         if search:
             queryset = queryset.filter(content__icontains=search)
 
+        community_slug = self.request.query_params.get('community')
+        if community_slug:
+            queryset = queryset.filter(post__community__slug=community_slug)
+
         subscribed = self.request.query_params.get('subscribed')
         if subscribed is not None and subscribed.lower() == 'true':
             if self.request.user.is_authenticated:

@@ -120,9 +120,110 @@ export const SavedTab = ({
     }
   }
 
-  const handleCommentVote = async (_commentId: number, _direction: 'up' | 'down') => {
+  const handleCommentVote = async (commentId: number, direction: 'up' | 'down') => {
     const scrollPos = window.scrollY
-    // No llamamos a la API aquí porque CommentCard ya lo hace
+    
+    // Actualizar localmente para que el ordenamiento sea correcto
+    const updatedItems = localSavedItems.map(item => {
+      if (item.type === 'comment' && item.comment?.id === commentId) {
+        const c = item.comment;
+        const isUp = direction === 'up';
+        const currentVote = c.user_vote;
+        let newUpvotes = c.upvotes_count;
+        let newDownvotes = c.downvotes_count;
+        let newVote = 0;
+
+        if (isUp) {
+          if (currentVote === 1) {
+            newUpvotes -= 1;
+            newVote = 0;
+          } else if (currentVote === -1) {
+            newUpvotes += 1;
+            newDownvotes -= 1;
+            newVote = 1;
+          } else {
+            newUpvotes += 1;
+            newVote = 1;
+          }
+        } else {
+          if (currentVote === -1) {
+            newDownvotes -= 1;
+            newVote = 0;
+          } else if (currentVote === 1) {
+            newUpvotes -= 1;
+            newDownvotes += 1;
+            newVote = -1;
+          } else {
+            newDownvotes += 1;
+            newVote = -1;
+          }
+        }
+
+        return {
+          ...item,
+          comment: {
+            ...c,
+            upvotes_count: newUpvotes,
+            downvotes_count: newDownvotes,
+            vote_score: newUpvotes - newDownvotes,
+            user_vote: newVote
+          }
+        };
+      }
+      return item;
+    });
+
+    setLocalSavedItems(updatedItems);
+    onSavedUpdate?.(updatedItems);
+
+    // También actualizar en la lista de comentarios global si existe
+    const updatedCommentsList = localComments.map(c => {
+      if (c.id === commentId) {
+        const isUp = direction === 'up';
+        const currentVote = c.user_vote;
+        let newUpvotes = c.upvotes_count;
+        let newDownvotes = c.downvotes_count;
+        let newVote = 0;
+
+        if (isUp) {
+          if (currentVote === 1) {
+            newUpvotes -= 1;
+            newVote = 0;
+          } else if (currentVote === -1) {
+            newUpvotes += 1;
+            newDownvotes -= 1;
+            newVote = 1;
+          } else {
+            newUpvotes += 1;
+            newVote = 1;
+          }
+        } else {
+          if (currentVote === -1) {
+            newDownvotes -= 1;
+            newVote = 0;
+          } else if (currentVote === 1) {
+            newUpvotes -= 1;
+            newDownvotes += 1;
+            newVote = -1;
+          } else {
+            newDownvotes += 1;
+            newVote = -1;
+          }
+        }
+
+        return {
+          ...c,
+          upvotes_count: newUpvotes,
+          downvotes_count: newDownvotes,
+          vote_score: newUpvotes - newDownvotes,
+          user_vote: newVote
+        };
+      }
+      return c;
+    });
+    setLocalComments(updatedCommentsList);
+    onCommentsUpdate?.(updatedCommentsList);
+
     // Solo refrescamos para actualizar contadores globales (karma, etc)
     onRefresh?.()
     
@@ -221,7 +322,10 @@ export const SavedTab = ({
           return (
             <div key={item.id} style={{ marginBottom: '1rem' }}>
               <CommentCard
-                comment={item.comment}
+                comment={{
+                  ...item.comment,
+                  replies: [],
+                }}
                 onVote={handleCommentVote}
                 onSave={handleCommentSave}
                 onDelete={handleCommentDelete}
@@ -237,7 +341,7 @@ export const SavedTab = ({
                   // Refrescar contadores del perfil
                   onRefresh?.();
                 }}
-                showReplies={true}
+                showReplies={false}
               />
             </div>
           )
