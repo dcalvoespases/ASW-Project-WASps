@@ -33,7 +33,7 @@ export const Navbar = () => {
         <Link to="/" className={styles.logoLink} onClick={closeMenu}>
           <img
             src={waspsLogo}
-            alt="WASps Logo"
+            alt={t('navbar.logo_alt')}
             className={styles.headerLogoImg}
           />
           <span className={styles.headerTitle}>WASps</span>
@@ -86,7 +86,7 @@ export const Navbar = () => {
         <button
           className={styles.hamburgerBtn}
           onClick={toggleMenu}
-          aria-label="Menu"
+          aria-label={t('navbar.menu')}
         >
           {isMenuOpen ? (
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

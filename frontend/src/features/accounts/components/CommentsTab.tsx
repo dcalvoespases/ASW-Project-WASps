@@ -1,53 +1,183 @@
-import { useState } from 'react'
-import { useTranslation } from 'react-i18next'
-import styles from '../styles/ProfilePage.module.css'
-import { UserComment } from '../types'
-import { CommentCard } from './CommentCard'
-import { accountsService } from '../services/accountsService'
+import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
+import styles from '../styles/ProfilePage.module.css';
+import { CommentCard } from '@/features/comments/components/CommentCard';
+import { Comment } from '@/features/comments/types';
+import { commentService } from '@/features/comments/services/commentService';
 
 interface CommentsTabProps {
-  comments: UserComment[]
-  isLoading: boolean
-  onPostClick: (postId: number) => void
-  onCommentsUpdate?: (comments: UserComment[]) => void
+  comments: Comment[];
+  isLoading: boolean;
+  onPostClick: (postId: number) => void;
+  onCommentsUpdate?: (comments: Comment[]) => void;
+  onCommentSaved?: (comment: Comment, isSaved: boolean) => void;
+  onRefresh?: () => void;
 }
 
-export const CommentsTab = ({ comments, isLoading, onPostClick, onCommentsUpdate }: CommentsTabProps) => {
-  const { t } = useTranslation()
-  const [localComments, setLocalComments] = useState<UserComment[]>(comments)
+export const CommentsTab = ({
+  comments,
+  isLoading,
+  onPostClick,
+  onCommentsUpdate,
+  onCommentSaved,
+  onRefresh,
+}: CommentsTabProps) => {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const [localComments, setLocalComments] = useState<Comment[]>(comments);
 
-  // Actualizar comments locales cuando cambian desde el padre
-  if (comments !== localComments && comments.length > 0) {
-    setLocalComments(comments)
-  }
+  // Sincronizar comentarios cuando cambian desde el padre
+  useEffect(() => {
+    setLocalComments(comments);
+  }, [comments]);
 
-  const handleVote = async (commentId: number, direction: 'up' | 'down') => {
-    try {
-      await accountsService.voteComment(commentId, direction)
-      // Aquí podrías refetch o actualizar localmente
-    } catch (error) {
-      console.error('Error voting on comment:', error)
-    }
-  }
+  // ========== MANEJADORES ==========
+  const handleDelete = (commentId: number) => {
+    const scrollPos = window.scrollY;
+    
+    const idsToRemove = new Set<number>([commentId]);
+    const collectDescendants = (parentId: number) => {
+      localComments.forEach(c => {
+        if (c.parent === parentId && !idsToRemove.has(c.id)) {
+          idsToRemove.add(c.id);
+          collectDescendants(c.id);
+        }
+      });
+    };
+    collectDescendants(commentId);
 
-  const handleDelete = async (commentId: number) => {
-    try {
-      await accountsService.deleteComment(commentId)
-      
-      // Remover el comentario del listado
-      const updatedComments = localComments.filter(comment => comment.id !== commentId)
-      setLocalComments(updatedComments)
-      onCommentsUpdate?.(updatedComments)
-    } catch (error) {
-      console.error('Error deleting comment:', error)
-    }
-  }
-  if (isLoading) {
+    const updatedComments = localComments.filter(
+      comment => !idsToRemove.has(comment.id)
+    );
+    
+    setLocalComments(updatedComments);
+    onCommentsUpdate?.(updatedComments);
+    
+    // Refrescar para actualizar contadores en el perfil
+    onRefresh?.();
+
+    requestAnimationFrame(() => {
+      window.scrollTo(0, scrollPos);
+    });
+  };
+
+  const handleEdit = (commentId: number, newContent: string) => {
+    const scrollPos = window.scrollY;
+    const updatedComments = localComments.map(c =>
+      c.id === commentId ? { ...c, content: newContent } : c
+    );
+    setLocalComments(updatedComments);
+    onCommentsUpdate?.(updatedComments);
+    
+    // Refrescar si es necesario
+    onRefresh?.();
+
+    requestAnimationFrame(() => {
+      window.scrollTo(0, scrollPos);
+    });
+  };
+
+  const handleSave = (commentId: number) => {
+    const scrollPos = window.scrollY;
+    const comment = localComments.find(c => c.id === commentId);
+    if (!comment) return;
+
+    const newSavedStatus = !comment.is_saved;
+
+    // Actualizar estado local de forma optimista
+    const updatedComments = localComments.map(c =>
+      c.id === commentId ? { ...c, is_saved: newSavedStatus } : c
+    );
+    setLocalComments(updatedComments);
+    onCommentsUpdate?.(updatedComments);
+    
+    // Notificar al padre para que refresque la pestaña de Saved si es necesario
+    onCommentSaved?.(comment, newSavedStatus);
+    
+    // Refrescar perfil si es necesario
+    onRefresh?.();
+
+    requestAnimationFrame(() => {
+      window.scrollTo(0, scrollPos);
+    });
+  };
+
+  const handleCommentCreated = (newComment: Comment) => {
+    const updatedComments = [newComment, ...localComments];
+    setLocalComments(updatedComments);
+    onCommentsUpdate?.(updatedComments);
+    
+    // Refrescar contadores del perfil
+    onRefresh?.();
+  };
+
+  const handleVote = (commentId: number, direction: 'up' | 'down') => {
+    const scrollPos = window.scrollY;
+    
+    // Actualizar el contador localmente para que el ordenamiento sea correcto
+    const updatedComments = localComments.map(c => {
+      if (c.id === commentId) {
+        const isUp = direction === 'up';
+        const currentVote = c.user_vote;
+        let newUpvotes = c.upvotes_count;
+        let newDownvotes = c.downvotes_count;
+        let newVote = 0;
+
+        if (isUp) {
+          if (currentVote === 1) {
+            newUpvotes -= 1;
+            newVote = 0;
+          } else if (currentVote === -1) {
+            newUpvotes += 1;
+            newDownvotes -= 1;
+            newVote = 1;
+          } else {
+            newUpvotes += 1;
+            newVote = 1;
+          }
+        } else {
+          if (currentVote === -1) {
+            newDownvotes -= 1;
+            newVote = 0;
+          } else if (currentVote === 1) {
+            newUpvotes -= 1;
+            newDownvotes += 1;
+            newVote = -1;
+          } else {
+            newDownvotes += 1;
+            newVote = -1;
+          }
+        }
+
+        return {
+          ...c,
+          upvotes_count: newUpvotes,
+          downvotes_count: newDownvotes,
+          vote_score: newUpvotes - newDownvotes,
+          user_vote: newVote
+        };
+      }
+      return c;
+    });
+
+    setLocalComments(updatedComments);
+    onCommentsUpdate?.(updatedComments);
+
+    // Solo refrescamos para actualizar contadores globales
+    onRefresh?.();
+    requestAnimationFrame(() => {
+      window.scrollTo(0, scrollPos);
+    });
+  };
+
+  // ========== RENDER ==========
+  if (isLoading && (!localComments || localComments.length === 0)) {
     return (
       <div className={styles.loadingContainer}>
         <div className={styles.spinner} />
       </div>
-    )
+    );
   }
 
   if (!localComments || localComments.length === 0) {
@@ -56,20 +186,32 @@ export const CommentsTab = ({ comments, isLoading, onPostClick, onCommentsUpdate
         <div className={styles.emptyIcon}>💬</div>
         <div className={styles.emptyMessage}>{t('profile.no_comments')}</div>
       </div>
-    )
+    );
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-      {localComments.map(comment => (
+    <div className={styles.commentsList}>
+      {localComments.map((comment) => (
         <CommentCard
           key={comment.id}
-          comment={comment}
-          onVote={handleVote}
+          comment={{
+            ...comment,
+            replies: [],
+          }}
+          postTitle={comment.post_title}
+          postId={comment.post}
           onDelete={handleDelete}
-          onPostClick={onPostClick}
+          onEdit={handleEdit}
+          onSave={handleSave}
+          onVote={handleVote}
+          onPostClick={(postId) => {
+            navigate(`/posts/${postId}`);
+            onPostClick(postId);
+          }}
+          onCommentCreated={handleCommentCreated}
+          showReplies={false}
         />
       ))}
     </div>
-  )
-}
+  );
+};

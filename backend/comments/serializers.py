@@ -7,19 +7,35 @@ class CommentSerializer(serializers.ModelSerializer):
     user = UserSerializer(read_only=True)
     replies = serializers.SerializerMethodField()
     vote_score = serializers.IntegerField(source='score', read_only=True)
+    upvotes_count = serializers.SerializerMethodField()
+    downvotes_count = serializers.SerializerMethodField()
     user_vote = serializers.SerializerMethodField()
     is_owner = serializers.SerializerMethodField()
     is_saved = serializers.SerializerMethodField()
+    post_title = serializers.CharField(source='post.title', read_only=True)
+    community_name = serializers.CharField(source='post.community.name', read_only=True, allow_null=True)
+    community_slug = serializers.CharField(source='post.community.slug', read_only=True, allow_null=True)
+    community_avatar_url = serializers.ImageField(source='post.community.avatar_url', read_only=True, allow_null=True)
 
     class Meta:
         model = Comment
         fields = [
             'id', 'post', 'user', 'parent', 'content', 
             'created_at', 'updated_at', 'vote_score', 
-            'replies', 'user_vote', 'is_owner', 'is_saved'
+            'upvotes_count', 'downvotes_count',
+            'replies', 'user_vote', 'is_owner', 'is_saved',
+            'post_title', 'community_name', 'community_slug', 'community_avatar_url'
         ]
 
         read_only_fields = ['created_at', 'updated_at', 'user', 'post', 'parent']
+
+    @extend_schema_field(OpenApiTypes.INT)
+    def get_upvotes_count(self, obj):
+        return obj.upvotes.count()
+
+    @extend_schema_field(OpenApiTypes.INT)
+    def get_downvotes_count(self, obj):
+        return obj.downvotes.count()
 
     @extend_schema_field(serializers.ListField(child=serializers.DictField())) # Recursive type hint is tricky, using DictField for simplicity or 'CommentSerializer' string if supported
     def get_replies(self, obj):

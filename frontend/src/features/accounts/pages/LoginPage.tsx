@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/app/store';
 import { MOCK_USERS } from '@/shared/constants/mockUsers';
 import { accountsService } from '../services/accountsService';
@@ -10,6 +11,7 @@ import waspsLogo from '@/shared/assets/images/wasps_logo.png';
 const LoginPage = () => {
   const loginWithMockUser = useAuthStore(state => state.loginWithMockUser);
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [profiles, setProfiles] = useState<Record<string, UserProfile>>({});
 
   useEffect(() => {
@@ -41,12 +43,12 @@ const LoginPage = () => {
     <div className={styles.container}>
       <div className={styles.loginCard}>
         <div className={styles.logoContainer}>
-          <img src={waspsLogo} alt="WASps Logo" className={styles.logo} />
+          <img src={waspsLogo} alt={t('navbar.logo_alt')} className={styles.logo} />
           <h1 className={styles.appTitle}>WASps</h1>
         </div>
         
-        <h2 className={styles.title}>Iniciar Sesión</h2>
-        <p className={styles.subtitle}>Selecciona una cuenta para continuar</p>
+        <h2 className={styles.title}>{t('login.title')}</h2>
+        <p className={styles.subtitle}>{t('login.subtitle')}</p>
         
         <div className={styles.userList}>
           {MOCK_USERS.map(user => {
@@ -63,7 +65,7 @@ const LoginPage = () => {
                 {avatarUrl ? (
                   <img 
                     src={avatarUrl} 
-                    alt={user.username} 
+                    alt={t('profile.avatar_alt', { username: user.username })} 
                     className={styles.avatar}
                   />
                 ) : (

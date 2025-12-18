@@ -239,7 +239,7 @@ class CommentsAPITestCase(APITestCase):
         self.assertGreaterEqual(len(results_old), 2)
         self.assertEqual(results_old[0]['id'], c1.id)
 
-    def test_sort_most_commented_and_best(self):
+    def test_sort_most_comments_and_best(self):
         # create two root comments A and B
         A = Comment.objects.create(post=self.post, user=self.user, content='A')
         B = Comment.objects.create(post=self.post, user=self.user, content='B')
@@ -252,8 +252,8 @@ class CommentsAPITestCase(APITestCase):
 
         self.client.force_authenticate(self.user)
 
-        # most_commented should list A before B
-        resp_mc = self.client.get(reverse('api_comments_list') + '?sort=most_commented')
+        # most_comments should list A before B
+        resp_mc = self.client.get(reverse('api_comments_list') + '?sort=most_comments')
         self.assertEqual(resp_mc.status_code, status.HTTP_200_OK)
         if isinstance(resp_mc.data, dict) and 'results' in resp_mc.data:
             results_mc = resp_mc.data['results']

@@ -4,6 +4,11 @@ import { postsService } from '../services/posts.service';
 import { Post } from '../types/post.types';
 import { useAuthStore } from '@/app/store';
 import { PostCard } from '../components/PostCard';
+import { useComments } from '@/features/comments/hooks/useComments';
+import styles from '../styles/PostDetailPage.module.css';
+import { CommentCard } from '@/features/comments/components/CommentCard';
+import { CommentForm } from '@/features/comments/components/CommentForm';
+import { Comment } from '@/features/comments/types';
 import { useTranslation } from 'react-i18next';
 import '../styles/FeedPage.css';
 
@@ -15,6 +20,24 @@ export const PostDetailPage: React.FC = () => {
     const [post, setPost] = useState<Post | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const {
+        comments,
+        loading: commentsLoading,
+        sort,
+        changeSort,
+        removeComment,
+        updateComment,
+        refetch: refetchComments,
+    } = useComments(post?.id);
+
+    const totalCommentsCount = React.useMemo(() => {
+        const countRecursive = (list: any[]): number => {
+            return list.reduce((acc, comment) => {
+                return acc + 1 + (comment.replies ? countRecursive(comment.replies) : 0);
+            }, 0);
+        };
+        return countRecursive(comments);
+    }, [comments]);
 
     useEffect(() => {
         const fetchPost = async () => {
@@ -43,7 +66,7 @@ export const PostDetailPage: React.FC = () => {
         }
     };
 
-    const handleVote = async (postId: number, direction: 'up' | 'down') => {
+    const handleVote = async (_postId: number, direction: 'up' | 'down') => {
         if (!post || !user) return;
 
         // Optimistic update
@@ -99,6 +122,46 @@ export const PostDetailPage: React.FC = () => {
         }
     };
 
+    const handleCommentDelete = (commentId: number) => {
+        const scrollPos = window.scrollY;
+        removeComment(commentId);
+        requestAnimationFrame(() => {
+            window.scrollTo(0, scrollPos);
+        });
+    };
+
+    const handleCommentEdit = (commentId: number, newContent: string) => {
+        const scrollPos = window.scrollY;
+        updateComment(commentId, { content: newContent });
+        requestAnimationFrame(() => {
+            window.scrollTo(0, scrollPos);
+        });
+    };
+
+    const handleCommentSave = (commentId: number) => {
+        const scrollPos = window.scrollY;
+        // Encontrar el comentario para saber su estado actual
+        const findComment = (list: Comment[]): Comment | null => {
+            for (const c of list) {
+                if (c.id === commentId) return c;
+                if (c.replies) {
+                    const found = findComment(c.replies);
+                    if (found) return found;
+                }
+            }
+            return null;
+        };
+
+        const comment = findComment(comments);
+        if (comment) {
+            updateComment(commentId, { is_saved: !comment.is_saved });
+        }
+
+        requestAnimationFrame(() => {
+            window.scrollTo(0, scrollPos);
+        });
+    };
+
     if (loading) return <div className="loading">{t('common.loading')}</div>;
     if (error || !post) return <div className="no-posts">{error || t('post.not_found')}</div>;
 
@@ -115,10 +178,58 @@ export const PostDetailPage: React.FC = () => {
                     isDetail={true}
                 />
 
-                {/* Comments section placeholder - to be implemented */}
-                <div style={{ marginTop: '20px', padding: '20px', backgroundColor: 'var(--color-surface)', borderRadius: '8px', border: '1px solid var(--color-border)' }}>
-                    <h3>{t('post.comments')} ({post.comment_count})</h3>
-                    <p style={{ color: 'var(--color-text-secondary)' }}>{t('post.comments_coming_soon')}</p>
+                <div className={styles.commentsSection}>
+                    <div className={styles.commentsHeader}>
+                        <h3 className={styles.commentsTitle}>
+                            {t('post.comments')} ({totalCommentsCount})
+                        </h3>
+                        <div className={styles.sortContainer}>
+                            <span className={styles.sortLabel}>{t('feed.sort_by')}:</span>
+                            <select 
+                                value={sort} 
+                                onChange={(e) => changeSort(e.target.value)}
+                                className={styles.sortSelect}
+                            >
+                                <option value="newest" className={styles.sortOption}>{t('feed.sort_newest')}</option>
+                                <option value="oldest" className={styles.sortOption}>{t('feed.sort_oldest')}</option>
+                                <option value="best" className={styles.sortOption}>{t('feed.sort_best')}</option>
+                                <option value="most_comments" className={styles.sortOption}>{t('feed.sort_most_comments')}</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    {post && (
+                        <CommentForm 
+                            postId={post.id} 
+                            onCommentCreated={refetchComments}
+                        />
+                    )}
+                    
+                    {commentsLoading && comments.length === 0 && <p>{t('common.loading')}</p>}
+                    
+                    {comments.length === 0 && !commentsLoading && (
+                        <p className={styles.noComments}>{t('comments.noComments')}</p>
+                    )}
+                    
+                    {comments.length > 0 && (
+                        <div className={styles.commentsList}>
+                        {comments.map(comment => (
+                            <CommentCard
+                            key={comment.id}
+                            comment={comment}
+                            postTitle={post.title}
+                            postId={post.id}
+                            onDelete={handleCommentDelete}
+                            onEdit={handleCommentEdit}
+                            onSave={handleCommentSave}
+                            onVote={() => {}}
+                            onPostClick={() => navigate(`/posts/${post.id}`)}
+                            onCommentCreated={refetchComments}
+                            showReplies={true}
+                            />
+                        ))}
+                        </div>
+                    )}
                 </div>
             </div>
         </div>

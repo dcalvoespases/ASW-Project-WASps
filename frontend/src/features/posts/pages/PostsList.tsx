@@ -14,6 +14,7 @@ export const PostsList = () => {
   const [posts, setPosts] = useState<Post[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [activeTab, setActiveTab] = useState<'posts' | 'comments'>('posts')
 
   useEffect(() => {
     if (!user) {

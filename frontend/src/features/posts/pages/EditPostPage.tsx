@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { postsService } from '../services/posts.service';
 import { PostForm, PostFormValues } from '../components/PostForm';
 
 export const EditPostPage: React.FC = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
+    const { t } = useTranslation();
 
     const [initialValues, setInitialValues] = useState<PostFormValues | undefined>(undefined);
     const [loading, setLoading] = useState(true);
@@ -19,7 +21,7 @@ export const EditPostPage: React.FC = () => {
                 const post = await postsService.getPost(parseInt(id));
 
                 if (!post.is_owner) {
-                    setError("You don't have permission to edit this post.");
+                    setError(t('post_form.error_no_permission'));
                     return;
                 }
 
@@ -34,21 +36,21 @@ export const EditPostPage: React.FC = () => {
 
             } catch (err) {
                 console.error("Failed to fetch post", err);
-                setError("Failed to load post data.");
+                setError(t('post_form.error_load_failed'));
             } finally {
                 setLoading(false);
             }
         };
 
         fetchPost();
-    }, [id]);
+    }, [id, t]);
 
     const handleSubmit = async (formData: FormData) => {
         if (!id) return;
         setError(null);
 
         if (!formData.get('title')?.toString().trim()) {
-            setError('El título es obligatorio.');
+            setError(t('post_form.error_title_required'));
             return;
         }
 
@@ -59,14 +61,14 @@ export const EditPostPage: React.FC = () => {
         } catch (err: any) {
             console.error(err);
             const data = err.response?.data;
-            setError(data?.message || 'Error al actualizar el post.');
+            setError(data?.message || t('post_form.error_update_failed'));
         } finally {
             setIsSubmitting(false);
         }
     };
 
-    if (loading) return <div className="loading">Loading post data...</div>;
-    if (error) return <div className="error-message">{error}</div>;
+    if (loading) return <div className="loading">{t('post_form.loading_data')}</div>;
+    if (error && !initialValues) return <div className="error-message">{error}</div>;
 
     return (
         <PostForm 

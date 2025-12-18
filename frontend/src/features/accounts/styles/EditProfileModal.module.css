@@ -98,6 +98,12 @@
   flex: 1;
 }
 
+.charCount {
+  font-size: 12px;
+  color: #999;
+  margin-top: 5px;
+}
+
 .fileInput {
   display: none;
 }

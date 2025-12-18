@@ -105,6 +105,28 @@
     background-size: 14px 14px;
 }
 
+/* Added classes to replace inline styles */
+.current-image-preview {
+    margin-bottom: 10px;
+}
+
+.current-image-preview img {
+    max-height: 200px;
+    border-radius: 4px;
+}
+
+.selected-file-info {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.selected-file-name {
+    color: var(--color-wasp-yellow);
+    margin: 0;
+}
+
 .form-input:focus,
 .form-textarea:focus,
 .form-select:focus {
@@ -117,13 +139,6 @@
     color: var(--color-text-secondary);
     margin-top: 6px;
     text-align: left;
-}
-
-.form-char-count {
-    font-size: 12px;
-    color: var(--color-text-secondary);
-    margin-top: 6px;
-    text-align: right;
 }
 
 .form-char-count {

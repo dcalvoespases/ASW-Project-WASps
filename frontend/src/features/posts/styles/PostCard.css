@@ -51,7 +51,12 @@
 }
 
 .vote-button.downvote.voted {
-    color: #FF6B35;
+    color: #FF5752;
+}
+
+.vote-button.disabled {
+    cursor: default;
+    opacity: 0.5;
 }
 
 .vote-count {
@@ -66,7 +71,7 @@
 }
 
 .vote-count.down {
-    color: #FF6B35;
+    color: #FF5752;
 }
 
 /* Content Section */
@@ -101,16 +106,47 @@
     text-decoration: none;
 }
 
+.post-avatar-link.disabled, .post-author-link.disabled {
+    pointer-events: none;
+    opacity: 0.6;
+}
+
+.post-title.detail {
+    font-size: 24px;
+}
+
+.post-body.detail {
+    white-space: pre-wrap;
+    margin-bottom: 16px;
+}
+
+.post-link.disabled {
+    cursor: default;
+}
+
+.post-image-full {
+    margin-top: 16px;
+}
+
+.post-image-full img {
+    max-width: 100%;
+    border-radius: 8px;
+}
+
+.icon-with-margin {
+    margin-right: 4px;
+}
+
 .post-avatar {
-    width: 24px;
-    height: 24px;
+    width: 20px;
+    height: 20px;
     border-radius: 50%;
     object-fit: cover;
 }
 
 .post-avatar-placeholder {
-    width: 24px;
-    height: 24px;
+    width: 20px;
+    height: 20px;
     border-radius: 50%;
     background-color: var(--color-wasp-yellow);
     color: #000;
@@ -118,7 +154,7 @@
     align-items: center;
     justify-content: center;
     font-weight: bold;
-    font-size: 12px;
+    font-size: 11px;
 }
 
 .post-author-link {
@@ -132,9 +168,33 @@
 }
 
 .post-community-link {
-    color: var(--color-text-secondary);
+    color: #aca3f1;
     text-decoration: none;
     font-weight: 500;
+    display: flex;
+    align-items: center;
+}
+
+.post-community-avatar {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-right: 6px;
+}
+
+.post-community-avatar-placeholder {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background-color: #aca3f1;
+    color: #1a1a1b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 11px;
+    margin-right: 6px;
 }
 
 .post-community-link:hover {
@@ -143,6 +203,11 @@
 }
 
 .post-meta-date {
+    color: var(--color-text-secondary);
+    font-size: 12px;
+}
+
+.post-meta-separator {
     color: var(--color-text-secondary);
     font-size: 12px;
 }
@@ -225,6 +290,11 @@
     flex-wrap: wrap;
     /* Allow wrapping */
     container-type: inline-size;
+}
+
+.post-footer.preview {
+    opacity: 0.6;
+    pointer-events: none;
 }
 
 .post-action,

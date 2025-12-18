@@ -219,7 +219,7 @@ export const EditProfileModal = ({ profile, isOpen, onClose, onSave }: EditProfi
               placeholder="Tell us about yourself (max 500 characters)"
               maxLength={500}
             />
-            <div style={{ fontSize: '12px', color: '#999', marginTop: '5px' }}>
+            <div className={styles.charCount}>
               {formData.bio.length}/500
             </div>
             {fieldErrors.bio && <div className={styles.errorMessage}>{fieldErrors.bio}</div>}

@@ -7,7 +7,7 @@ interface LanguageSelectorProps {
 }
 
 export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ className }) => {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
 
   const changeLanguage = (lng: string) => {
     i18n.changeLanguage(lng);
@@ -21,14 +21,14 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ className })
     <div 
       className={`${styles.container} ${className || ''}`} 
       role="group" 
-      aria-label="Language selection"
+      aria-label={t('common.language_selection')}
     >
       <button 
         onClick={() => changeLanguage('es')} 
         className={`${styles.button} ${isEs ? styles.active : ''}`}
         aria-pressed={isEs}
-        aria-label="Cambiar a Español"
-        title="Español"
+        aria-label={t('common.switch_to_spanish')}
+        title={t('common.spanish')}
       >
         <span className={styles.label}>ES</span>
       </button>
@@ -37,8 +37,8 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ className })
         onClick={() => changeLanguage('en')} 
         className={`${styles.button} ${isEn ? styles.active : ''}`}
         aria-pressed={isEn}
-        aria-label="Switch to English"
-        title="English"
+        aria-label={t('common.switch_to_english')}
+        title={t('common.english')}
       >
         <span className={styles.label}>EN</span>
       </button>

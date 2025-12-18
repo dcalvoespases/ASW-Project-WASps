@@ -47,11 +47,23 @@ class CommentListCreateView(generics.ListCreateAPIView):
         
         if sort == 'oldest':
             queryset = queryset.order_by('created_at')
-        elif sort == 'popular':
+        elif sort in ['popular', 'best']:
             queryset = queryset.annotate(
                 upvote_count=Count('upvotes'),
                 downvote_count=Count('downvotes')
             ).order_by('-upvote_count', 'downvote_count')
+        elif sort == 'most_comments':
+            # Get all comments for this post to compute descendant counts
+            all_post_comments = Comment.objects.filter(post_id=post_id)
+            counts = compute_descendant_counts(all_post_comments)
+            
+            # Sort the root comments based on their total descendant counts
+            root_comments = list(queryset)
+            sorted_comments = sorted(
+                root_comments,
+                key=lambda c: (-counts.get(c.id, 0), -c.created_at.timestamp())
+            )
+            return sorted_comments
         else: # newest (default)
             queryset = queryset.order_by('-created_at')
             
@@ -68,10 +80,10 @@ class CommentListCreateView(generics.ListCreateAPIView):
         parameters=[
             OpenApiParameter(
                 name='sort', 
-                description='Sort comments by: newest (default), oldest, popular (most likes)', 
+                description='Sort comments by: newest (default), oldest, best/popular (most likes), most_comments (most replies)', 
                 required=False, 
                 type=str,
-                enum=['newest', 'oldest', 'popular']
+                enum=['newest', 'oldest', 'best', 'popular', 'most_comments']
             ),
             OpenApiParameter(
                 name='limit',
@@ -205,9 +217,9 @@ class CommentDetailView(generics.RetrieveUpdateDestroyAPIView):
 
 
 class AllCommentsListView(generics.ListCreateAPIView):
-    """Reply a comment. Requires authentication."""
+    """Listar todos los comentarios (GET público) o crear uno nuevo (POST requiere autenticación)."""
     serializer_class = CommentSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticatedOrReadOnly]
     parser_classes = [parsers.JSONParser]
 
     def get_queryset(self):
@@ -216,6 +228,10 @@ class AllCommentsListView(generics.ListCreateAPIView):
         search = self.request.query_params.get('search')
         if search:
             queryset = queryset.filter(content__icontains=search)
+
+        community_slug = self.request.query_params.get('community')
+        if community_slug:
+            queryset = queryset.filter(post__community__slug=community_slug)
 
         subscribed = self.request.query_params.get('subscribed')
         if subscribed is not None and subscribed.lower() == 'true':
@@ -234,7 +250,7 @@ class AllCommentsListView(generics.ListCreateAPIView):
                 upvote_count=Count('upvotes'),
                 downvote_count=Count('downvotes')
             ).order_by('-upvote_count', 'downvote_count')
-        elif sort == 'most_commented':
+        elif sort == 'most_comments':
             all_comments = list(queryset)
             counts = compute_descendant_counts(all_comments)
             sorted_comments = sorted(
@@ -249,7 +265,7 @@ class AllCommentsListView(generics.ListCreateAPIView):
 
     def list(self, request, *args, **kwargs):
         sort = request.query_params.get('sort', 'newest')
-        allowed_sorts = {'newest', 'oldest', 'most_commented', 'best'}
+        allowed_sorts = {'newest', 'oldest', 'most_comments', 'best'}
         if sort not in allowed_sorts:
             return Response({'detail': 'Invalid sort parameter'}, status=status.HTTP_400_BAD_REQUEST)
 
@@ -281,18 +297,18 @@ class AllCommentsListView(generics.ListCreateAPIView):
                 return Response({'detail': 'Invalid page parameter; must be a positive integer'}, status=status.HTTP_400_BAD_REQUEST)
 
         qs_or_list = self.get_queryset()
+        total_count = len(qs_or_list) if isinstance(qs_or_list, list) else qs_or_list.count()
 
         start = (page_int - 1) * limit_int
         end = start + limit_int
 
-        if isinstance(qs_or_list, list):
-            page_slice = qs_or_list[start:end]
-        else:
-
-            page_slice = qs_or_list[start:end]
+        page_slice = qs_or_list[start:end]
 
         serializer = self.get_serializer(page_slice, many=True)
-        return Response(serializer.data)
+        return Response({
+            'count': total_count,
+            'results': serializer.data
+        })
 
     @extend_schema(
         summary="Reply a comment",
@@ -400,7 +416,7 @@ class AllCommentsListView(generics.ListCreateAPIView):
         description="Retrieve a list of all comments.",
         parameters=[
             OpenApiParameter(name='search', description='Search in comment body', required=False, type=OpenApiTypes.STR),
-            OpenApiParameter(name='sort', description='Sort comments by: newest (default), oldest, most_commented, best', required=False, type=OpenApiTypes.STR, enum=['newest', 'oldest', 'most_commented', 'best']),
+            OpenApiParameter(name='sort', description='Sort comments by: newest (default), oldest, most_comments, best', required=False, type=OpenApiTypes.STR, enum=['newest', 'oldest', 'most_comments', 'best']),
             OpenApiParameter(name='subscribed', description='Filter by subscribed communities (true/false)', required=False, type=OpenApiTypes.BOOL),
             OpenApiParameter(name='limit', description='Number of comments per page (positive integer).', required=False, type=OpenApiTypes.INT),
             OpenApiParameter(name='page', description='A page number within the paginated result set.', required=False, type=OpenApiTypes.INT),
@@ -553,16 +569,8 @@ class CommentSaveView(APIView):
         }
     )
     def post(self, request, pk):
-        if request.data:
-            return Response(
-                {'detail': 'This endpoint does not accept a request body.'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-        
-
         comment = get_object_or_404(Comment, pk=pk)
         user = request.user
-
 
         if user in comment.saved_by.all():
             comment.saved_by.remove(user)

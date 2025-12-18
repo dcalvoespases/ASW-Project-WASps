@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { communitiesService, Community } from '../services/communities.service';
+import '../styles/CommunitySelector.css';
 
 interface CommunitySelectorProps {
     onSelect: (communityId: string, communityName?: string) => void;
@@ -52,7 +53,7 @@ export const CommunitySelector: React.FC<CommunitySelectorProps> = ({ onSelect, 
                     </option>
                 ))}
             </select>
-            {loading && <span style={{ fontSize: '12px', color: 'var(--color-text-secondary)' }}>{t('community_selector.loading')}</span>}
+            {loading && <span className="community-selector-loading">{t('community_selector.loading')}</span>}
         </div>
     );
 };

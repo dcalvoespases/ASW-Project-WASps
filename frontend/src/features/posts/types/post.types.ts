@@ -7,6 +7,7 @@ export interface Post {
     community: number; // ID of the community
     community_name: string;
     community_slug: string;
+    community_avatar_url?: string;
     user: {
         id: number;
         username: string;
@@ -17,7 +18,6 @@ export interface Post {
     vote_score: number;
     comment_count: number;
     is_owner: boolean;
-    user_vote: number; // 1 (up), -1 (down), 0 (none)
+    user_vote: number; 
     is_saved: boolean;
-}
 }

@@ -10,7 +10,6 @@ import { CreatePostPage } from '@/features/posts/pages/CreatePostPage'
 import { PostDetailPage } from '@/features/posts/pages/PostDetailPage'
 import { EditPostPage } from '@/features/posts/pages/EditPostPage'
 import LoginPage from '@/features/accounts/pages/LoginPage'
-import PostsList from '@/features/posts/pages/PostsList'
 import { CommunitiesList } from '@/features/communities/pages/CommunitiesList'
 import { CreateCommunityPage } from '@/features/communities/pages/CreateCommunityPage'; 
 import { CommunityDetail } from '@/features/communities/pages/CommunityDetail'
