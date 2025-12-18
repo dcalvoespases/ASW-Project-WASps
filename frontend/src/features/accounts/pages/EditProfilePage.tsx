@@ -92,24 +92,16 @@ export const EditProfilePage = () => {
       setSaving(true)
       setError('')
 
-      const updateData = new FormData()
-      updateData.append('name', name)
-      updateData.append('bio', bio)
-
-      if (avatarFile) {
-        updateData.append('avatar', avatarFile)
-      }
-      if (bannerFile) {
-        updateData.append('banner', bannerFile)
-      }
-      if (clearAvatarFlag) {
-        updateData.append('clear_avatar', 'true')
-      }
-      if (clearBannerFlag) {
-        updateData.append('clear_banner', 'true')
+      const updateData = {
+        name,
+        bio,
+        ...(avatarFile && { avatar: avatarFile }),
+        ...(bannerFile && { banner: bannerFile }),
+        ...(clearAvatarFlag && { clear_avatar: true }),
+        ...(clearBannerFlag && { clear_banner: true }),
       }
 
-      await accountsService.updateProfile(currentUser.username, updateData as any)
+      await accountsService.updateProfile(currentUser.username, updateData)
 
       // Limpiar estados después de guardar exitosamente
       if (clearAvatarFlag) {
@@ -147,14 +139,13 @@ export const EditProfilePage = () => {
     <div className="create-post-container">
       <h1 style={{ marginBottom: '2rem', fontSize: '2rem', fontWeight: 'bold' }}>{t('edit_profile.title')}</h1>
 
-      <div className="edit-profile-card">
-        {error && (
-          <div className="error-message">
-            {error}
-          </div>
-        )}
+      {error && (
+        <div className="error-message">
+          {error}
+        </div>
+      )}
 
-        <form onSubmit={handleSave}>
+      <form onSubmit={handleSave}>
         <div className="form-group">
           <label htmlFor="name">{t('edit_profile.display_name')}</label>
           <input
@@ -185,29 +176,27 @@ export const EditProfilePage = () => {
         <div className="form-group">
           <label>{t('edit_profile.avatar')}</label>
           <div className="media-container">
+            <div className={`profile-preview-container ${clearAvatarFlag ? 'will-be-removed' : ''}`}>
+              <img 
+                src={avatarPreview || '/assets/avatar_def_wasps.png'} 
+                alt="Avatar preview" 
+                className="profile-preview avatar-preview"
+              />
+              <p className="preview-label">{t('edit_profile.avatar_preview')}</p>
+            </div>
             {avatarPreview && (
-              <>
-                <div className={`profile-preview-container ${clearAvatarFlag ? 'will-be-removed' : ''}`}>
-                  <img 
-                    src={avatarPreview} 
-                    alt="Avatar preview" 
-                    className="profile-preview avatar-preview"
-                  />
-                  <p className="preview-label">{t('edit_profile.avatar_preview')}</p>
-                </div>
-                <div className="checkbox-group">
-                  <input
-                    type="checkbox"
-                    id="clear-avatar"
-                    checked={clearAvatarFlag}
-                    onChange={handleClearAvatarToggle}
-                    className="checkbox-input"
-                  />
-                  <label htmlFor="clear-avatar" className="checkbox-label">
-                    {t('edit_profile.clear_avatar')}
-                  </label>
-                </div>
-              </>
+              <div className="checkbox-group">
+                <input
+                  type="checkbox"
+                  id="clear-avatar"
+                  checked={clearAvatarFlag}
+                  onChange={handleClearAvatarToggle}
+                  className="checkbox-input"
+                />
+                <label htmlFor="clear-avatar" className="checkbox-label">
+                  {t('edit_profile.clear_avatar')}
+                </label>
+              </div>
             )}
             <div className="file-input-wrapper">
               <input
@@ -286,7 +275,6 @@ export const EditProfilePage = () => {
           </button>
         </div>
       </form>
-      </div>
     </div>
   )
 }
