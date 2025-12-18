@@ -188,17 +188,78 @@
 }
 
 .sortSelector select {
-  background: #2a2a2a;
+  background: #000;
   border: 1px solid #3a3a3a;
   color: #e0e0e0;
   padding: 6px 10px;
   border-radius: 6px;
   font-size: 14px;
   cursor: pointer;
+  outline: none;
+}
+
+.subscribeBtnWrapper {
+  margin-left: auto;
+}
+
+.postCardContent {
+  padding: 8px 16px;
+}
+
+.postMeta {
+  font-size: 12px;
+  color: #888;
+  margin-bottom: 4px;
+}
+
+.postTitle {
+  margin: 0 0 8px 0;
+  font-size: 18px;
+}
+
+.postTitleLink {
+  color: #fff;
+  text-decoration: none;
+}
+
+.postImageContainer {
+  display: flex;
+  gap: 8px;
+}
+
+.postImage {
+  max-height: 300px;
+  border-radius: 4px;
+}
+
+.postExcerpt {
+  color: #ccc;
+  font-size: 14px;
+}
+
+.postCommentsCount {
+  margin-top: 12px;
+  font-size: 12px;
+  color: #888;
+  font-weight: bold;
+}
+
+.commentsTabContainer {
+  margin-top: 1rem;
+}
+
+.loadingText, .noPostsLink {
+  color: #f5b800;
+  font-weight: bold;
+}
+
+.sortSelector select option {
+  background: #000;
+  color: #e0e0e0;
 }
 
 .sortSelector select:hover {
-  background: #343434;
+  background: #111;
 }
 
 /* === POSTS === */

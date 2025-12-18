@@ -309,7 +309,7 @@ export const SavedTab = ({
       {localSavedItems.map(item => {
         if (item.type === 'post' && item.post) {
           return (
-            <div key={item.id} style={{ marginBottom: '1rem' }}>
+            <div key={item.id} className={styles.savedItemWrapper}>
               <PostCard
                 post={item.post}
                 onVote={handleVote}
@@ -320,7 +320,7 @@ export const SavedTab = ({
           )
         } else if (item.type === 'comment' && item.comment) {
           return (
-            <div key={item.id} style={{ marginBottom: '1rem' }}>
+            <div key={item.id} className={styles.savedItemWrapper}>
               <CommentCard
                 comment={{
                   ...item.comment,

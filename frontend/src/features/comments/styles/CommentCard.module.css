@@ -99,6 +99,14 @@
   text-decoration: none;
 }
 
+.spacer {
+  margin-left: auto;
+}
+
+.iconWithMargin {
+  margin-right: 4px;
+}
+
 .commentUserAvatar {
   width: 28px;
   height: 28px;

@@ -54,6 +54,11 @@
     color: #FF5752;
 }
 
+.vote-button.disabled {
+    cursor: default;
+    opacity: 0.5;
+}
+
 .vote-count {
     font-size: 14px;
     font-weight: bold;
@@ -99,6 +104,37 @@
     display: flex;
     align-items: center;
     text-decoration: none;
+}
+
+.post-avatar-link.disabled, .post-author-link.disabled {
+    pointer-events: none;
+    opacity: 0.6;
+}
+
+.post-title.detail {
+    font-size: 24px;
+}
+
+.post-body.detail {
+    white-space: pre-wrap;
+    margin-bottom: 16px;
+}
+
+.post-link.disabled {
+    cursor: default;
+}
+
+.post-image-full {
+    margin-top: 16px;
+}
+
+.post-image-full img {
+    max-width: 100%;
+    border-radius: 8px;
+}
+
+.icon-with-margin {
+    margin-right: 4px;
 }
 
 .post-avatar {
@@ -225,6 +261,11 @@
     flex-wrap: wrap;
     /* Allow wrapping */
     container-type: inline-size;
+}
+
+.post-footer.preview {
+    opacity: 0.6;
+    pointer-events: none;
 }
 
 .post-action,

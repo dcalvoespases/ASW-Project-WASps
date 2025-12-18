@@ -178,7 +178,7 @@ export const CommentsTab = ({
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+    <div className={styles.commentsList}>
       {localComments.map((comment) => (
         <CommentCard
           key={comment.id}

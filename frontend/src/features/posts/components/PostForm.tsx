@@ -213,9 +213,9 @@ export const PostForm: React.FC<PostFormProps> = ({
                                 <div className="form-group">
                                     <label htmlFor="image">{t('post_form.image')}</label>
                                     {currentImageUrl && !imageFile && (
-                                        <div style={{ marginBottom: '10px' }}>
+                                        <div className="current-image-preview">
                                             <p className="form-help-text">{t('post_form.current_image')}</p>
-                                            <img src={currentImageUrl} alt="Current" style={{ maxHeight: '200px', borderRadius: '4px' }} />
+                                            <img src={currentImageUrl} alt="Current" />
                                         </div>
                                     )}
                                     <input
@@ -232,8 +232,8 @@ export const PostForm: React.FC<PostFormProps> = ({
                                             : t('post_form.upload_image_help')}
                                     </p>
                                     {imageFile && (
-                                        <div style={{ marginTop: '10px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                            <p className="form-help-text" style={{ color: 'var(--color-wasp-yellow)', margin: 0 }}>{t('post_form.selected')}: {imageFile.name}</p>
+                                        <div className="selected-file-info">
+                                            <p className="form-help-text selected-file-name">{t('post_form.selected')}: {imageFile.name}</p>
                                             <button
                                                 type="button"
                                                 onClick={() => {

@@ -189,9 +189,9 @@ export const CreateCommunityPage = () => {
           <div className={styles.formGroup}>
             <label htmlFor="name" className={styles.label}>
               {t('create_community.community_id')}
-              {nameValid && <span style={{ color: 'var(--color-upvote)', marginLeft: '8px' }}>✓</span>}
+              {nameValid && <span className={styles.validCheck}>✓</span>}
             </label>
-            <div style={{ position: 'relative' }}>
+            <div className={styles.inputWrapper}>
               <input 
                 id="name"
                 type="text" 
@@ -199,23 +199,12 @@ export const CreateCommunityPage = () => {
                 onChange={(e) => setName(e.target.value.toLowerCase())}
                 // CAMBIO 4: Usar styles.input
                 // Nota: Mantenemos estilos en línea para el color del borde (error/valid) porque no están en el CSS module
-                className={styles.input}
-                style={{ 
-                    borderColor: nameError ? '#ff4444' : nameValid ? 'var(--color-upvote)' : '',
-                    paddingRight: '40px' 
-                }}
+                className={`${styles.input} ${styles.inputWithStatus} ${nameError ? styles.inputError : nameValid ? styles.inputValid : ''}`}
                 placeholder={t('create_community.community_id_placeholder')}
                 required
               />
               {name && (
-                <span style={{
-                  position: 'absolute',
-                  right: '12px',
-                  top: '50%',
-                  transform: 'translateY(-50%)',
-                  color: nameValid ? 'var(--color-upvote)' : '#ff6666',
-                  fontSize: '12px'
-                }}>
+                <span className={`${styles.slugPreview} ${nameValid ? styles.slugValid : styles.slugInvalid}`}>
                   c/{name}
                 </span>
               )}
@@ -252,31 +241,16 @@ export const CreateCommunityPage = () => {
           <div className={styles.formGroup}>
             <label htmlFor="avatar" className={styles.label}>{t('create_community.avatar')}</label>
             {avatarPreview && (
-              <div style={{ 
-                marginBottom: '12px', 
-                display: 'flex', 
-                alignItems: 'center', 
-                gap: '12px',
-                padding: '12px',
-                backgroundColor: 'rgba(255,255,255,0.05)',
-                borderRadius: '8px',
-                border: '1px solid var(--color-border)'
-              }}>
+              <div className={styles.imagePreviewContainer}>
                 <img 
                   src={avatarPreview} 
                   alt="Vista previa" 
-                  style={{ 
-                    width: '60px', 
-                    height: '60px', 
-                    borderRadius: '50%', 
-                    objectFit: 'cover',
-                    border: '2px solid var(--color-wasp-yellow)'
-                  }} 
+                  className={styles.avatarPreviewImg}
                 />
                 <button
                   type="button"
                   onClick={() => { setAvatar(null); setAvatarPreview(null); }}
-                  style={{ marginLeft: 'auto', color: '#ff6666', background: 'transparent', border: 'none', cursor: 'pointer' }}
+                  className={styles.removeBtn}
                 >
                   {t('create_community.remove')}
                 </button>
@@ -295,28 +269,16 @@ export const CreateCommunityPage = () => {
           <div className={styles.formGroup}>
             <label htmlFor="banner" className={styles.label}>{t('create_community.banner')}</label>
             {bannerPreview && (
-              <div style={{ 
-                marginBottom: '12px',
-                padding: '12px',
-                backgroundColor: 'rgba(255,255,255,0.05)',
-                borderRadius: '8px',
-                border: '1px solid var(--color-border)'
-              }}>
+              <div className={styles.bannerPreviewContainer}>
                 <img 
                   src={bannerPreview} 
                   alt="Vista previa" 
-                  style={{ 
-                    width: '100%', 
-                    height: '100px', 
-                    borderRadius: '4px', 
-                    objectFit: 'cover',
-                    marginBottom: '8px'
-                  }} 
+                  className={styles.bannerPreviewImg}
                 />
                 <button
                   type="button"
                   onClick={() => { setBanner(null); setBannerPreview(null); }}
-                  style={{ color: '#ff6666', background: 'transparent', border: 'none', cursor: 'pointer' }}
+                  className={styles.removeBtnBanner}
                 >
                   {t('create_community.remove')}
                 </button>

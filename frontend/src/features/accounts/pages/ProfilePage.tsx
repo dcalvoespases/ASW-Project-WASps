@@ -256,7 +256,7 @@ export const ProfilePage = () => {
   if (error) {
     return (
       <div className={styles.profileContainer}>
-        <div style={{ color: '#e74c3c', fontSize: '16px', textAlign: 'center' }}>
+        <div className={styles.errorText}>
           {error}
         </div>
       </div>
@@ -266,7 +266,7 @@ export const ProfilePage = () => {
   if (!profile) {
     return (
       <div className={styles.profileContainer}>
-        <div style={{ color: '#999', fontSize: '16px', textAlign: 'center' }}>
+        <div className={styles.notFoundText}>
           {t('profile.profile_not_found')}
         </div>
       </div>

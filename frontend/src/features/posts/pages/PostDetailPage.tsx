@@ -5,6 +5,7 @@ import { Post } from '../types/post.types';
 import { useAuthStore } from '@/app/store';
 import { PostCard } from '../components/PostCard';
 import { useComments } from '@/features/comments/hooks/useComments';
+import styles from '../styles/PostDetailPage.module.css';
 import { CommentCard } from '@/features/comments/components/CommentCard';
 import { CommentForm } from '@/features/comments/components/CommentForm';
 import { Comment } from '@/features/comments/types';
@@ -177,29 +178,22 @@ export const PostDetailPage: React.FC = () => {
                     isDetail={true}
                 />
 
-                <div style={{ marginTop: '32px', padding: '24px', backgroundColor: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: '12px' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', paddingBottom: '12px', borderBottom: '1px solid var(--color-border)' }}>
-                        <h3 style={{ margin: 0, fontSize: '20px', fontWeight: '600', color: 'var(--color-wasp-yellow)' }}>
+                <div className={styles.commentsSection}>
+                    <div className={styles.commentsHeader}>
+                        <h3 className={styles.commentsTitle}>
                             {t('post.comments')} ({totalCommentsCount})
                         </h3>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <span style={{ fontSize: '14px', color: 'var(--color-text-secondary)' }}>{t('feed.sort_by')}:</span>
+                        <div className={styles.sortContainer}>
+                            <span className={styles.sortLabel}>{t('feed.sort_by')}:</span>
                             <select 
                                 value={sort} 
                                 onChange={(e) => changeSort(e.target.value)}
-                                style={{ 
-                                    backgroundColor: 'var(--color-bg)', 
-                                    color: 'var(--color-text)', 
-                                    border: '1px solid var(--color-border)', 
-                                    borderRadius: '4px', 
-                                    padding: '4px 8px',
-                                    fontSize: '14px',
-                                    cursor: 'pointer'
-                                }}
+                                className={styles.sortSelect}
                             >
-                                <option value="newest">{t('feed.sort_newest')}</option>
-                                <option value="oldest">{t('feed.sort_oldest')}</option>
-                                <option value="popular">{t('feed.sort_best')}</option>
+                                <option value="newest" className={styles.sortOption}>{t('feed.sort_newest')}</option>
+                                <option value="oldest" className={styles.sortOption}>{t('feed.sort_oldest')}</option>
+                                <option value="best" className={styles.sortOption}>{t('feed.sort_best')}</option>
+                                <option value="most_comments" className={styles.sortOption}>{t('feed.sort_most_comments')}</option>
                             </select>
                         </div>
                     </div>
@@ -214,11 +208,11 @@ export const PostDetailPage: React.FC = () => {
                     {commentsLoading && comments.length === 0 && <p>{t('common.loading')}</p>}
                     
                     {comments.length === 0 && !commentsLoading && (
-                        <p style={{ color: 'var(--color-text-secondary)' }}>{t('no comments')}</p>
+                        <p className={styles.noComments}>{t('no comments')}</p>
                     )}
                     
                     {comments.length > 0 && (
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                        <div className={styles.commentsList}>
                         {comments.map(comment => (
                             <CommentCard
                             key={comment.id}

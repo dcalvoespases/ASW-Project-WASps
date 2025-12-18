@@ -144,8 +144,8 @@ export const CommunityDetail = () => {
     }
   };
 
-  if (loading) return <div className={styles.container}><p style={{padding: '20px'}}>{t('common.loading')}</p></div>;
-  if (!community) return <div className={styles.container}><p style={{padding: '20px'}}>{t('communities.no_communities')}</p></div>;
+  if (loading) return <div className={styles.container}><p className={styles.loadingText}>{t('common.loading')}</p></div>;
+  if (!community) return <div className={styles.container}><p className={styles.noCommunitiesText}>{t('communities.no_communities')}</p></div>;
 
   return (
     <>
@@ -177,7 +177,7 @@ export const CommunityDetail = () => {
             </div>
             
              {/* Botón de suscripción */}
-             <div style={{marginLeft: 'auto'}}>
+             <div className={styles.subscribeBtnWrapper}>
                 {user && !community.is_owner && (
                   <button
                     onClick={handleSubscribeToggle}
@@ -245,21 +245,21 @@ export const CommunityDetail = () => {
               posts.map((post) => (
                 // Aquí iría tu componente <PostCard /> extraído
                 <div key={post.id} className={styles.postCard}>
-                  <div style={{ padding: '8px 16px' }}>
-                     <p style={{fontSize: '12px', color: '#888', marginBottom: '4px'}}>
+                  <div className={styles.postCardContent}>
+                     <p className={styles.postMeta}>
                         {t('communities.posted_by')} u/{post.author_username} {t('communities.ago')} ...
                      </p>
-                     <h3 style={{ margin: '0 0 8px 0', fontSize: '18px' }}>
-                      <Link to={`/posts/${post.id}`} style={{ color: '#fff', textDecoration: 'none' }}>
+                     <h3 className={styles.postTitle}>
+                      <Link to={`/posts/${post.id}`} className={styles.postTitleLink}>
                         {post.title}
                       </Link>
                     </h3>
-                    <div style={{ display: 'flex', gap: '8px' }}>
-                        {post.image_url && <img src={post.image_url} alt="" style={{maxHeight: '300px', borderRadius: '4px'}} />}
+                    <div className={styles.postImageContainer}>
+                        {post.image_url && <img src={post.image_url} alt="" className={styles.postImage} />}
                     </div>
-                    {post.content && <p style={{color: '#ccc', fontSize: '14px'}}>{post.content.substring(0, 150)}...</p>}
+                    {post.content && <p className={styles.postExcerpt}>{post.content.substring(0, 150)}...</p>}
                     
-                    <div style={{marginTop: '12px', fontSize: '12px', color: '#888', fontWeight: 'bold'}}>
+                    <div className={styles.postCommentsCount}>
                         💬 {post.comment_count} {t('post.comments')}
                     </div>
                   </div>
@@ -268,14 +268,14 @@ export const CommunityDetail = () => {
             ) : (
               <div className={styles.noPosts}>
                 <p>{t('communities.no_posts_yet')}</p>
-                <Link to="/posts/new" style={{color: '#f5b800', fontWeight: 'bold'}}>{t('communities.be_first_to_post')}</Link>
+                <Link to="/posts/new" className={styles.noPostsLink}>{t('communities.be_first_to_post')}</Link>
               </div>
             )}
           </div>
         )}
 
         {view === 'comments' && (
-          <div style={{ marginTop: '1rem' }}>
+          <div className={styles.commentsTabContainer}>
             <CommentsGlobalList
               comments={commentsManager.comments}
               loading={commentsManager.loading}

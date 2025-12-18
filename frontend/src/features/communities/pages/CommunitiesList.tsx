@@ -121,7 +121,7 @@ export const CommunitiesList = () => {
         {/* Tabla */}
         <div className={styles.tableContainer}>
             {loading ? (
-            <div style={{ padding: '20px', textAlign: 'center', color: '#aaa' }}>
+            <div className={styles.loadingContainer}>
                 <p>{t('communities.loading')}</p>
             </div>
             ) : (
@@ -129,10 +129,10 @@ export const CommunitiesList = () => {
                 <thead>
                 <tr>
                     <th>{t('communities.table_name')}</th>
-                    <th style={{ textAlign: 'center' }}>{t('communities.table_subscribers')}</th>
-                    <th style={{ textAlign: 'center' }}>{t('communities.table_posts')}</th>
-                    <th style={{ textAlign: 'center' }}>{t('communities.table_comments')}</th>
-                    <th style={{ textAlign: 'center' }}>{t('communities.table_action')}</th>
+                    <th className={styles.centeredHeader}>{t('communities.table_subscribers')}</th>
+                    <th className={styles.centeredHeader}>{t('communities.table_posts')}</th>
+                    <th className={styles.centeredHeader}>{t('communities.table_comments')}</th>
+                    <th className={styles.centeredHeader}>{t('communities.table_action')}</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -149,29 +149,29 @@ export const CommunitiesList = () => {
                             }}
                         />
                         <Link to={`/communities/${community.slug}`}>
-                            <strong style={{ display: 'block' }}>c/{community.name}</strong>
+                            <strong className={styles.blockStrong}>c/{community.name}</strong>
                             <span className={styles.displayName}>
                             {community.display_name}
                             </span>
                         </Link>
                         </td>
 
-                        <td style={{ textAlign: 'center' }}>
+                        <td className={styles.centeredCell}>
                         {community.subscribers_count}
                         </td>
 
-                        <td style={{ textAlign: 'center' }}>
+                        <td className={styles.centeredCell}>
                         {community.posts_count}
                         </td>
 
-                        <td style={{ textAlign: 'center' }}>
+                        <td className={styles.centeredCell}>
                         {/* Asumo que post_count es correcto, o si tienes comments_count úsalo */}
                         {community.posts_count || 0} 
                         </td>
 
-                        <td className={styles.cellAction} style={{ textAlign: 'center' }}>
+                        <td className={`${styles.cellAction} ${styles.centeredCell}`}>
                         {user && community.is_owner ? (
-                            <button disabled className={styles.filterBtn} style={{ opacity: 0.5, cursor: 'default' }}>Admin</button>
+                            <button disabled className={`${styles.filterBtn} ${styles.adminBtn}`}>Admin</button>
                         ) : user && community.is_subscribed ? (
                             <button 
                             type="button"
@@ -199,7 +199,7 @@ export const CommunitiesList = () => {
                 ) : (
                     <tr>
                     <td colSpan={5}>
-                        <div style={{ padding: '40px', textAlign: 'center', color: '#aaa' }}>
+                        <div className={styles.emptyTableContainer}>
                         <p>{t('communities.no_communities')}</p>
                         </div>
                     </td>

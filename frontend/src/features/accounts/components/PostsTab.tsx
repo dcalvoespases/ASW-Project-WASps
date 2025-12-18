@@ -131,7 +131,7 @@ export const PostsTab = ({ posts, isLoading, onPostClick, onPostsUpdate, onPostS
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+    <div className={styles.postsList}>
       {localPosts.map(post => (
         <PostCard
           key={post.id}

@@ -98,6 +98,35 @@
   border-color: var(--color-wasp-yellow-dark);
 }
 
+.loadingContainer {
+  padding: 20px;
+  text-align: center;
+  color: #aaa;
+}
+
+.centeredHeader {
+  text-align: center;
+}
+
+.blockStrong {
+  display: block;
+}
+
+.centeredCell {
+  text-align: center;
+}
+
+.adminBtn {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.emptyTableContainer {
+  padding: 40px;
+  text-align: center;
+  color: #aaa;
+}
+
 .select:focus {
   outline: none;
   border-color: var(--color-wasp-yellow);

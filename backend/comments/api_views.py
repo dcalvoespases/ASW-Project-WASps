@@ -47,11 +47,23 @@ class CommentListCreateView(generics.ListCreateAPIView):
         
         if sort == 'oldest':
             queryset = queryset.order_by('created_at')
-        elif sort == 'popular':
+        elif sort in ['popular', 'best']:
             queryset = queryset.annotate(
                 upvote_count=Count('upvotes'),
                 downvote_count=Count('downvotes')
             ).order_by('-upvote_count', 'downvote_count')
+        elif sort == 'most_comments':
+            # Get all comments for this post to compute descendant counts
+            all_post_comments = Comment.objects.filter(post_id=post_id)
+            counts = compute_descendant_counts(all_post_comments)
+            
+            # Sort the root comments based on their total descendant counts
+            root_comments = list(queryset)
+            sorted_comments = sorted(
+                root_comments,
+                key=lambda c: (-counts.get(c.id, 0), -c.created_at.timestamp())
+            )
+            return sorted_comments
         else: # newest (default)
             queryset = queryset.order_by('-created_at')
             
@@ -68,10 +80,10 @@ class CommentListCreateView(generics.ListCreateAPIView):
         parameters=[
             OpenApiParameter(
                 name='sort', 
-                description='Sort comments by: newest (default), oldest, popular (most likes)', 
+                description='Sort comments by: newest (default), oldest, best/popular (most likes), most_comments (most replies)', 
                 required=False, 
                 type=str,
-                enum=['newest', 'oldest', 'popular']
+                enum=['newest', 'oldest', 'best', 'popular', 'most_comments']
             ),
             OpenApiParameter(
                 name='limit',
