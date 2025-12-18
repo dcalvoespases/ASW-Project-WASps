@@ -4,7 +4,6 @@ import { useNavigate } from 'react-router-dom';
 import styles from '../styles/ProfilePage.module.css';
 import { CommentCard } from '@/features/comments/components/CommentCard';
 import { Comment } from '@/features/comments/types';
-import { useNavigate } from 'react-router-dom';
 import { commentService } from '@/features/comments/services/commentService';
 
 interface CommentsTabProps {

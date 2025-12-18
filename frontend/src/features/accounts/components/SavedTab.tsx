@@ -35,7 +35,6 @@ export const SavedTab = ({
   const [localSavedItems, setLocalSavedItems] = useState<SavedItem[]>(savedItems)
   const [localPosts, setLocalPosts] = useState<any[]>(allPosts)
   const [localComments, setLocalComments] = useState<any[]>(allComments)
-  const { t } = useTranslation()
 
   // Sincronizar items locales cuando cambian desde el padre
   useEffect(() => {
