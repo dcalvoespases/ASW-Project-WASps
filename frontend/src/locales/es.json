@@ -17,8 +17,7 @@
     "previous": "Anterior",
     "page": "Página",
     "of": "de"
-  },
-  "navbar": {
+  },  "navbar": {
     "home": "Inicio",
     "communities": "Comunidades",
     "create_post": "Crear Post",
@@ -27,7 +26,8 @@
     "view_profile": "Ver Perfil",
     "edit_profile_nav": "Editar Perfil",
     "logout": "Cerrar Sesión",
-    "user": "Usuario"
+    "user": "Usuario",
+    "search_placeholder": "Buscar WASps..."
   },
   "post": {
     "posted_by": "Publicado por",
@@ -39,8 +39,7 @@
     "delete": "Eliminar",
     "read_more": "Leer más",
     "not_found": "Post no encontrado"
-  },
-  "feed": {
+  },  "feed": {
     "global": "Global",
     "subscribed": "Suscrito",
     "sort_by": "Ordenar por",
@@ -54,7 +53,9 @@
     "sort_newest": "Más recientes",
     "sort_oldest": "Más antiguos",
     "sort_most_comments": "Más comentados",
-    "sort_best": "Mejores"
+    "sort_best": "Mejores",
+    "search_results": "Resultados para:",
+    "clear_search": "Limpiar búsqueda"
   },
   "post_form": {
     "create_title": "Crear Post",
@@ -179,7 +180,8 @@
     "comments_in_development": "Vista de comentarios en desarrollo 🚧",
     "posted_by": "Publicado por",
     "ago": "hace",
-    "best_all_time": "El mejor de todos los tiempos"
+    "best_all_time": "El mejor de todos los tiempos",
+    "communities_per_page": "Comunidades por página"
   },
   "create_community": {
     "page_title": "Crear Nueva Comunidad",

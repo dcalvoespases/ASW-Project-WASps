@@ -1,0 +1,43 @@
+.searchForm {
+  flex: 1; /* Ocupar espacio disponible */
+  max-width: 600px; /* No hacerse gigante en pantallas grandes */
+  margin: 0 16px;
+}
+
+.inputWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 12px;
+  color: var(--color-text-secondary, #888);
+  pointer-events: none; /* Permitir clicar a través del icono */
+}
+
+.searchInput {
+  width: 100%;
+  padding: 10px 16px 10px 40px; /* Padding izquierdo extra para el icono */
+  border-radius: 99px; /* Pill shape */
+  border: 1px solid var(--color-border, #343536);
+  background-color: var(--color-bg-dark, #272729);
+  color: var(--color-text-primary, #fff);
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.searchInput:focus {
+  outline: none;
+  background-color: var(--color-surface, #1a1a1b);
+  border-color: var(--color-wasp-yellow, #f5b800);
+  box-shadow: 0 0 0 1px var(--color-wasp-yellow, #f5b800);
+}
+
+/* Responsive: Ocultar en móviles muy pequeños si es necesario o adaptar */
+@media (max-width: 600px) {
+  .searchForm {
+    margin: 0 8px;
+  }
+}

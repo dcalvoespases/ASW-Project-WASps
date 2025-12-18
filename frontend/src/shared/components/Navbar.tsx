@@ -4,6 +4,7 @@ import { UserSelector } from './UserSelector'
 import { LanguageSelector } from './LanguageSelector'
 import { Link, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { SearchBar } from './SearchBar';
 import waspsLogo from '../assets/images/wasps_logo.png'
 import styles from '../styles/Navbar.module.css'
 
@@ -36,9 +37,7 @@ export const Navbar = () => {
             className={styles.headerLogoImg}
           />
           <span className={styles.headerTitle}>WASps</span>
-        </Link>
-
-        {/* Acciones principales (Desktop) */}
+        </Link>        {/* Acciones principales (Desktop) */}
         <nav className={styles.headerActions}>
           <Link
             to="/"
@@ -73,6 +72,9 @@ export const Navbar = () => {
             </>
           ) : null}
         </nav>
+
+        {/* SearchBar */}
+        <SearchBar />
       </div>
 
       {/* Lado derecho: búsqueda y selector de usuario */}
