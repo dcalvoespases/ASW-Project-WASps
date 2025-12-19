@@ -11,6 +11,7 @@ export interface Community {
   owner_username: string;
   subscribers_count: number;
   posts_count: number;
+  comments_count: number;
   is_subscribed: boolean;
   is_owner: boolean;
 }

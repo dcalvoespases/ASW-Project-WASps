@@ -11,6 +11,7 @@ interface UseCommentsManagerOptions {
   initialSort?: SortOption
   initialFilter?: FilterOption
   communitySlug?: string
+  search?: string
 }
 
 export const useCommentsManager = ({
@@ -19,6 +20,7 @@ export const useCommentsManager = ({
   initialSort = 'newest',
   initialFilter = 'global',
   communitySlug,
+  search,
 }: UseCommentsManagerOptions = {}) => {
   const [comments, setComments] = useState<Comment[]>([])
   const [loading, setLoading] = useState(false)
@@ -30,7 +32,6 @@ export const useCommentsManager = ({
   const [totalPages, setTotalPages] = useState(1)
   const [sort, setSort] = useState<SortOption>(initialSort)
   const [filter, setFilter] = useState<FilterOption>(initialFilter)
-
   const fetchPage = useCallback(async (silent = false) => {
     if (silent) {
       setIsRefreshing(true)
@@ -46,6 +47,7 @@ export const useCommentsManager = ({
         sort,
         subscribed,
         community: filter === 'community' ? communitySlug : undefined,
+        search: search || undefined,
       })
 
       const results: Comment[] = res?.results || []
@@ -60,7 +62,7 @@ export const useCommentsManager = ({
       setLoading(false)
       setIsRefreshing(false)
     }
-  }, [page, limit, sort, filter, communitySlug])
+  }, [page, limit, sort, filter, communitySlug, search])
 
   useEffect(() => {
     fetchPage()

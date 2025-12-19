@@ -61,7 +61,8 @@ class CommunityListCreateView(generics.ListCreateAPIView):
     def get_queryset(self):
         queryset = Community.objects.annotate(
             subscribers_count=Count('subscribers', distinct=True),
-            posts_count=Count('posts', distinct=True)
+            posts_count=Count('posts', distinct=True),
+            comments_count=Count('posts__comments', distinct=True)
         )
         
         subscribed = self.request.query_params.get('subscribed')
@@ -128,10 +129,16 @@ class CommunityListCreateView(generics.ListCreateAPIView):
 
 
 class CommunityDetailView(generics.RetrieveAPIView):
-    queryset = Community.objects.all()
     serializer_class = CommunitySerializer
     lookup_field = 'slug'
     permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        return Community.objects.annotate(
+            subscribers_count=Count('subscribers', distinct=True),
+            posts_count=Count('posts', distinct=True),
+            comments_count=Count('posts__comments', distinct=True)
+        )
 
     @extend_schema(
         summary="Retrieve community details",
@@ -161,6 +168,15 @@ class CommunityPostListView(generics.ListAPIView):
     @extend_schema(
         summary="List community posts",
         description="Get all posts belonging to a specific community.",
+        parameters=[
+            OpenApiParameter(
+                name='sort', 
+                description='Sort posts', 
+                required=False, 
+                type=str,
+                enum=['newest', 'oldest', 'most_comments', 'best']
+            ),
+        ],
         responses={
             200: PostSerializer(many=True),
             401: OpenApiResponse(
@@ -181,7 +197,22 @@ class CommunityPostListView(generics.ListAPIView):
     def get_queryset(self):
         slug = self.kwargs['slug']
         community = get_object_or_404(Community, slug=slug)
-        return Post.objects.filter(community=community).order_by('-created_at')
+        queryset = Post.objects.filter(community=community).annotate(
+            comment_count_annotated=Count('comments', distinct=True),
+            score_annotated=Count('upvotes', distinct=True) - Count('downvotes', distinct=True)
+        )
+        
+        sort = self.request.query_params.get('sort', 'newest')
+        if sort == 'oldest':
+            queryset = queryset.order_by('created_at')
+        elif sort == 'most_comments':
+            queryset = queryset.order_by('-comment_count_annotated', '-created_at')
+        elif sort == 'best':
+            queryset = queryset.order_by('-score_annotated', '-created_at')
+        else:  # newest (default)
+            queryset = queryset.order_by('-created_at')
+        
+        return queryset
 
 
 class CommunityCommentListView(generics.ListAPIView):

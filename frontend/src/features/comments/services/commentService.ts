@@ -41,13 +41,18 @@ const transformComment = (comment: Comment): Comment => {
 
 export const commentService = {
   /**
+export const commentService = {  /**
    * Obtiene todos los comentarios de un post (solo raíz, sin replies)
    * El backend devuelve comentarios anidados dentro de cada uno
    */
-  fetchComments: async (postId: number, sort: string = 'newest'): Promise<Comment[]> => {
+  fetchComments: async (postId: number, sort: string = 'newest', search?: string): Promise<Comment[]> => {
     try {
+      const params: { sort: string; search?: string } = { sort };
+      if (search) {
+        params.search = search;
+      }
       const response = await api.get<CommentResponse>(`/posts/${postId}/comments/`, {
-        params: { sort }
+        params
       });
       
       // Si la respuesta tiene structure paginada con results
@@ -66,10 +71,9 @@ export const commentService = {
       throw error;
     }
   },
-
   /**
    * Obtiene comentarios globales (paginados) o filtrados
-   * params: page, limit, sort, subscribed, community
+   * params: page, limit, sort, subscribed, community, search
    */
   fetchAll: async (params: { 
     page?: number; 
@@ -77,21 +81,22 @@ export const commentService = {
     sort?: string; 
     subscribed?: boolean;
     community?: string;
+    search?: string;
   }): Promise<{ count: number; results: Comment[] }> => {
     try {
       const response = await api.get<CommentResponse>('/comments/', { params });
       const data = response.data as any;
       if (data.results) {
-        return { 
-          count: data.count || 0, 
-          results: (data.results as Comment[]).map(transformComment) 
+        return {
+          count: data.count || 0,
+          results: (data.results as Comment[]).map(transformComment)
         };
       }
       // fallback if backend returns array
       if (Array.isArray(data)) {
-        return { 
-          count: data.length, 
-          results: (data as Comment[]).map(transformComment) 
+        return {
+          count: data.length,
+          results: (data as Comment[]).map(transformComment)
         };
       }
       return { count: 0, results: [] };

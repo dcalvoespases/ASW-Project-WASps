@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { communitiesService, Community } from '../services/communities.service';
+import { communityService } from '../services/communityService';
+import { Community } from '../types/types';
 import '../styles/CommunitySelector.css';
 
 interface CommunitySelectorProps {
@@ -13,12 +14,10 @@ export const CommunitySelector: React.FC<CommunitySelectorProps> = ({ onSelect, 
     const [communities, setCommunities] = useState<Community[]>([]);
     const [loading, setLoading] = useState(true);
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const [searchTerm, setSearchTerm] = useState('');
-
-    useEffect(() => {
+    const [searchTerm, setSearchTerm] = useState('');    useEffect(() => {
         const fetchCommunities = async () => {
             try {
-                const data = await communitiesService.getCommunities({ limit: 100 });
+                const data = await communityService.getAll({ limit: 100 });
                 setCommunities(data.results);
             } catch (error) {
                 console.error("Failed to fetch communities", error);

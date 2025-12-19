@@ -1,4 +1,4 @@
-from rest_framework import generics, permissions, status, parsers
+from rest_framework import generics, permissions, status, parsers, filters
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.parsers import JSONParser
@@ -18,6 +18,8 @@ class IsOwnerOrReadOnly(permissions.BasePermission):
 
 class CommentListCreateView(generics.ListCreateAPIView):
     parser_classes = [JSONParser]  # Only accept JSON for POST requests
+    filter_backends = [filters.SearchFilter]
+    search_fields = ['content']  # Search only in comment body
     
     def get_serializer_class(self):
         if self.request.method == 'POST':
@@ -72,9 +74,7 @@ class CommentListCreateView(generics.ListCreateAPIView):
     def perform_create(self, serializer):
         post_id = self.kwargs.get('post_id')
         post = get_object_or_404(Post, pk=post_id)
-        serializer.save(post=post, user=self.request.user)
-
-    @extend_schema(
+        serializer.save(post=post, user=self.request.user)    @extend_schema(
         summary="List comments for a post",
         description="Get top-level comments for a specific post. Replies are nested within each comment.",
         parameters=[
@@ -84,6 +84,12 @@ class CommentListCreateView(generics.ListCreateAPIView):
                 required=False, 
                 type=str,
                 enum=['newest', 'oldest', 'best', 'popular', 'most_comments']
+            ),
+            OpenApiParameter(
+                name='search',
+                description='Search in comment body (content)',
+                required=False,
+                type=str
             ),
             OpenApiParameter(
                 name='limit',
