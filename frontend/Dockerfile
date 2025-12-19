@@ -37,5 +37,5 @@ RUN if [ -d "/app_build/dist" ]; then \
       echo "Error: Could not find dist folder" && exit 1; \
     fi
 
-EXPOSE 80
-CMD ["nginx", "-g", "daemon off;"]
+EXPOSE $PORT
+CMD sh -c "envsubst '\$PORT' < /etc/nginx/conf.d/default.conf > /etc/nginx/conf.d/default.conf && nginx -g 'daemon off;'"
