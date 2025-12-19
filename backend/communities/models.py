@@ -28,7 +28,6 @@ class Community(models.Model):
     slug = models.SlugField(max_length=50, unique=True, blank=True, editable=False)
 
     display_name = models.CharField(max_length=45, blank=True, help_text="El nombre público de la comunidad (p.ej. 'Tecnología y Gadgets')")
-    description = models.TextField(blank=True, default='')
 
     avatar_url = models.ImageField(
         upload_to='communities/avatars/',

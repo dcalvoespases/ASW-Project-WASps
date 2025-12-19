@@ -17,7 +17,7 @@ from dotenv import load_dotenv
 from django.contrib.messages import constants as messages
 load_dotenv()
 
-RAILWAY_URL = os.environ.get('RAILWAY_PUBLIC_DOMAIN', 'localhost')
+RAILWAY_URL = os.environ.get('RAILWAY_DOMAIN', 'localhost')
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -37,7 +37,8 @@ ALLOWED_HOSTS = [RAILWAY_URL, 'localhost', '127.0.0.1']
 PORT = os.environ.get('PORT', 8000)
 
 CSRF_TRUSTED_ORIGINS = [
-    f'https://{RAILWAY_URL}'
+    f'https://{RAILWAY_URL}',
+    'https://wasps.up.railway.app',
 ]
 
 # Application definition
@@ -54,7 +55,9 @@ INSTALLED_APPS = [
     'accounts',
     'comments',
     'communities',
-    
+    'rest_framework',
+    'drf_spectacular',
+    'corsheaders',
     'allauth',
     'allauth.account',
     'allauth.socialaccount',
@@ -97,6 +100,7 @@ ACCOUNT_LOGOUT_REDIRECT_URL = '/'
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'corsheaders.middleware.CorsMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -123,6 +127,11 @@ TEMPLATES = [
         'APP_DIRS': False,  # We'll specify loaders explicitly to ensure filesystem loader is used
         'OPTIONS': {
             'loaders': [
+                ('django.template.loaders.cached.Loader', [
+                    'django.template.loaders.filesystem.Loader',
+                    'django.template.loaders.app_directories.Loader',
+                ]),
+            ] if not DEBUG else [
                 'django.template.loaders.filesystem.Loader',
                 'django.template.loaders.app_directories.Loader',
             ],
@@ -270,28 +279,149 @@ LOGGING = {
             'level': 'INFO',
             'propagate': False,
         },
+        'posts': {
+            'handlers': ['console'],
+            'level': 'INFO',
+            'propagate': False,
+        },
         'django': {
             'handlers': ['console'],
             'level': 'WARNING',
             'propagate': False,
         },
+        'django.db.backends': {
+            'handlers': ['console'],
+            'level': 'DEBUG' if os.environ.get('LOG_QUERIES') == 'True' else 'INFO',
+            'propagate': False,
+        },
     },
 }
 
-AWS_STORAGE_BUCKET_NAME = "wasps-project-media-files"
-AWS_S3_REGION_NAME = "us-east-1"
+# AWS S3 Configuration
+AWS_ACCESS_KEY_ID = os.environ.get('AWS_ACCESS_KEY_ID')
+AWS_SECRET_ACCESS_KEY = os.environ.get('AWS_SECRET_ACCESS_KEY')
+AWS_STORAGE_BUCKET_NAME = "wasps-media-files"
+AWS_S3_REGION_NAME = "eu-south-2"
 AWS_DEFAULT_ACL = None
-AWS_QUERYSTRING_AUTH = True
-AWS_S3_OBJECT_PARAMETERS = {"CacheControl": "max-age=86400"}
+AWS_QUERYSTRING_AUTH = False
+# Aumentar tiempo de cache a 1 año para imágenes estáticas (31536000 segundos)
+AWS_S3_OBJECT_PARAMETERS = {"CacheControl": "max-age=31536000"}
 AWS_S3_FILE_OVERWRITE = True
 
-MEDIA_URL = f"https://{AWS_STORAGE_BUCKET_NAME}.s3.{AWS_S3_REGION_NAME}.amazonaws.com/"
+if DEBUG:
+    MEDIA_URL = '/media/'
+    MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+    STORAGES = {
+        "default": {
+            "BACKEND": "django.core.files.storage.FileSystemStorage",
+        },
+        "staticfiles": {
+            "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+        },
+    }
+else:
+    # CloudFront CDN Configuration
+    AWS_CLOUDFRONT_DOMAIN = os.environ.get('AWS_CLOUDFRONT_DOMAIN', None)
+    
+    if AWS_CLOUDFRONT_DOMAIN:
+        # Si tienes CloudFront, usa CloudFront
+        MEDIA_URL = f"https://{AWS_CLOUDFRONT_DOMAIN}/"
+    else:
+        # Si no, usa S3 directo
+        MEDIA_URL = f"https://{AWS_STORAGE_BUCKET_NAME}.s3.{AWS_S3_REGION_NAME}.amazonaws.com/"
 
-STORAGES = {
-    "default": {
-        "BACKEND": "reddit_project.storages.MediaRootS3Boto3Storage",
-    },
-    "staticfiles": {
-        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
-    },
+    STORAGES = {
+        "default": {
+            "BACKEND": "reddit_project.storages.MediaRootS3Boto3Storage",
+        },
+        "staticfiles": {
+            "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+        },
+    }
+
+# Django REST Framework Configuration
+REST_FRAMEWORK = {
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'accounts.authentication.APIKeyAuthentication',
+    ],
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticatedOrReadOnly',
+    ],
+    'DEFAULT_PAGINATION_CLASS': 'reddit_project.pagination.StandardResultsSetPagination',
+    'PAGE_SIZE': 10,
+    'EXCEPTION_HANDLER': 'reddit_project.exceptions.custom_exception_handler',
 }
+
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'WASps API',
+    'DESCRIPTION': 'API documentation WASps.',
+    'VERSION': '1.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
+    'COMPONENT_SPLIT_REQUEST': True,
+    'SECURITY': [{'ApiKeyAuth': []}], 
+    'APPEND_COMPONENTS': {
+        'securitySchemes': {
+            'ApiKeyAuth': {
+                'type': 'apiKey',
+                'in': 'header',
+                'name': 'Authorization',
+                'description': 'Token format: Api-Key <your-api-key>'
+            }
+        },
+        'examples': {
+            'error400': {
+                'value': {'message': 'Bad Request - Invalid data'}
+            },
+            'error401': {
+                'value': {'message': 'Unauthorized - Authentication required'}
+            },
+            'error403': {
+                'value': {'message': 'Forbidden - You are not the owner'}
+            },
+            'error404': {
+                'value': {'message': 'Not Found - Resource does not exist'}
+            }
+        }
+    },
+    'SWAGGER_UI_SETTINGS': {
+        'operationsSorter': None,
+    },
+    'POSTPROCESSING_HOOKS': [
+        'reddit_project.schema_hooks.reorder_vote_endpoints'
+    ],
+}
+
+# CORS Configuration
+# Permitir que el editor online de Swagger (editor.swagger.io) acceda a tu API
+CORS_ALLOWED_ORIGINS = [
+    'http://localhost:8000',
+    'http://localhost:3000',
+    'http://localhost:3001',  # Puerto del frontend Vite
+    'https://editor.swagger.io',
+    f'https://{RAILWAY_URL}',
+    'https://wasps.up.railway.app',
+]
+# Permitir envío de credenciales desde el frontend (cookies, Authorization header)
+CORS_ALLOW_CREDENTIALS = True
+
+# Asegurar que headers comunes como Authorization y Content-Type están permitidos
+from corsheaders.defaults import default_headers
+
+CORS_ALLOW_HEADERS = list(default_headers) + [
+    'authorization',
+    'content-type',
+]
+
+# Alternativa más permisiva (no recomendado para producción):
+# CORS_ALLOW_ALL_ORIGINS = True
+
+CORS_ALLOW_CREDENTIALS = True
+CORS_ALLOW_METHODS = [
+    'DELETE',
+    'GET',
+    'OPTIONS',
+    'PATCH',
+    'POST',
+    'PUT',
+]

@@ -1,10 +1,10 @@
 {% load static %}
-<div id="post-{{ post.id }}" class="post-card">
+<div id="post-{{ post.id }}" class="post-card" onclick="if(!event.target.closest('a') && !event.target.closest('button') && !event.target.closest('input') && !event.target.closest('form')) window.location.href='{% url 'posts_show' post.id %}'" style="cursor: pointer;">
     <div class="post-content">
         <!-- Imagen del post (thumbnail a la izquierda) -->
         <div class="post-thumbnail">
             {% if post.image %}
-                <img src="{{ post.image.url }}" alt="Imagen del post {{ post.title }}">
+                <img src="{{ post.image.url }}" alt="Imagen del post {{ post.title }}" loading="lazy" decoding="async">
             {% else %}
                 <div class="post-thumbnail-placeholder">
                     <!-- Icono de mensaje (chat bubble) -->
@@ -27,27 +27,27 @@
                         {{ post.title }}
                     </a>
                 </h3>
+                <!-- Votos en esquina superior derecha -->
+                <div class="post-stats-topright">
+                    {% if post.upvotes_count > 0 %}
+                        <span class="post-upvotes" title="Upvotes: {{ post.upvotes_count }}">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg> {{ post.upvotes_count }}
+                        </span>
+                    {% endif %}
+                    {% if post.downvotes_count > 0 %}
+                        <span class="post-downvotes" title="Downvotes: {{ post.downvotes_count }}">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg> {{ post.downvotes_count }}
+                        </span>
+                    {% endif %}
+                </div>
             </div>
 
             <!-- URL del post (si existe) -->
             {% if post.url %}
                 <a href="{{ post.url }}" class="post-link" target="_blank">
-                    🔗 {{ post.url }}
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg> {{ post.url }}
                 </a>
             {% endif %}
-
-            <div class="post-stats-topright">
-                {% if post.upvotes.count > 0 %}
-                    <span class="post-upvotes" title="Upvotes: {{ post.upvotes.count }}">
-                        ▲ {{ post.upvotes.count }}
-                    </span>
-                {% endif %}
-                {% if post.downvotes.count > 0 %}
-                    <span class="post-downvotes" title="Downvotes: {{ post.downvotes.count }}">
-                        ▼ {{ post.downvotes.count }}
-                    </span>
-                {% endif %}
-            </div>
 
             <!-- Metadatos del post (usuario y fecha) -->
             <div class="post-meta">
@@ -99,7 +99,7 @@
             {% csrf_token %}
             <input type="hidden" name="next" value="{{ request.get_full_path }}#post-{{ post.id }}">
             <button type="submit" class="vote-button upvote{% if user in post.upvotes.all %} voted{% endif %}" title="Upvote">
-                <img src="{% static 'posts/images/wasp_up.png' %}" alt="Upvote WASp" width="24" height="24">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
             </button>
         </form>
         
@@ -111,39 +111,39 @@
             {% csrf_token %}
             <input type="hidden" name="next" value="{{ request.get_full_path }}#post-{{ post.id }}">
             <button type="submit" class="vote-button downvote{% if user in post.downvotes.all %} unvoted{% endif %}" title="Downvote">
-                <img src="{% static 'posts/images/wasp_down.png' %}" alt="Downvote WASp" width="24" height="24">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </button>
         </form>
         {% else %}
         <!-- Si el usuario no está logueado, muestra los iconos sin funcionalidad -->
-        <button class="vote-button post-upvote" disabled>
-                <img src="{% static 'posts/images/wasp_up.png' %}" alt="Upvote WASp" width="24" height="24">
+        <button class="vote-button post-upvote disabled-vote" disabled>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
             </button>
             <span class="vote-count">{{ post.total_votes }}</span>
-        <button class="vote-button post-downvote" disabled>
-            <img src="{% static 'posts/images/wasp_down.png' %}" alt="Downvote WASp" width="24" height="24">
+        <button class="vote-button post-downvote disabled-vote" disabled>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
         </button>
-        <small style="margin-left: 10px;"><a href="{% url 'admin:login' %}">Inicia sesión</a> para votar</small>
+        <small style="margin-left: 10px;"><a href="{% url 'google_login' %}" class="login-link">Inicia sesión</a> para votar</small>
         {% endif %}
         <!-- Comentarios: ir al detalle del post; si hay comentarios anclar al primero -->
         {% if post.comments.exists %}
-            {% with first_comment=post.comments.first %}
-                <a href="{% url 'posts_show' post.id %}?view=comments#comment-{{ first_comment.id }}" class="comments-button" title="Comentarios" style="display: inline-flex; align-items: center; gap: 4px;">
-                    <img src="{% static 'posts/images/comment_icon.png' %}" alt="Comentarios" width="24" height="20">
+            {% if post.first_comment_id %}
+                <a href="{% url 'posts_show' post.id %}?view=comments&sort={{ comments_sort }}#comment-{{ post.first_comment_id }}" class="comments-button" title="Comentarios" style="display: inline-flex; align-items: center; gap: 4px;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
                     <span class="comments-count" style="margin-left: 2px;">{{ post.comments.count }}</span>
                 </a>
-            {% endwith %}
+            {% else %}
+                <a href="{% url 'posts_show' post.id %}?view=comments&sort={{ comments_sort }}" class="comments-button" title="Comentarios" style="display: inline-flex; align-items: center; gap: 4px;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+                    <span class="comments-count" style="margin-left: 2px;">{{ post.comments.count }}</span>
+                </a>
+            {% endif %}
         {% else %}
             <a href="{% url 'posts_show' post.id %}?view=comments" class="comments-button" title="Comentarios" style="display: inline-flex; align-items: center; gap: 4px;">
-                <img src="{% static 'posts/images/comment_icon.png' %}" alt="Comentarios" width="24" height="20">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
                 <span class="comments-count" style="margin-left: 2px;">0</span>
             </a>
         {% endif %}
-
-        <!-- Compartir (placeholder - sin funcionalidad aún) -->
-        <button class="share-button" title="Compartir">
-            <img src="{% static 'posts/images/share_icon.png' %}" alt="Compartir" width="24" height="24">
-        </button>
 
         {% if user.is_authenticated %}
         <!-- Formulario para el botón de GUARDAR -->
@@ -151,7 +151,7 @@
             {% csrf_token %}
             <input type="hidden" name="next" value="{{ request.get_full_path }}#post-{{ post.id }}">
             <button type="submit" class="save-button post-save{% if user in post.saved_by.all %} saved{% endif %}" title="Guardar">
-                <img src="{% static 'posts/images/save_icon.png' %}" alt="Guardar" width="24" height="24">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
             </button>
         </form>
         {% endif %}
@@ -160,12 +160,12 @@
         <div class="post-admin-actions">
             {% if user == post.user %}
                 <a href="{% url 'posts_edit' post.id %}" class="btn-edit" title="Editar post">
-                    <img src="{% static 'posts/images/edit_icon.png' %}" alt="Editar" width="24" height="24">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
                 </a>
                 <form action="{% url 'posts_destroy' post.id %}" method="POST" style="display: inline;">
                     {% csrf_token %}
                     <button type="submit" class="btn-delete" title="Eliminar post" onclick="return confirm('¿Estás seguro de que quieres eliminar este post?')">
-                        <img src="{% static 'posts/images/paperbin_icon.png' %}" alt="Eliminar" width="30" height="30">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
                     </button>
                 </form>
             {% endif %}

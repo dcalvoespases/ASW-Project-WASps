@@ -1,0 +1,14 @@
+[
+  {
+    "email": "dacaes02@gmail.com",
+    "username": "user1",
+    "name": "Usuario 1",
+    "api_key": "mock-token-user1-abc123def456"
+  },
+  {
+    "email": "dcalvoespases@gmail.com",
+    "username": "user2",
+    "name": "Usuario 2",
+    "api_key": "mock-token-user2-xyz789uvw456"
+  }
+]

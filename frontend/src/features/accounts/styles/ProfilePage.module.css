@@ -1,0 +1,566 @@
+/* Estilos para la página de perfil de autor - Idéntico al backend */
+
+.profileContainer {
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0 8rem;
+}
+
+.profileHeader {
+  position: relative;
+  margin-bottom: 2rem;
+}
+
+.profileBanner {
+  width: 100%;
+  height: 200px;
+  border-radius: 10px;
+  object-fit: cover;
+  background-color: #333;
+}
+
+.profileAvatarContainer {
+  position: relative;
+  padding: 0 0;
+  margin-top: -60px;
+}
+
+.profileAvatarContainer.noBanner {
+  margin-top: 0;
+}
+
+.profileAvatar {
+  width: 120px;
+  height: 120px;
+  border-radius: 50% !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  background-color: transparent;
+  border: 4px solid #F5B800;
+}
+
+.profileAvatarImg {
+  object-fit: cover;
+  display: block;
+}
+
+.profileInfo {
+  margin-left: 0;
+  margin-top: 1rem;
+  margin-bottom: 10px;
+}
+
+.profileInfoHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 10px;
+}
+
+.editButton {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0.6rem 1.2rem;
+  background-color: var(--color-wasp-yellow);
+  color: #000;
+  border: none;
+  border-radius: 25px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.editButton:hover {
+  background-color: var(--color-wasp-yellow-light);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(245, 184, 0, 0.3);
+}
+
+.profileUsername {
+  font-size: 2rem;
+  font-weight: bold;
+  color: #fff;
+  text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.7);
+  margin: 0;
+}
+
+.profileBio {
+  margin-top: 10px;
+  padding: 0;
+  color: #e0e0e0;
+  font-size: 15px;
+  line-height: 1.5;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+.profileNickname {
+  font-size: 1rem;
+  font-weight: 400;
+  color: #e0e0e0;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.6);
+  margin-top: 2px;
+  margin-bottom: 0;
+}
+
+.profileMetadata {
+  margin-top: 1rem;
+}
+
+.joinDate {
+  font-size: 0.8rem;
+  color: #F5B800;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.6);
+  margin-top: 5px;
+  display: block;
+  margin: 0;
+}
+
+.profileSignupDate {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #ccc;
+  font-size: 1rem;
+  margin-top: 2px;
+  margin: 2px 0 0 0;
+}
+
+.profileStats {
+  color: #e0e0e0;
+  font-size: 1rem;
+  font-weight: 500;
+  margin-top: 0.75rem;
+  margin: 0.75rem 0 0 0;
+}
+
+.tabsContainerWrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  background-color: #1a1a1a;
+  padding: 12px 16px;
+  border-radius: 8px;
+  border: 1px solid #333;
+  margin-top: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.tabsContainer {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0;
+  align-items: center;
+}
+
+.tabButton {
+  background: none;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 20px;
+  color: #999;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.tabButton:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+  color: #e0e0e0;
+}
+
+.tabButton.active {
+  background-color: rgba(245, 184, 0, 0.1);
+  color: #F5B800;
+}
+
+.tabButton.active:hover {
+  background-color: rgba(245, 184, 0, 0.15);
+  color: #F5B800;
+}
+
+.tabButton:disabled {
+  color: #666;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.tabContent {
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.emptyState {
+  text-align: center;
+  padding: 40px 20px;
+  color: #999;
+}
+
+.emptyIcon {
+  font-size: 48px;
+  margin-bottom: 15px;
+}
+
+.emptyMessage {
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.postsList {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.postsGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0 1rem;
+}
+
+.commentsContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0 1rem;
+}
+
+.comment {
+  background: transparent;
+  padding: 1.5rem 0;
+  border-radius: 0;
+  border: none;
+  border-bottom: 1px solid #2a2a2a;
+  box-shadow: none;
+}
+
+.comment:last-child {
+  border-bottom: none;
+}
+
+.commentHeader {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 14px;
+  color: #e0e0e0;
+}
+
+.commentContent {
+  margin: 10px 0;
+  line-height: 1.5;
+  color: #ccc;
+}
+
+.savedItemsGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0 1rem;
+}
+
+.loadingContainer {
+  display: flex;
+  justify-content: center;
+  padding: 40px;
+}
+
+.spinner {
+  border: 4px solid #333;
+  border-top: 4px solid #667eea;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6rem 8rem;
+  text-align: center;
+  color: #a0a0a0;
+}
+
+.emptyIcon {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+  opacity: 0.7;
+}
+
+.emptyMessage {
+  font-size: 1rem;
+  color: #a0a0a0;
+  line-height: 1.5;
+}
+
+.sortDropdown {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sortLabel {
+  font-size: 14px;
+  color: #999;
+}
+
+.sortSelect {
+  background-color: #000;
+  color: #e0e0e0;
+  border: 1px solid #333;
+  padding: 6px 32px 6px 12px;
+  border-radius: 4px;
+  font-size: 14px;
+  cursor: pointer;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"><path fill="%23F5B800" d="M7 10l5 5 5-5z"/></svg>');
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 14px 14px;
+}
+
+.sortSelect:hover {
+  border-color: #444;
+  background-color: #111;
+}
+
+.sortSelect:focus {
+  border-color: #F5B800;
+}
+
+.sortSelect option {
+  background: #000;
+  color: #e0e0e0;
+  padding: 8px;
+}
+
+.errorText {
+  color: #e74c3c;
+  font-size: 16px;
+  text-align: center;
+}
+
+.notFoundText {
+  color: #999;
+  font-size: 16px;
+  text-align: center;
+}
+
+.commentsList {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.savedItemWrapper {
+  margin-bottom: 1rem;
+}
+/* ===== RESPONSIVE STYLES ===== */
+
+/* Tablets (768px - 1024px) */
+@media (max-width: 1024px) {
+  .profileContainer {
+    padding: 0 4rem;
+  }
+
+  .profileUsername {
+    font-size: 1.5rem;
+  }
+
+  .tabsContainerWrapper {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .tabsContainer {
+    flex-wrap: wrap;
+  }
+
+  .emptyState {
+    padding: 4rem;
+  }
+}
+
+/* Mobile (480px - 767px) */
+@media (max-width: 767px) {
+  .profileContainer {
+    padding: 0 1rem;
+  }
+
+  .profileBanner {
+    height: 150px;
+    border-radius: 8px;
+  }
+
+  .profileAvatarContainer {
+    margin-top: -40px;
+  }
+
+  .profileAvatar {
+    width: 80px;
+    height: 80px;
+    border: 3px solid #F5B800;
+  }
+
+  .profileUsername {
+    font-size: 1.2rem;
+  }
+
+  .profileBio {
+    font-size: 13px;
+  }
+
+  .profileNickname {
+    font-size: 0.9rem;
+  }
+
+  .tabsContainerWrapper {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 10px 12px;
+  }
+
+  .tabsContainer {
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .tabButton {
+    padding: 0.5rem 0.8rem;
+    font-size: 12px;
+    flex: 1;
+    min-width: 100px;
+  }
+
+  .sortDropdown {
+    width: 100%;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .sortSelect {
+    width: 100%;
+    min-width: unset;
+  }
+
+  .postsGrid,
+  .commentsContainer,
+  .savedItemsGrid {
+    padding: 0;
+  }
+
+  .emptyState {
+    padding: 2rem 1rem;
+  }
+
+  .profileStats {
+    font-size: 0.9rem;
+  }
+
+  .joinDate {
+    font-size: 0.7rem;
+  }
+
+  .profileSignupDate {
+    font-size: 0.9rem;
+  }
+}
+
+/* Small phones (320px - 479px) */
+@media (max-width: 479px) {
+  .profileContainer {
+    padding: 0 0.5rem;
+  }
+
+  .profileBanner {
+    height: 120px;
+    border-radius: 6px;
+  }
+
+  .profileAvatarContainer {
+    margin-top: -35px;
+  }
+
+  .profileAvatar {
+    width: 70px;
+    height: 70px;
+    border: 2px solid #F5B800;
+  }
+
+  .profileUsername {
+    font-size: 1rem;
+  }
+
+  .profileBio {
+    font-size: 12px;
+  }
+
+  .tabsContainer {
+    gap: 0.3rem;
+  }
+
+  .tabButton {
+    padding: 0.4rem 0.6rem;
+    font-size: 11px;
+  }
+
+  .sortDropdown {
+    width: 100%;
+    padding: 0.5rem;
+  }
+
+  .sortLabel {
+    font-size: 11px;
+  }
+
+  .sortSelect {
+    font-size: 12px;
+  }
+
+  .emptyState {
+    padding: 1.5rem 0.5rem;
+  }
+
+  .emptyIcon {
+    font-size: 2rem;
+  }
+
+  .emptyMessage {
+    font-size: 0.9rem;
+  }
+
+  .profileStats {
+    font-size: 0.8rem;
+  }
+}

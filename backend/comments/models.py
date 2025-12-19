@@ -40,6 +40,9 @@ class Comment(models.Model):
             models.Index(fields=['post', '-created_at']),
             models.Index(fields=['parent']),
             models.Index(fields=['content']),
+            models.Index(fields=['user', '-created_at']),  # Comentarios de un usuario
+            models.Index(fields=['-created_at']),  # Ordenar por fecha desc
+            models.Index(fields=['created_at']),  # Ordenar ascendente
         ]
     
     def __str__(self):

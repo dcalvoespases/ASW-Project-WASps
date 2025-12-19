@@ -1,143 +1,103 @@
-# Proyecto Django - Guía rápida para desarrolladores
+# 🐝 WASps — Web Application Sharing Posts  
+### ASW · Q1 (2025)
 
-Este archivo contiene los **comandos principales** y explicaciones para trabajar en este proyecto Django. Síguelos para configurar tu entorno, lanzar el servidor, gestionar la base de datos y usuarios.
 
----
+## 🧑‍💻 Equipo de desarrollo
 
-## 1. Preparar el entorno de desarrollo
-
-1. Clona el repositorio:
-   ```
-   git clone https://github.com/asw2526q1-pd13a/WASps.git
-   cd backend
-   ```
-2. Crea y activa el entorno virtual:
-   ```
-   python3 -m venv env
-   source env/bin/activate  # En Windows: env\Scripts\activate
-   ```
-3. Instala las dependencias:
-   ```
-   pip install -r requirements.txt
-   ```
+- **David Lozano García**
+- **Arnau Costa Serra**
+- **David Calvo Espases**
+- **Hajweria Hussain Shaheen**
 
 ---
 
-## 2. Crear el archivo .env para desarrollo local
+## 🚀 Enlaces del proyecto
 
-Para trabajar de forma segura y cómoda en local, **crea tu propio archivo `.env` en la carpeta `backend`**.  
-Este archivo contendrá las variables sensibles (clave secreta, base de datos, modo debug, credenciales OAuth) para que puedas arrancar Django correctamente.
+- **Aplicación desplegada:**  
+   https://wasps.up.railway.app/
 
-### Pasos:
-
-1. **Copia el archivo de ejemplo:**
-
-   ```bash
-   cp .env.example .env
-   ```
-
-2. **Edita `.env` y configura tus valores:**
-
-   ```bash
-   # Django
-   DJANGO_SECRET_KEY=genera-una-clave-secreta-unica
-   DEBUG=True
-
-   # Base de datos (dejar comentado para usar SQLite en desarrollo)
-   # DATABASE_URL=postgresql://user:password@localhost:5432/wasps_db
-
-   # Google OAuth (obtener en console.cloud.google.com)
-   GOOGLE_CLIENT_ID=tu-client-id.apps.googleusercontent.com
-   GOOGLE_CLIENT_SECRET=tu-client-secret
-   ```
-
-3. **Genera tu clave secreta única** ejecutando:
-   ```bash
-   python -c 'from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())'
-   ```
-
-### Configuración de Base de Datos:
-
-- **Desarrollo**: Sin `DATABASE_URL` → usa SQLite automáticamente (db.sqlite3)
-- **Producción**: Con `DATABASE_URL` → usa PostgreSQL
-
-> **⚠️ Importante:**
->
-> - El archivo `.env` ya está incluido en `.gitignore`, así que nunca se subirá al repositorio.
-> - Cada desarrollador debe crear su propio `.env` con su propia clave secreta.
-> - Nunca compartas tu archivo `.env` ni lo subas a ningún repositorio.
+- **Taiga (gestión del proyecto):**  
+   https://tree.taiga.io/project/dcalvoespases-asw2526q1-pd13a/timeline
 
 ---
 
-## 3. Gestionar la base de datos
+## ⚙️ Instrucciones para demo local y deploy en Railway
 
-1. Realizar migraciones iniciales (prepara las tablas en la BD):
-   ```
-   python manage.py makemigrations
-   ```
-2. Aplicar las migraciones (crea/modifica las tablas en la base de datos):
-   ```
-   python manage.py migrate
-   ```
-3. Ver el estado y las tablas de la BD (abrir la consola de base de datos):
-   ```
-   python manage.py dbshell
-   # SQLite: .tables — muestra todas las tablas
-   # SQLite: PRAGMA table_info(<nombre_tabla>) — muestra estructura de una tabla
-   ```
-4. Inspeccionar modelos en la BD real (útil para bases existentes):
-   ```
-   python manage.py inspectdb
-   ```
+Hemos implementado un sistema de sincronización automática de usuarios Mock entre frontend y backend. El flujo es el siguiente:
 
----
+### 📋 Flujo de Sincronización de Mock Users
 
-## 4. Crear un superusuario (admin)
+- **Fuente única de verdad**: `dev/mock_users.json` (en la raíz del repo)
+  - Contiene definiciones de usuarios: `email`, `username`, `name`, `api_key`
+  
+- **Frontend** (`npm run gen:mock-users`):
+  - Genera automáticamente `src/shared/constants/mockUsers.ts` desde `dev/mock_users.json`
+  - Se ejecuta automáticamente al correr `npm run dev` o `npm run build`
+  - El archivo generado incluye helpers (`getMockUserByUsername`, `getMockUserByToken`)
+  
+- **Backend** (`python manage.py sync_mock_users`):
+  - Lee `dev/mock_users.json` y crea/actualiza usuarios en la BD con los `api_key` predefinidos
+  - Comando: `python manage.py sync_mock_users --file ../dev/mock_users.json`
 
-1. Crear un superusuario para acceder al panel de administración:
-   ```
-   python manage.py createsuperuser
-   ```
+### 🚀 Setup Local
 
----
+#### Backend
 
-## 5. Ejecutar la aplicación localmente
+```bash
+cd backend
+source env/bin/activate  # o tu venv
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py sync_mock_users
+python manage.py runserver
+```
 
-1. Arrancar el servidor de desarrollo:
-   ```
-   python manage.py runserver
-   ```
+#### Frontend
 
-Accede luego a [http://localhost:8000](http://localhost:8000)
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
----
+- Esto ejecuta `npm run gen:mock-users` automáticamente (genera `mockUsers.ts`)
+- Abre http://localhost:3000
+- Selecciona un usuario mock en el **Dropdown de la Navbar**
+- El token se guarda en `localStorage` y se envía como `Authorization: Api-Key <token>` en cada request
 
-## 6. Gestionar dependencias
+### 🌐 Deploy en Railway
 
-1. Añadir un nuevo paquete:
-   ```
-   pip install <paquete>
-   pip freeze > requirements.txt  # Actualiza el listado de dependencias
-   ```
-2. Instalar las dependencias desde requirements.txt:
-   ```
-   pip install -r requirements.txt
-   ```
+Configuramos un `Procfile` en la raíz del repo que ejecuta automáticamente:
 
----
+```
+web: python backend/manage.py migrate && python backend/manage.py sync_mock_users && gunicorn reddit_project.wsgi:application --chdir backend
+```
 
-## 7. Panel de administración de Django
+Esto asegura que en cada deploy:
+1. Se ejecuten las migraciones
+2. Los usuarios mock se sincronicen desde `dev/mock_users.json`
+3. La aplicación se inicie correctamente
 
-- Accede a: [http://localhost:8000/admin](http://localhost:8000/admin)
-- Desde allí puedes gestionar usuarios, grupos, posts, y las apps registradas.
+### ✅ Verificación
 
----
+Para probar que todo funciona:
 
-## 8. Migraciones y modelos
+```bash
+# Terminal 1: Backend
+cd backend && python manage.py runserver
 
-- ¿Modificas el modelo (`models.py`)?
-  - Haz migraciones (`makemigrations`)
-  - Aplica migraciones (`migrate`)
-  - ¡Nunca olvides estos pasos tras cambiar los modelos!
+# Terminal 2: Frontend
+cd frontend && npm run dev
+```
 
----
+Luego en la UI:
+1. Abre http://localhost:3000
+2. Selecciona un usuario en el Dropdown
+3. Navega a cualquier endpoint (ej: `/`) 
+4. Backend debería aceptar el `Authorization: Api-Key <token>`
+
+### 📝 Nota de Seguridad
+
+Estos tokens Mock son **solo para desarrollo/demo**. No uses tokens de producción en el repositorio. En producción, usar Google OAuth o JWT de verdad.
+
+

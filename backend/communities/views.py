@@ -61,7 +61,12 @@ def community_show(request, slug):
         root_comments_qs = Comment.objects.filter(
             post__community=community,
             parent__isnull=True
-        ).select_related('user', 'post')
+        ).select_related('user', 'post', 'post__community').prefetch_related(
+            'upvotes', 'downvotes'
+        ).annotate(
+            upvotes_count=Count('upvotes', distinct=True),
+            downvotes_count=Count('downvotes', distinct=True)
+        )
 
         if sort == 'comentarios':
             # fetch all comments in the community (including replies)
@@ -127,7 +132,15 @@ def community_show(request, slug):
         return render(request, 'communities/show.html', ctx)
 
     # view == posts (default)
-    posts = Post.objects.filter(community=community).select_related('user')
+    posts = Post.objects.filter(community=community).select_related(
+        'user', 'community'
+    ).prefetch_related(
+        'upvotes', 'downvotes', 'comments'
+    ).annotate(
+        upvotes_count=Count('upvotes', distinct=True),
+        downvotes_count=Count('downvotes', distinct=True),
+        comments_count=Count('comments', distinct=True)
+    )
     posts = sort_posts_queryset(posts, sort)
 
     return render(request, 'communities/show.html', {

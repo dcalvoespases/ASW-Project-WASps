@@ -24,12 +24,15 @@
         <!-- Grupo de ámbito: Local / Suscritos -->
         <form method="get" action="{% url 'posts_index' %}" class="scope-form">
             <input type="hidden" name="sort" value="{{ sort }}">
+            <input type="hidden" name="view" value="{{ view }}">
+            <input type="hidden" name="page" value="{{ request.GET.page|default:'' }}">
+            <input type="hidden" name="reply_to" value="{{ request.GET.reply_to|default:'' }}">
             <div class="scope-buttons">
                 <button type="submit" name="scope" value="local" class="btn {% if scope == 'local' %}active{% endif %}">
                     Local
                 </button>
-                <button type="submit" name="scope" value="subscribed" class="btn {% if scope == 'subscribed' %}active{% endif %}">
-                    Suscritos
+                <button type="submit" name="scope" value="subscribed" class="btn {% if scope == 'subscribed' %}active{% endif %}" {% if not user.is_authenticated %}disabled title="Inicia sesión para ver tus comunidades suscritas"{% endif %}>
+                    Suscrito
                 </button>
             </div>
         </form>
@@ -66,12 +69,19 @@
         {% endif %}
     {% elif view == 'comments' %}
         {% if comments|length == 0 %}
+            {% if scope == 'subscribed' %}
             <div class="no-posts">
-                <p>No hay mensajes disponibles.</p>
+                <p>No hay comentarios de comunidades a las que estés suscrito.</p>
+                <p>¡Suscríbete a alguna comunidad para ver sus comentarios aquí!</p>
             </div>
+            {% else %}
+            <div class="no-posts">
+                <p>No hay comentarios disponibles.</p>
+            </div>
+            {% endif %}
         {% else %}
             {% for comment in comments %}
-                {% include 'comments/_comment_card.html' with comment=comment render_replies=False %}
+                {% include 'comments/_comment_card.html' with comment=comment show_post_title=True render_replies=False %}
             {% endfor %}
         {% endif %}
     {% else %}

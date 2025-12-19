@@ -1,0 +1,287 @@
+/* src/features/communities/styles/CommunityDetail.module.css */
+
+/* === CONTENEDOR PRINCIPAL === */
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 16px;
+  width: 100%;
+}
+
+/* === HEADER DE LA COMUNIDAD === */
+.header {
+  margin: 16px auto;
+  max-width: 1100px;
+}
+
+.banner {
+  position: relative;
+  width: 100%;
+  height: clamp(160px, 22vw, 260px);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #2b2b2b;
+}
+
+.bannerImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: saturate(1.05);
+}
+
+.headerContent {
+  position: relative;
+  max-width: 100%;
+  padding: 0 16px;
+}
+
+.titleWrapper {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.avatarContainer {
+  position: relative;
+  margin-top: -38px;
+  width: 74px;
+  height: 74px;
+  border-radius: 999px;
+  border: 4px solid #1e1e1e;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(0,0,0,.35);
+  background: #111;
+  flex-shrink: 0;
+}
+
+.avatarImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.titleText {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.displayName {
+  font-size: clamp(20px, 3vw, 28px);
+  margin: 0;
+  font-weight: 700;
+  color: #e9e9e9;
+}
+
+.slug {
+  margin-top: 2px;
+  font-size: 14px;
+  color: #a8a8a8;
+}
+
+/* === ACCIONES Y BADGES === */
+.actions {
+  margin-top: 12px;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.badge {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #2a2a2a;
+  color: #cfcfcf;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Botones de suscripción */
+.subscribeBtn {
+  padding: 6px 24px;
+  border-radius: 99px;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s;
+  background-color: #ffd000;
+  color: #111;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.subscribeBtn:hover {
+  background: #ffdb33;
+}
+
+.subscribedBtn {
+  background-color: transparent;
+  border: 1px solid #3a3a3a;
+  color: #e0e0e0;
+  padding: 6px 24px;
+  border-radius: 99px;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.subscribedBtn:hover {
+  background: #343434;
+  border-color: #4a4a4a;
+}
+
+/* === BARRA DE FILTROS === */
+.filtersBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  background-color: #1f1f1f;
+  border: 1px solid #333;
+  border-radius: 4px;
+  margin-bottom: 16px;
+}
+
+.tabs {
+  display: inline-flex;
+  background: #1f1f1f;
+  padding: 4px;
+  border-radius: 8px;
+  gap: 4px;
+}
+
+.tabBtn {
+  padding: 6px 12px;
+  border-radius: 6px;
+  color: #c9c9c9;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 14px;
+  transition: background .15s ease, color .15s ease;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.tabBtn:hover {
+  background: #2a2a2a;
+  color: #fff;
+}
+
+.activeTab {
+  background: #ffd000;
+  color: #111;
+}
+
+.sortSelector {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.sortSelector select {
+  background: #000;
+  border: 1px solid #3a3a3a;
+  color: #e0e0e0;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  outline: none;
+}
+
+.subscribeBtnWrapper {
+  margin-left: auto;
+}
+
+.postCardContent {
+  padding: 8px 16px;
+}
+
+.postMeta {
+  font-size: 12px;
+  color: #888;
+  margin-bottom: 4px;
+}
+
+.postTitle {
+  margin: 0 0 8px 0;
+  font-size: 18px;
+}
+
+.postTitleLink {
+  color: #fff;
+  text-decoration: none;
+}
+
+.postImageContainer {
+  display: flex;
+  gap: 8px;
+}
+
+.postImage {
+  max-height: 300px;
+  border-radius: 4px;
+}
+
+.postExcerpt {
+  color: #ccc;
+  font-size: 14px;
+}
+
+.postCommentsCount {
+  margin-top: 12px;
+  font-size: 12px;
+  color: #888;
+  font-weight: bold;
+}
+
+.commentsTabContainer {
+  margin-top: 1rem;
+}
+
+.loadingText, .noPostsLink {
+  color: #f5b800;
+  font-weight: bold;
+}
+
+.sortSelector select option {
+  background: #000;
+  color: #e0e0e0;
+}
+
+.sortSelector select:hover {
+  background: #111;
+}
+
+/* === POSTS === */
+.postCard {
+  background-color: #222;
+  border: 1px solid #333;
+  border-radius: 4px;
+  margin-bottom: 10px;
+  padding: 0;
+  transition: border-color 0.2s;
+}
+
+.postCard:hover {
+  border-color: #555;
+}
+
+.noPosts {
+  padding: 40px;
+  text-align: center;
+  color: #888;
+  font-size: 16px;
+  background-color: #222;
+  border-radius: 8px;
+  border: 1px solid #333;
+}

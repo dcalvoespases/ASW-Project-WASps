@@ -1,13 +1,13 @@
 import os
 
-worker_class = 'gevent'
+# Usar gthread es más robusto para Django estándar con base de datos SQL
+worker_class = 'gthread'
 workers = 2
-worker_connections = 1000
+threads = 4
 timeout = 120
 graceful_timeout = 120
 
-# Desactiva preload para que el monkey-patch se ejecute primero
-preload_app = False  # Añade esta línea
+preload_app = True
 
 port = os.environ.get('PORT', '8000')
 bind = f"0.0.0.0:{port}"

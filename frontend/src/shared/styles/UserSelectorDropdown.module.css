@@ -1,0 +1,82 @@
+.dropdown {
+  position: relative;
+}
+
+.button {
+  list-style: none;
+  cursor: pointer;
+  padding: 8px 12px;
+  border: 1px solid #2e2e2e;
+  border-radius: 6px;
+  background: #1f1f1f;
+  color: #eaeaea;
+  font-weight: 500;
+  font-size: 13px;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.button::-webkit-details-marker {
+  display: none;
+}
+
+.button:hover {
+  background: #252525;
+}
+
+.dropdown[open]>.button {
+  background: #2a2a2a;
+  border-color: var(--color-wasp-yellow);
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  background: #1a1a1a;
+  border: 1px solid #3a3a3a;
+  border-radius: 8px;
+  min-width: 200px;
+  padding: 6px 0;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+  z-index: 1000;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 10px 12px;
+  background: transparent;
+  border: none;
+  color: #eaeaea;
+  text-align: left;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.item:hover {
+  background: #2a2a2a;
+}
+
+.item.active {
+  background: #2a2a2a;
+  color: var(--color-wasp-yellow);
+  border-left: 3px solid var(--color-wasp-yellow);
+  padding-left: 9px;
+}
+
+.dropup {
+  top: auto;
+  bottom: calc(100% + 6px);
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.6);
+}
+
+.buttonContent {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

@@ -6,16 +6,15 @@ from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_http_methods, require_POST
 from django.contrib import messages
 from .models import Post
-#from django.contrib.auth.models import User
 import json
 from django.views.decorators.csrf import csrf_exempt
-from django.views.decorators.http import require_http_methods
-from django.db.models import Count, F
+from django.db.models import Count, F, Prefetch, OuterRef, Subquery
+import unicodedata
+import re
 from django.db.models.functions import Coalesce
-from django.contrib import messages
 from .forms import PostForm
 from django.contrib.auth import get_user_model
-from django.db.models import Count, F, IntegerField, Value as V
+from django.db.models import IntegerField, Value as V
 from comments.models import Comment
 from comments.utils import compute_descendant_counts
 from comments.forms import CommentForm
@@ -78,7 +77,20 @@ def index(request):
     view = request.GET.get('view', 'posts')
 
     if view == 'comments':
-        comments = Comment.objects.select_related('user').all()
+        # Base comments queryset: include related post and community to allow
+        # filtering by subscribed communities and to render post info.
+        comments = Comment.objects.select_related('user', 'post', 'post__community').prefetch_related(
+            'upvotes', 'downvotes'
+        ).annotate(
+            upvotes_count=Count('upvotes', distinct=True),
+            downvotes_count=Count('downvotes', distinct=True)
+        ).all()
+
+        # If scope is 'subscribed', restrict comments to those whose post's
+        # community is one the current user is subscribed to.
+        if scope == 'subscribed' and request.user.is_authenticated:
+            community_ids = request.user.subscribed_communities.values_list('id', flat=True)
+            comments = comments.filter(post__community_id__in=community_ids)
         # If sorting by descendant replies, compute counts and return a
         # flattened, sorted list (descendant_count desc, created_at desc).
         if sort == 'comentarios':
@@ -136,67 +148,92 @@ def index(request):
                 pass
         return render(request, 'posts/index.html', ctx)
 
-    qs = Post.objects.select_related('user').all().prefetch_related('comments')
+    # Optimizado: una sola consulta con todos los selects y prefetches necesarios
+    qs = Post.objects.select_related('user', 'community').prefetch_related(
+        'upvotes', 'downvotes', 'comments'
+    ).annotate(
+        upvotes_count=Count('upvotes', distinct=True),
+        downvotes_count=Count('downvotes', distinct=True),
+        comments_count=Count('comments', distinct=True)
+    )
 
-    qs = Post.objects.select_related('user').all()
+    # Compute and attach the id of the "first" comment according to the
+    # comments ordering that will be used on the post detail page. This
+    # allows building an anchor to the comment (e.g. #comment-<id>) without
+    # JavaScript. The ordering is controlled by the optional
+    # `comments_sort` query parameter; default to 'antiguo' (oldest first).
+    comments_sort = request.GET.get('comments_sort', 'antiguo')
+    if comments_sort == 'antiguo':
+        comment_ordering = 'created_at'
+    else:
+        # treat any other value as 'nuevo' (newest first)
+        comment_ordering = '-created_at'
+    first_comment_subq = Comment.objects.filter(
+        post=OuterRef('pk'), parent__isnull=True
+    ).order_by(comment_ordering).values('id')[:1]
+    qs = qs.annotate(first_comment_id=Subquery(first_comment_subq))
 
     if scope == 'subscribed' and request.user.is_authenticated:
         user = request.user
         community_ids = user.subscribed_communities.values_list('id', flat=True)
         qs = qs.filter(community_id__in=community_ids)
-    elif scope == 'local' and request.user.is_authenticated:
-        qs = qs
 
-    qs = qs.prefetch_related('comments')
-
-    if scope == 'local' and request.user.is_authenticated:
-        qs = qs  # aquí podrías filtrar por algo "local", pero ahora mismo no haces nada
-
+    # Aplicar ordenación una sola vez
     qs = sort_posts_queryset(qs, sort)
-    if sort == 'nuevo':
-        qs = qs.order_by('-created_at')
-    elif sort == 'antiguo':
-        qs = qs.order_by('created_at')
-    elif sort == 'popular':
-        qs = qs.annotate(
-            up_count=Count('upvotes', distinct=True),
-            down_count=Count('downvotes', distinct=True),
-        ).annotate(
-            score=Coalesce(F('up_count'), 0) - Coalesce(F('down_count'), 0)
-        ).order_by('-score', '-created_at')
-    elif sort == 'comentarios':
-        qs = qs.annotate(
-            comment_count=Count('comments', distinct=True)
-        ).order_by('-comment_count', '-created_at')
-    else:
-        qs = qs.order_by('-created_at')
 
     context = {
         'view': 'posts',
         'posts': qs,
         'scope': scope,
         'sort': sort,
+        'comments_sort': comments_sort,
     }
     return render(request, 'posts/index.html', context)
 
 def search(request):
     # texto que viene del input name="q"
     query = (request.GET.get('q') or '').strip()
-
     posts = Post.objects.none()
     comments = Comment.objects.none()
 
-    if query:
-        # Buscar en título y cuerpo del post
-        posts = Post.objects.filter(
-            Q(title__icontains=query) |
-            Q(body__icontains=query)
-        ).select_related('community', 'user')
+    def _strip_accents(text):
+        if not text:
+            return ''
+        # Normalize to NFD and remove combining diacritical marks
+        normalized = unicodedata.normalize('NFD', text)
+        without_accents = ''.join(ch for ch in normalized if not unicodedata.combining(ch))
+        # Collapse whitespace and lowercase for safer comparison
+        return re.sub(r"\s+", ' ', without_accents).strip().lower()
 
-        # Buscar en el contenido del comentario
-        comments = Comment.objects.filter(
-            Q(content__icontains=query)
-        ).select_related('post', 'user')
+    if query:
+        nq = _strip_accents(query)
+
+        # Load candidates with annotations, then filter in Python using normalized strings
+        posts_qs = Post.objects.select_related('community', 'user').prefetch_related(
+            'upvotes', 'downvotes', 'comments'
+        ).annotate(
+            upvotes_count=Count('upvotes', distinct=True),
+            downvotes_count=Count('downvotes', distinct=True),
+            comments_count=Count('comments', distinct=True)
+        )
+
+        posts = []
+        for p in posts_qs:
+            hay = ' '.join(filter(None, [p.title or '', p.body or '']))
+            if nq in _strip_accents(hay):
+                posts.append(p)
+
+        comments_qs = Comment.objects.select_related('post', 'post__community', 'user').prefetch_related(
+            'upvotes', 'downvotes'
+        ).annotate(
+            upvotes_count=Count('upvotes', distinct=True),
+            downvotes_count=Count('downvotes', distinct=True)
+        )
+
+        comments = []
+        for c in comments_qs:
+            if nq in _strip_accents(c.content or ''):
+                comments.append(c)
 
     context = {
         'query': query,   # 🔴 ojo: ahora se llama 'query'
@@ -212,10 +249,52 @@ def show(request, post_id):
     GET /posts/<id>/
     Muestra un post específico
     """
-    post = get_object_or_404(Post, id=post_id)
+    post = get_object_or_404(
+        Post.objects.select_related('user', 'community').prefetch_related(
+            'upvotes', 'downvotes', 'comments'
+        ).annotate(
+            upvotes_count=Count('upvotes', distinct=True),
+            downvotes_count=Count('downvotes', distinct=True)
+        ),
+        id=post_id
+    )
     # support comment sorting via ?sort=nuevo|antiguo|popular|comentarios
     sort = request.GET.get('sort', 'nuevo')
-    comments = post.comments.filter(parent__isnull=True).select_related('user').prefetch_related('replies')
+    # Prefetch replies recursively with their vote counts
+    # We need to build nested Prefetch objects to handle arbitrarily deep nesting
+    def build_replies_prefetch(depth=0, max_depth=10):
+        """Recursively build a Prefetch object for replies with vote counts"""
+        if depth >= max_depth:
+            # Base case: no more prefetching
+            return Prefetch(
+                'replies',
+                queryset=Comment.objects.select_related('user').prefetch_related(
+                    'upvotes', 'downvotes'
+                ).annotate(
+                    upvotes_count=Count('upvotes', distinct=True),
+                    downvotes_count=Count('downvotes', distinct=True)
+                )
+            )
+        # Recursive case: prefetch replies with nested prefetch for their replies
+        nested_prefetch = build_replies_prefetch(depth + 1, max_depth)
+        return Prefetch(
+            'replies',
+            queryset=Comment.objects.select_related('user').prefetch_related(
+                'upvotes', 'downvotes', nested_prefetch
+            ).annotate(
+                upvotes_count=Count('upvotes', distinct=True),
+                downvotes_count=Count('downvotes', distinct=True)
+            )
+        )
+    
+    comments = post.comments.filter(parent__isnull=True).select_related(
+        'user', 'post__community'
+    ).prefetch_related(
+        'upvotes', 'downvotes', build_replies_prefetch()
+    ).annotate(
+        upvotes_count=Count('upvotes', distinct=True),
+        downvotes_count=Count('downvotes', distinct=True)
+    )
     if sort == 'nuevo':
         comments = comments.order_by('-created_at')
     elif sort == 'antiguo':
@@ -248,6 +327,25 @@ def show(request, post_id):
         'comments': comments,
         'comment_form': comment_form,
     }
+    # determine the first comment id according to the ordering so templates
+    # can build anchors that jump to the first comment after applying filters
+    if isinstance(comments, list):
+        first_comment_id = comments[0].id if comments else None
+    else:
+        first_obj = comments.first()
+        first_comment_id = first_obj.id if first_obj else None
+    context['first_comment_id'] = first_comment_id
+    # If this request came from the comment sort form (has 'sort' param)
+    # and we haven't yet added the anchor marker, redirect to a URL
+    # that includes the fragment to the computed first comment so the
+    # browser scrolls to it. We use a temporary query param 'anchor=1'
+    # to avoid redirect loops.
+    if request.GET.get('sort') and request.GET.get('anchor') != '1' and first_comment_id:
+        q = request.GET.copy()
+        q['anchor'] = '1'
+        from urllib.parse import urlencode
+        base = reverse('posts_show', kwargs={'post_id': post.id})
+        return redirect(f"{base}?{q.urlencode()}#comment-{first_comment_id}")
     # Provide a cleaned query string (without reply_to/edit_comment_id) so
     # templates can build cancel/next links that don't leave reply/edit flags.
     from urllib.parse import urlencode
@@ -296,12 +394,27 @@ def comments_show(request, post_id):
     This avoids relying on querystring handling and ensures redirects
     that want the comments view land on a stable route.
     """
-    post = get_object_or_404(Post, id=post_id)
+    post = get_object_or_404(
+        Post.objects.select_related('user', 'community').prefetch_related(
+            'upvotes', 'downvotes'
+        ).annotate(
+            upvotes_count=Count('upvotes', distinct=True),
+            downvotes_count=Count('downvotes', distinct=True)
+        ),
+        id=post_id
+    )
     sort = request.GET.get('sort', 'nuevo')
 
     # Reuse the same comment-loading logic as `show` but ensure we consider
     # comment-focused rendering (flat mode for 'comentarios', etc.).
-    comments_qs = post.comments.filter(parent__isnull=True).select_related('user').prefetch_related('replies')
+    comments_qs = post.comments.filter(parent__isnull=True).select_related(
+        'user', 'post__community'
+    ).prefetch_related(
+        'upvotes', 'downvotes', 'replies__user', 'replies__upvotes', 'replies__downvotes'
+    ).annotate(
+        upvotes_count=Count('upvotes', distinct=True),
+        downvotes_count=Count('downvotes', distinct=True)
+    )
     if sort == 'nuevo':
         comments = comments_qs.order_by('-created_at')
     elif sort == 'antiguo':
@@ -337,6 +450,23 @@ def comments_show(request, post_id):
         'sort': sort,
         'view': 'comments'
     }
+    # attach first_comment_id for the comment section to use when building
+    # filter links that should anchor to the first comment
+    if isinstance(comments, list):
+        first_comment_id = comments[0].id if comments else None
+    else:
+        first_obj = comments.first()
+        first_comment_id = first_obj.id if first_obj else None
+    context['first_comment_id'] = first_comment_id
+    # Same redirect logic for the dedicated comments_show view: if the
+    # user applied a sort and we haven't yet anchored, redirect to add
+    # the fragment pointing to the first comment.
+    if request.GET.get('sort') and request.GET.get('anchor') != '1' and first_comment_id:
+        q = request.GET.copy()
+        q['anchor'] = '1'
+        from urllib.parse import urlencode
+        base = reverse('posts_show', kwargs={'post_id': post.id})
+        return redirect(f"{base}?{q.urlencode()}#comment-{first_comment_id}")
     from urllib.parse import urlencode
     qdict = request.GET.copy()
     qdict.pop('reply_to', None)

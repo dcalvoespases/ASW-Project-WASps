@@ -17,7 +17,6 @@
             
         <span class = "comment-community">
             {% if comment.post.community %}
-            a
                 <img src="{{ comment.post.community.avatar_url_or_default }}" alt="Avatar" class="community-avatar">
                 <a href="{% url 'community_show' comment.post.community.slug %}" class="post-community-link">
                 {{ comment.post.community.name }}
@@ -32,17 +31,17 @@
         {% endif %}
 
         <span style="margin-left: auto;"></span>
-        {% if comment.upvotes.count > 0 %}
-            <span class="comment-upvotes" title="Upvotes: {{ comment.upvotes.count }}">
-                ▲ {{ comment.upvotes.count }}
+        {% if comment.upvotes_count > 0 %}
+            <span class="comment-upvotes" title="Upvotes: {{ comment.upvotes_count }}">
+                ▲ {{ comment.upvotes_count }}
             </span>
         {% endif %}
-        {% if comment.downvotes.count > 0 %}
-            <span class="comment-downvotes" title="Downvotes: {{ comment.downvotes.count }}">
-                ▼ {{ comment.downvotes.count }}
+        {% if comment.downvotes_count > 0 %}
+            <span class="comment-downvotes" title="Downvotes: {{ comment.downvotes_count }}">
+                ▼ {{ comment.downvotes_count }}
             </span>
         {% endif %}
-        {% if comment.upvotes.count > 0 or comment.downvotes.count > 0 %}
+        {% if comment.upvotes_count > 0 or comment.downvotes_count > 0 %}
             <strong>·</strong>
         {% endif %}
 
@@ -62,6 +61,7 @@
         
     <div class="comment-actions">
         <!-- Votos con imágenes pequeñas -->
+        {% if request.user.is_authenticated %}
         <form method="post" action="{% url 'vote_comment' comment.id %}" style="display:inline;">
             {% csrf_token %}
             <input type="hidden" name="vote_type" value="up">
@@ -79,6 +79,15 @@
                 <img src="{% static 'posts/images/wasp_down.png' %}" alt="▼" width="24" height="24">
             </button>
         </form>
+        {% else %}
+            <!-- Si el usuario no está logueado, muestra los iconos sin funcionalidad -->
+            <button class="vote-btn upvote disabled-vote" disabled>
+                <img src="{% static 'posts/images/wasp_up.png' %}" alt="▲" width="24" height="24">
+            </button>
+            <button class="vote-btn downvote disabled-vote" disabled>
+                <img src="{% static 'posts/images/wasp_down.png' %}" alt="▼" width="24" height="24">
+            </button>
+        {% endif %}
 
         <!-- Guardar -->
         {% if request.user.is_authenticated %}
@@ -113,16 +122,25 @@
             </div>
         {% else %}
             {% with base_path=request.path %}
-                {% if request.GET %}
-                {% with q=request.GET.urlencode %}
-                    <a href="{{ base_path }}?{{ q }}&reply_to={{ comment.id }}#comment-{{ comment.id }}" class="btn-reply-link">
-                        <img src="{% static 'comments/images/respond_icon.png' %}" alt="Responder" width="28" height="28">
-                    </a>
-                {% endwith %}
+                {% if request.user.is_authenticated %}
+                    {% if request.GET %}
+                        {% with q=request.GET.urlencode %}
+                            <a href="{{ base_path }}?{{ q }}&reply_to={{ comment.id }}#comment-{{ comment.id }}" class="btn-reply-link">
+                                <img src="{% static 'comments/images/respond_icon.png' %}" alt="Responder" width="28" height="28">
+                            </a>
+                        {% endwith %}
+                    {% else %}
+                        <a href="{{ base_path }}?reply_to={{ comment.id }}#comment-{{ comment.id }}" class="btn-reply-link">
+                            <img src="{% static 'comments/images/respond_icon.png' %}" alt="Responder" width="28" height="28">
+                        </a>
+                    {% endif %}
                 {% else %}
-                <a href="{{ base_path }}?reply_to={{ comment.id }}#comment-{{ comment.id }}" class="btn-reply-link">
-                    <img src="{% static 'comments/images/respond_icon.png' %}" alt="Responder" width="28" height="28">
-                </a>
+                        <span class="reply-with-login">
+                            <button class="btn-reply-link disabled-reply" disabled aria-disabled="true" title="Inicia sesion para interactuar">
+                                <img src="{% static 'comments/images/respond_icon.png' %}" alt="Responder" width="28" height="28">
+                            </button>
+                            <span class="login-interact"><a href="{% url 'google_login' %}" class="login-link">Inicia sesión</a>&nbsp;para interactuar</span>
+                        </span>
                 {% endif %}
             {% endwith %}
         {% endif %}
@@ -148,9 +166,9 @@
     </div>
         
     <!-- Respuestas recursivas -->
-    {% if render_replies and comment.get_replies %}
+    {% if render_replies and comment.replies.all %}
     <div class="replies-section">
-        {% for reply in comment.get_replies %}
+        {% for reply in comment.replies.all %}
             {% include 'comments/_comment_card.html' with comment=reply depth=depth|add:2 post=post reply_to=reply_to render_replies=render_replies show_post_title=False %}
         {% endfor %}
     </div>
