@@ -37,7 +37,8 @@ ALLOWED_HOSTS = [RAILWAY_URL, 'localhost', '127.0.0.1']
 PORT = os.environ.get('PORT', 8000)
 
 CSRF_TRUSTED_ORIGINS = [
-    f'https://{RAILWAY_URL}'
+    f'https://{RAILWAY_URL}',
+    'https://wasps.up.railway.app',
 ]
 
 # Application definition
@@ -399,6 +400,7 @@ CORS_ALLOWED_ORIGINS = [
     'http://localhost:3001',  # Puerto del frontend Vite
     'https://editor.swagger.io',
     f'https://{RAILWAY_URL}',
+    'https://wasps.up.railway.app',
 ]
 # Permitir envío de credenciales desde el frontend (cookies, Authorization header)
 CORS_ALLOW_CREDENTIALS = True
