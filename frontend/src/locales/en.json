@@ -206,8 +206,7 @@
   "login": {
     "title": "Log In",
     "subtitle": "Select an account to continue"
-  },
-  "profile": {
+  },  "profile": {
     "profile_not_found": "Profile not found",
     "publications": "Posts",
     "comments_tab": "Comments",
@@ -216,6 +215,7 @@
     "sort_oldest": "Oldest",
     "sort_best": "Best Rated",
     "sort_most_comments": "Most Comments",
+    "sort_most_replies": "Most Replies",
     "edit_profile": "Edit Profile",
     "karma": "Karma",
     "cake_day": "Cake Day",

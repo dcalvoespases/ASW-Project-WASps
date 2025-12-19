@@ -13,9 +13,10 @@
 }
 
 .post-form-header h1 {
-    font-size: 24px;
+    color: var(--color-wasp-yellow);
+    font-size: 32px;
+    font-weight: 700;
     margin: 0 0 8px 0;
-    color: var(--color-text-primary);
 }
 
 .post-form-header p {

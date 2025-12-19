@@ -206,8 +206,7 @@
   "login": {
     "title": "Iniciar Sesión",
     "subtitle": "Selecciona una cuenta para continuar"
-  },
-  "profile": {
+  },  "profile": {
     "profile_not_found": "Perfil no encontrado",
     "publications": "Publicaciones",
     "comments_tab": "Comentarios",
@@ -216,6 +215,7 @@
     "sort_oldest": "Más antiguos",
     "sort_best": "Mejores",
     "sort_most_comments": "Más comentados",
+    "sort_most_replies": "Más respuestas",
     "edit_profile": "Editar Perfil",
     "karma": "Karma",
     "cake_day": "Día del Pastel",

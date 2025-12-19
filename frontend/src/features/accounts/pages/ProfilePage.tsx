@@ -45,7 +45,6 @@ const sortComments = (comments: UserComment[], sortBy: SortType): UserComment[] 
     case 'best':
       return sorted.sort((a, b) => (b.upvotes_count || 0) - (a.upvotes_count || 0))
     case 'most_comments':
-      // Para comentarios, "más comentados" podría interpretarse como más respuestas
       return sorted.sort((a, b) => (b.replies?.length || 0) - (a.replies?.length || 0))
     default:
       return sorted
@@ -314,9 +313,7 @@ export const ProfilePage = () => {
               {t('profile.saved')}
             </button>
           )}
-        </div>
-
-        {/* Sort Dropdown */}
+        </div>        {/* Sort Dropdown */}
         <div className={styles.sortDropdown}>
           <span className={styles.sortLabel}>{t('feed.sort_by')}:</span>
           <select 
@@ -330,7 +327,7 @@ export const ProfilePage = () => {
             <option value="newest">{t('profile.sort_newest')}</option>
             <option value="oldest">{t('profile.sort_oldest')}</option>
             <option value="best">{t('profile.sort_best')}</option>
-            {(activeTab === 'posts' || activeTab === 'saved') && (
+            {(activeTab === 'posts' || activeTab === 'saved' || activeTab === 'comments') && (
               <option value="most_comments">{t('profile.sort_most_comments')}</option>
             )}
           </select>
