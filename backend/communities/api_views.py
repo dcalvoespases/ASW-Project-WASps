@@ -3,7 +3,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.parsers import MultiPartParser, FormParser
 from django.shortcuts import get_object_or_404
-from django.db.models import Count
+from django.db.models import Count, Exists, OuterRef, Value, BooleanField
 from drf_spectacular.utils import extend_schema, OpenApiParameter, OpenApiResponse, OpenApiExample
 from .models import Community
 from .serializers import CommunitySerializer
@@ -59,11 +59,26 @@ class CommunityListCreateView(generics.ListCreateAPIView):
         return super().get(request, *args, **kwargs)
 
     def get_queryset(self):
-        queryset = Community.objects.annotate(
+        queryset = Community.objects.select_related('owner').annotate(
             subscribers_count=Count('subscribers', distinct=True),
             posts_count=Count('posts', distinct=True),
             comments_count=Count('posts__comments', distinct=True)
         )
+        
+        user = self.request.user
+        if user.is_authenticated:
+            queryset = queryset.annotate(
+                is_subscribed_bool=Exists(
+                    Community.subscribers.through.objects.filter(
+                        community_id=OuterRef('pk'),
+                        customuser_id=user.id
+                    )
+                )
+            )
+        else:
+            queryset = queryset.annotate(
+                is_subscribed_bool=Value(False, output_field=BooleanField())
+            )
         
         subscribed = self.request.query_params.get('subscribed')
         if subscribed and subscribed.lower() == 'true':

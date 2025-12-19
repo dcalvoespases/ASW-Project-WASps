@@ -32,6 +32,10 @@ class CommunitySerializer(serializers.ModelSerializer):
 
     @extend_schema_field(OpenApiTypes.BOOL)
     def get_is_subscribed(self, obj):
+        # Use annotated value if available to avoid N+1 queries
+        if hasattr(obj, 'is_subscribed_bool'):
+            return obj.is_subscribed_bool
+            
         request = self.context.get('request')
         if request and request.user.is_authenticated:
             return obj.subscribers.filter(id=request.user.id).exists()
@@ -41,5 +45,7 @@ class CommunitySerializer(serializers.ModelSerializer):
     def get_is_owner(self, obj):
         request = self.context.get('request')
         if request and request.user.is_authenticated:
-            return obj.owner == request.user
+            # Use owner_id if available to avoid fetching the owner object if not needed
+            # But since we select_related('owner'), accessing obj.owner is cheap
+            return obj.owner_id == request.user.id
         return False
