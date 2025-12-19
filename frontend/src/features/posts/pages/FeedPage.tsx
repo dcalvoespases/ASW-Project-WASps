@@ -46,13 +46,10 @@ export const FeedPage: React.FC = () => {
                 }
             } finally {
                 setLoading(false);
-            }
-        };
+            }        };
 
         fetchPosts();
-    }, [sort, subscribed, user, page, limit]);
-
-    // Comments manager for global / subscribed comments listing
+    }, [sort, subscribed, user, page, limit, search]);// Comments manager for global / subscribed comments listing
     const sortParamStr = searchParams.get('sort') || 'newest'
     const sortParam = ['newest', 'oldest', 'best', 'most_comments'].includes(sortParamStr) 
         ? (sortParamStr as 'newest' | 'oldest' | 'best' | 'most_comments')
@@ -61,7 +58,8 @@ export const FeedPage: React.FC = () => {
     const commentsManager = useCommentsManager({ 
         initialLimit: 10, 
         initialSort: sortParam, 
-        initialFilter: filterParam
+        initialFilter: filterParam,
+        search: search || undefined
     })
 
     // Sync comments manager with URL search params
@@ -81,7 +79,7 @@ export const FeedPage: React.FC = () => {
     // Reset page when filters or limit change
     useEffect(() => {
         setPage(1);
-    }, [sort, subscribed, search, limit]);
+    }, [sort, subscribed, search, limit, user]);
 
     const handleFeedTypeChange = (type: 'global' | 'subscribed') => {
         setSearchParams(prev => {

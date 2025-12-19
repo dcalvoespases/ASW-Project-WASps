@@ -14,16 +14,29 @@ export const SearchBar = () => {
     const query = searchParams.get('search');
     if (query) {
       setSearchTerm(query);
+    } else {
+      setSearchTerm('');
     }
   }, [searchParams]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchTerm.trim()) {
-      // Redirigimos a la página principal (o una dedicada de búsqueda) con el parámetro
+      // Redirigimos a la página principal con el parámetro de búsqueda
       navigate(`/?search=${encodeURIComponent(searchTerm.trim())}`);
     } else {
       // Si borran el texto, volvemos al inicio limpio
+      navigate('/');
+    }
+  };
+
+  // Detectar cuando se borra el input y actualizar la URL
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setSearchTerm(value);
+    
+    // Si el usuario borra todo el texto, limpiar la búsqueda
+    if (value === '' && searchParams.has('search')) {
       navigate('/');
     }
   };
@@ -41,7 +54,7 @@ export const SearchBar = () => {
           type="text"
           placeholder={t('navbar.search_placeholder')}
           value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
+          onChange={handleChange}
           className={styles.searchInput}
         />
       </div>

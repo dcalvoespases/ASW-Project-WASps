@@ -4,8 +4,9 @@ from .models import Community
 
 class CommunitySerializer(serializers.ModelSerializer):
     owner_username = serializers.CharField(source='owner.username', read_only=True)
-    subscribers_count = serializers.IntegerField(source='count_subscribers', read_only=True)
-    posts_count = serializers.IntegerField(source='count_posts', read_only=True)
+    subscribers_count = serializers.IntegerField(read_only=True)
+    posts_count = serializers.IntegerField(read_only=True)
+    comments_count = serializers.IntegerField(read_only=True)
     
     is_subscribed = serializers.SerializerMethodField()
     is_owner = serializers.SerializerMethodField()
@@ -22,7 +23,8 @@ class CommunitySerializer(serializers.ModelSerializer):
             'created_at', 
             'owner_username',
             'subscribers_count', 
-            'posts_count', 
+            'posts_count',
+            'comments_count',
             'is_subscribed',
             'is_owner'
         ]

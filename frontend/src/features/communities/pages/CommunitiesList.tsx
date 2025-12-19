@@ -158,15 +158,12 @@ export const CommunitiesList = () => {
 
                         <td className={styles.centeredCell}>
                         {community.subscribers_count}
-                        </td>
-
-                        <td className={styles.centeredCell}>
+                        </td>                        <td className={styles.centeredCell}>
                         {community.posts_count}
                         </td>
 
                         <td className={styles.centeredCell}>
-                        {/* Asumo que post_count es correcto, o si tienes comments_count úsalo */}
-                        {community.posts_count || 0} 
+                        {community.comments_count}
                         </td>
 
                         <td className={`${styles.cellAction} ${styles.centeredCell}`}>
