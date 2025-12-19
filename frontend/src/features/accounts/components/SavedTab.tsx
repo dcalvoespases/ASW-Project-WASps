@@ -53,46 +53,44 @@ export const SavedTab = ({
 
   const handleVote = async (postId: number, direction: 'up' | 'down') => {
     // Optimistic update
-    const previousItems = [...localSavedItems]
-    const previousPosts = [...localPosts]
-    
-    const updatedItemsOptimistic = localSavedItems.map(item => {
-      if (item.type === 'post' && item.post?.id === postId) {
-        const p = item.post;
-        const isUp = direction === 'up';
-        const currentVote = p.user_vote;
-        let newScore = p.vote_score;
-        let newVote = 0;
+    setLocalSavedItems(currentItems => {
+        const updatedItemsOptimistic = currentItems.map(item => {
+          if (item.type === 'post' && item.post?.id === postId) {
+            const p = item.post;
+            const isUp = direction === 'up';
+            const currentVote = p.user_vote;
+            let newScore = p.vote_score;
+            let newVote = 0;
 
-        if (isUp) {
-          if (currentVote === 1) {
-            newScore -= 1;
-            newVote = 0;
-          } else if (currentVote === -1) {
-            newScore += 2;
-            newVote = 1;
-          } else {
-            newScore += 1;
-            newVote = 1;
+            if (isUp) {
+              if (currentVote === 1) {
+                newScore -= 1;
+                newVote = 0;
+              } else if (currentVote === -1) {
+                newScore += 2;
+                newVote = 1;
+              } else {
+                newScore += 1;
+                newVote = 1;
+              }
+            } else {
+              if (currentVote === -1) {
+                newScore += 1;
+                newVote = 0;
+              } else if (currentVote === 1) {
+                newScore -= 2;
+                newVote = -1;
+              } else {
+                newScore -= 1;
+                newVote = -1;
+              }
+            }
+            return { ...item, post: { ...p, vote_score: newScore, user_vote: newVote } };
           }
-        } else {
-          if (currentVote === -1) {
-            newScore += 1;
-            newVote = 0;
-          } else if (currentVote === 1) {
-            newScore -= 2;
-            newVote = -1;
-          } else {
-            newScore -= 1;
-            newVote = -1;
-          }
-        }
-        return { ...item, post: { ...p, vote_score: newScore, user_vote: newVote } };
-      }
-      return item;
+          return item;
+        });
+        return updatedItemsOptimistic;
     });
-
-    setLocalSavedItems(updatedItemsOptimistic);
 
     try {
       const action = direction === 'up' ? 'upvote' : 'downvote'
@@ -100,25 +98,30 @@ export const SavedTab = ({
       
       // Refetch del post para obtener datos actualizados reales
       const updatedPost = await postsService.getPost(postId)
-      const updatedItems = localSavedItems.map(item =>
-        (item.type === 'post' && item.post?.id === postId) 
-          ? { ...item, post: updatedPost as unknown as Post } 
-          : item
-      )
+      
+      setLocalSavedItems(currentItems => {
+          const updatedItems = currentItems.map(item =>
+            (item.type === 'post' && item.post?.id === postId) 
+              ? { ...item, post: updatedPost as unknown as Post } 
+              : item
+          )
+          onSavedUpdate?.(updatedItems)
+          return updatedItems
+      })
       
       // También actualizar en los posts globales si existen
-      const updatedPostsList = localPosts.map(p =>
-        p.id === postId ? updatedPost : p
-      )
-      
-      setLocalSavedItems(updatedItems)
-      setLocalPosts(updatedPostsList)
-      onSavedUpdate?.(updatedItems)
-      onPostsUpdate?.(updatedPostsList)
+      setLocalPosts(currentPosts => {
+          const updatedPostsList = currentPosts.map(p =>
+            p.id === postId ? updatedPost : p
+          )
+          onPostsUpdate?.(updatedPostsList)
+          return updatedPostsList
+      })
+
     } catch (error) {
       console.error('Error voting on post:', error)
-      setLocalSavedItems(previousItems)
-      setLocalPosts(previousPosts)
+      // Revert logic: refetch
+      onRefresh?.()
     }
   }
 
@@ -145,21 +148,22 @@ export const SavedTab = ({
     const scrollPos = window.scrollY
     
     // Optimistic update
-    const previousItems = [...localSavedItems]
-    const previousPosts = [...localPosts]
-
-    // In SavedTab, clicking save usually means unsaving (removing from list)
-    // Remove from local saved items immediately
-    const updatedItems = localSavedItems.filter(item => !(item.type === 'post' && item.post?.id === postId))
-    setLocalSavedItems(updatedItems)
-    onSavedUpdate?.(updatedItems)
+    setLocalSavedItems(currentItems => {
+        // In SavedTab, clicking save usually means unsaving (removing from list)
+        // Remove from local saved items immediately
+        const updatedItems = currentItems.filter(item => !(item.type === 'post' && item.post?.id === postId))
+        onSavedUpdate?.(updatedItems)
+        return updatedItems
+    })
 
     // Update global posts list state
-    const updatedPostsList = localPosts.map(p =>
-      p.id === postId ? { ...p, is_saved: false } : p
-    )
-    setLocalPosts(updatedPostsList)
-    onPostsUpdate?.(updatedPostsList)
+    setLocalPosts(currentPosts => {
+        const updatedPostsList = currentPosts.map(p =>
+          p.id === postId ? { ...p, is_saved: false } : p
+        )
+        onPostsUpdate?.(updatedPostsList)
+        return updatedPostsList
+    })
 
     try {
       // El endpoint /save/ es un toggle que acepta POST (desguarda)
@@ -174,11 +178,8 @@ export const SavedTab = ({
       })
     } catch (error) {
       console.error('Error unsaving post:', error)
-      // Revert
-      setLocalSavedItems(previousItems)
-      onSavedUpdate?.(previousItems)
-      setLocalPosts(previousPosts)
-      onPostsUpdate?.(previousPosts)
+      // Revert: refetch
+      onRefresh?.()
     }
   }
 

@@ -38,43 +38,43 @@ export const PostsTab = ({ posts, isLoading, onPostClick, onPostsUpdate, onPostS
 
   const handleVote = async (postId: number, direction: 'up' | 'down') => {
     // Optimistic update
-    const previousPosts = [...localPosts]
-    const updatedPostsOptimistic = localPosts.map(p => {
-      if (p.id === postId) {
-        const isUp = direction === 'up';
-        const currentVote = p.user_vote || 0;
-        let newScore = p.vote_score || 0;
-        let newVote = 0;
+    setLocalPosts(currentPosts => {
+      const updatedPostsOptimistic = currentPosts.map(p => {
+        if (p.id === postId) {
+          const isUp = direction === 'up';
+          const currentVote = p.user_vote || 0;
+          let newScore = p.vote_score || 0;
+          let newVote = 0;
 
-        if (isUp) {
-          if (currentVote === 1) {
-            newScore -= 1;
-            newVote = 0;
-          } else if (currentVote === -1) {
-            newScore += 2;
-            newVote = 1;
+          if (isUp) {
+            if (currentVote === 1) {
+              newScore -= 1;
+              newVote = 0;
+            } else if (currentVote === -1) {
+              newScore += 2;
+              newVote = 1;
+            } else {
+              newScore += 1;
+              newVote = 1;
+            }
           } else {
-            newScore += 1;
-            newVote = 1;
+            if (currentVote === -1) {
+              newScore += 1;
+              newVote = 0;
+            } else if (currentVote === 1) {
+              newScore -= 2;
+              newVote = -1;
+            } else {
+              newScore -= 1;
+              newVote = -1;
+            }
           }
-        } else {
-          if (currentVote === -1) {
-            newScore += 1;
-            newVote = 0;
-          } else if (currentVote === 1) {
-            newScore -= 2;
-            newVote = -1;
-          } else {
-            newScore -= 1;
-            newVote = -1;
-          }
+          return { ...p, vote_score: newScore, user_vote: newVote };
         }
-        return { ...p, vote_score: newScore, user_vote: newVote };
-      }
-      return p;
+        return p;
+      });
+      return updatedPostsOptimistic;
     });
-
-    setLocalPosts(updatedPostsOptimistic);
 
     try {
       const action = direction === 'up' ? 'upvote' : 'downvote'
@@ -82,18 +82,26 @@ export const PostsTab = ({ posts, isLoading, onPostClick, onPostsUpdate, onPostS
       
       // Refetch del post para obtener datos actualizados (votos, etc)
       const updatedPost = await postsService.getPost(postId)
-      const updatedPosts = localPosts.map(post =>
-        post.id === postId ? (updatedPost as unknown as UserPost) : post
-      )
       
-      setLocalPosts(updatedPosts)
-      onPostsUpdate?.(updatedPosts)
+      setLocalPosts(currentPosts => {
+        const updatedPosts = currentPosts.map(post =>
+          post.id === postId ? (updatedPost as unknown as UserPost) : post
+        )
+        onPostsUpdate?.(updatedPosts)
+        return updatedPosts
+      })
       
       // Si el post está guardado, actualizar también en saved items
       updateSavedItemsIfExists(updatedPost as UserPost)
     } catch (error) {
       console.error('Error voting on post:', error)
-      setLocalPosts(previousPosts)
+      // Revert logic would be complex with functional updates, 
+      // but since we refetch on success, we might just refetch on error too or handle it better.
+      // For now, let's just refetch to ensure consistency
+      try {
+          const originalPost = await postsService.getPost(postId)
+          setLocalPosts(currentPosts => currentPosts.map(p => p.id === postId ? (originalPost as unknown as UserPost) : p))
+      } catch (e) { console.error("Failed to revert vote", e) }
     }
   }
 
@@ -117,37 +125,37 @@ export const PostsTab = ({ posts, isLoading, onPostClick, onPostsUpdate, onPostS
     const scrollPos = window.scrollY
     
     // Optimistic update
-    const previousPosts = [...localPosts]
-    const updatedPosts = localPosts.map(p => 
-      p.id === postId ? { ...p, is_saved: !p.is_saved } : p
-    )
-    
-    setLocalPosts(updatedPosts)
-    onPostsUpdate?.(updatedPosts)
-
-    // Check if we need to update saved items optimistically
-    const post = localPosts.find(p => p.id === postId)
-    if (post) {
-        const isNowSaved = !post.is_saved
-        if (isNowSaved) {
-             // Add to saved items if not exists
-             const exists = savedItems.some(item => item.type === 'post' && item.post?.id === postId)
-             if (!exists) {
-                 const newSavedItem = {
-                    id: `post-${postId}`,
-                    type: 'post' as const,
-                    post: { ...post, is_saved: true },
-                    saved_at: new Date().toISOString()
+    setLocalPosts(currentPosts => {
+        const updatedPosts = currentPosts.map(p => 
+          p.id === postId ? { ...p, is_saved: !p.is_saved } : p
+        )
+        onPostsUpdate?.(updatedPosts)
+        
+        // Check if we need to update saved items optimistically
+        const post = currentPosts.find(p => p.id === postId)
+        if (post) {
+            const isNowSaved = !post.is_saved
+            if (isNowSaved) {
+                 // Add to saved items if not exists
+                 const exists = savedItems.some(item => item.type === 'post' && item.post?.id === postId)
+                 if (!exists) {
+                     const newSavedItem = {
+                        id: `post-${postId}`,
+                        type: 'post' as const,
+                        post: { ...post, is_saved: true },
+                        saved_at: new Date().toISOString()
+                     }
+                     // We can't easily update savedItems prop, but we can call onSavedUpdate
+                     onSavedUpdate?.([newSavedItem, ...savedItems])
                  }
-                 // We can't easily update savedItems prop, but we can call onSavedUpdate
-                 onSavedUpdate?.([newSavedItem, ...savedItems])
-             }
-        } else {
-            // Remove from saved items
-            const filteredSaved = savedItems.filter(item => !(item.type === 'post' && item.post?.id === postId))
-            onSavedUpdate?.(filteredSaved)
+            } else {
+                // Remove from saved items
+                const filteredSaved = savedItems.filter(item => !(item.type === 'post' && item.post?.id === postId))
+                onSavedUpdate?.(filteredSaved)
+            }
         }
-    }
+        return updatedPosts
+    })
 
     try {
       // El endpoint /save/ es un toggle que acepta POST
@@ -163,10 +171,13 @@ export const PostsTab = ({ posts, isLoading, onPostClick, onPostsUpdate, onPostS
       })
     } catch (error) {
       console.error('Error saving post:', error)
-      // Revert
-      setLocalPosts(previousPosts)
-      onPostsUpdate?.(previousPosts)
-      onSavedUpdate?.(savedItems) // Revert saved items too
+      // Revert by refetching
+      try {
+          const originalPost = await postsService.getPost(postId)
+          setLocalPosts(currentPosts => currentPosts.map(p => p.id === postId ? (originalPost as unknown as UserPost) : p))
+          // Revert saved items too (complex, maybe just refetch profile)
+          onRefresh?.()
+      } catch (e) { console.error("Failed to revert save", e) }
     }
   }
   if (isLoading && (!localPosts || localPosts.length === 0)) {
