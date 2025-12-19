@@ -1,1 +1,1 @@
-web: python manage.py migrate && python manage.py update_site && python manage.py collectstatic --noinput && gunicorn -c gunicorn.conf.py reddit_project.wsgi:application
+web: python manage.py migrate && python manage.py sync_mock_users && python manage.py update_site && python manage.py collectstatic --noinput && gunicorn -c gunicorn.conf.py reddit_project.wsgi:application

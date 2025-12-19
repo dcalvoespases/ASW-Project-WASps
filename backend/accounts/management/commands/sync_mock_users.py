@@ -24,9 +24,15 @@ class Command(BaseCommand):
         if options['file']:
             json_path = options['file']
         else:
-            # El JSON está dos niveles arriba de settings.BASE_DIR (backend/)
-            # Estructura: root/dev/mock_users.json y root/backend/settings.py
-            json_path = os.path.join(settings.BASE_DIR.parent, 'dev', 'mock_users.json')
+            # Intentar primero en backend/fixtures (para producción/Railway)
+            fixtures_path = os.path.join(settings.BASE_DIR, 'fixtures', 'mock_users.json')
+            # Intentar luego en dev/ (para desarrollo local)
+            dev_path = os.path.join(settings.BASE_DIR.parent, 'dev', 'mock_users.json')
+            
+            if os.path.exists(fixtures_path):
+                json_path = fixtures_path
+            else:
+                json_path = dev_path
 
         self.stdout.write(f"📂 Buscando JSON en: {json_path}")
 
