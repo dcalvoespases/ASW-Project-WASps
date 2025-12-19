@@ -36,23 +36,25 @@ export const CommentsTab = ({
   const handleDelete = (commentId: number) => {
     const scrollPos = window.scrollY;
     
-    const idsToRemove = new Set<number>([commentId]);
-    const collectDescendants = (parentId: number) => {
-      localComments.forEach(c => {
-        if (c.parent === parentId && !idsToRemove.has(c.id)) {
-          idsToRemove.add(c.id);
-          collectDescendants(c.id);
-        }
-      });
-    };
-    collectDescendants(commentId);
+    setLocalComments(currentComments => {
+      const idsToRemove = new Set<number>([commentId]);
+      const collectDescendants = (parentId: number) => {
+        currentComments.forEach(c => {
+          if (c.parent === parentId && !idsToRemove.has(c.id)) {
+            idsToRemove.add(c.id);
+            collectDescendants(c.id);
+          }
+        });
+      };
+      collectDescendants(commentId);
 
-    const updatedComments = localComments.filter(
-      comment => !idsToRemove.has(comment.id)
-    );
-    
-    setLocalComments(updatedComments);
-    onCommentsUpdate?.(updatedComments);
+      const updatedComments = currentComments.filter(
+        comment => !idsToRemove.has(comment.id)
+      );
+      
+      onCommentsUpdate?.(updatedComments);
+      return updatedComments;
+    });
     
     // Refrescar para actualizar contadores en el perfil
     onRefresh?.();
@@ -64,11 +66,14 @@ export const CommentsTab = ({
 
   const handleEdit = (commentId: number, newContent: string) => {
     const scrollPos = window.scrollY;
-    const updatedComments = localComments.map(c =>
-      c.id === commentId ? { ...c, content: newContent } : c
-    );
-    setLocalComments(updatedComments);
-    onCommentsUpdate?.(updatedComments);
+    
+    setLocalComments(currentComments => {
+      const updatedComments = currentComments.map(c =>
+        c.id === commentId ? { ...c, content: newContent } : c
+      );
+      onCommentsUpdate?.(updatedComments);
+      return updatedComments;
+    });
     
     // Refrescar si es necesario
     onRefresh?.();
@@ -80,20 +85,26 @@ export const CommentsTab = ({
 
   const handleSave = (commentId: number) => {
     const scrollPos = window.scrollY;
-    const comment = localComments.find(c => c.id === commentId);
-    if (!comment) return;
-
-    const newSavedStatus = !comment.is_saved;
-
-    // Actualizar estado local de forma optimista
-    const updatedComments = localComments.map(c =>
-      c.id === commentId ? { ...c, is_saved: newSavedStatus } : c
-    );
-    setLocalComments(updatedComments);
-    onCommentsUpdate?.(updatedComments);
     
-    // Notificar al padre para que refresque la pestaña de Saved si es necesario
-    onCommentSaved?.(comment, newSavedStatus);
+    setLocalComments(currentComments => {
+      const comment = currentComments.find(c => c.id === commentId);
+      if (!comment) return currentComments;
+
+      const newSavedStatus = !comment.is_saved;
+
+      // Actualizar estado local de forma optimista
+      const updatedComments = currentComments.map(c =>
+        c.id === commentId ? { ...c, is_saved: newSavedStatus } : c
+      );
+      
+      // Notificar al padre para que refresque la pestaña de Saved si es necesario
+      // Nota: Esto podría tener condiciones de carrera si onCommentsUpdate depende del estado anterior
+      // pero para efectos visuales locales, esto soluciona el problema de UI
+      onCommentsUpdate?.(updatedComments);
+      onCommentSaved?.(comment, newSavedStatus);
+      
+      return updatedComments;
+    });
     
     // Refrescar perfil si es necesario
     onRefresh?.();
@@ -104,9 +115,11 @@ export const CommentsTab = ({
   };
 
   const handleCommentCreated = (newComment: Comment) => {
-    const updatedComments = [newComment, ...localComments];
-    setLocalComments(updatedComments);
-    onCommentsUpdate?.(updatedComments);
+    setLocalComments(currentComments => {
+      const updatedComments = [newComment, ...currentComments];
+      onCommentsUpdate?.(updatedComments);
+      return updatedComments;
+    });
     
     // Refrescar contadores del perfil
     onRefresh?.();
@@ -115,54 +128,56 @@ export const CommentsTab = ({
   const handleVote = (commentId: number, direction: 'up' | 'down') => {
     const scrollPos = window.scrollY;
     
-    // Actualizar el contador localmente para que el ordenamiento sea correcto
-    const updatedComments = localComments.map(c => {
-      if (c.id === commentId) {
-        const isUp = direction === 'up';
-        const currentVote = c.user_vote;
-        let newUpvotes = c.upvotes_count;
-        let newDownvotes = c.downvotes_count;
-        let newVote = 0;
+    setLocalComments(currentComments => {
+      // Actualizar el contador localmente para que el ordenamiento sea correcto
+      const updatedComments = currentComments.map(c => {
+        if (c.id === commentId) {
+          const isUp = direction === 'up';
+          const currentVote = c.user_vote;
+          let newUpvotes = c.upvotes_count;
+          let newDownvotes = c.downvotes_count;
+          let newVote = 0;
 
-        if (isUp) {
-          if (currentVote === 1) {
-            newUpvotes -= 1;
-            newVote = 0;
-          } else if (currentVote === -1) {
-            newUpvotes += 1;
-            newDownvotes -= 1;
-            newVote = 1;
+          if (isUp) {
+            if (currentVote === 1) {
+              newUpvotes -= 1;
+              newVote = 0;
+            } else if (currentVote === -1) {
+              newUpvotes += 1;
+              newDownvotes -= 1;
+              newVote = 1;
+            } else {
+              newUpvotes += 1;
+              newVote = 1;
+            }
           } else {
-            newUpvotes += 1;
-            newVote = 1;
+            if (currentVote === -1) {
+              newDownvotes -= 1;
+              newVote = 0;
+            } else if (currentVote === 1) {
+              newUpvotes -= 1;
+              newDownvotes += 1;
+              newVote = -1;
+            } else {
+              newDownvotes += 1;
+              newVote = -1;
+            }
           }
-        } else {
-          if (currentVote === -1) {
-            newDownvotes -= 1;
-            newVote = 0;
-          } else if (currentVote === 1) {
-            newUpvotes -= 1;
-            newDownvotes += 1;
-            newVote = -1;
-          } else {
-            newDownvotes += 1;
-            newVote = -1;
-          }
+
+          return {
+            ...c,
+            upvotes_count: newUpvotes,
+            downvotes_count: newDownvotes,
+            vote_score: newUpvotes - newDownvotes,
+            user_vote: newVote
+          };
         }
+        return c;
+      });
 
-        return {
-          ...c,
-          upvotes_count: newUpvotes,
-          downvotes_count: newDownvotes,
-          vote_score: newUpvotes - newDownvotes,
-          user_vote: newVote
-        };
-      }
-      return c;
+      onCommentsUpdate?.(updatedComments);
+      return updatedComments;
     });
-
-    setLocalComments(updatedComments);
-    onCommentsUpdate?.(updatedComments);
 
     // Solo refrescamos para actualizar contadores globales
     onRefresh?.();
