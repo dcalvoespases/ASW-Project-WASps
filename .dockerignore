@@ -3,3 +3,6 @@
 .git
 .env
 .env.*
+backend
+api
+**/.DS_Store

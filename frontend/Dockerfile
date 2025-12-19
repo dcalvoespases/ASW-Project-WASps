@@ -2,17 +2,12 @@
 FROM node:18-alpine as build
 WORKDIR /app
 
-# Copy necessary directories from root
-COPY scripts ./scripts
-COPY dev ./dev
+# Copy all files from root context (respecting .dockerignore)
+COPY . .
 
 # Setup frontend
-COPY frontend/package*.json ./frontend/
 WORKDIR /app/frontend
 RUN npm install
-
-# Copy frontend source code
-COPY frontend/ .
 
 # Build the application
 # This will run "npm run gen:mock-users" which accesses ../scripts and ../dev
