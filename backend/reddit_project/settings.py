@@ -419,10 +419,9 @@ CORS_ALLOW_HEADERS = list(default_headers) + [
     'content-type',
 ]
 
-# Alternativa más permisiva (no recomendado para producción):
-# CORS_ALLOW_ALL_ORIGINS = True
+# Permitir todos los orígenes temporalmente para depuración
+CORS_ALLOW_ALL_ORIGINS = True
 
-CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOW_METHODS = [
     'DELETE',
     'GET',
@@ -431,3 +430,6 @@ CORS_ALLOW_METHODS = [
     'POST',
     'PUT',
 ]
+
+# Configuración para Railway (HTTPS proxy)
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
