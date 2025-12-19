@@ -31,20 +31,25 @@ class CommentSerializer(serializers.ModelSerializer):
 
     @extend_schema_field(OpenApiTypes.INT)
     def get_upvotes_count(self, obj):
-        return obj.upvotes.count()
+        return getattr(obj, 'upvotes_count_annotated', obj.upvotes.count())
 
     @extend_schema_field(OpenApiTypes.INT)
     def get_downvotes_count(self, obj):
-        return obj.downvotes.count()
+        return getattr(obj, 'downvotes_count_annotated', obj.downvotes.count())
 
     @extend_schema_field(serializers.ListField(child=serializers.DictField())) # Recursive type hint is tricky, using DictField for simplicity or 'CommentSerializer' string if supported
     def get_replies(self, obj):
+        if hasattr(obj, 'prefetched_replies'):
+            return CommentSerializer(obj.prefetched_replies, many=True, context=self.context).data
         if obj.replies.exists():
             return CommentSerializer(obj.replies.all(), many=True, context=self.context).data
         return []
 
     @extend_schema_field(OpenApiTypes.INT)
     def get_user_vote(self, obj):
+        if hasattr(obj, 'user_vote_val'):
+            return obj.user_vote_val
+            
         request = self.context.get('request')
         if request and request.user.is_authenticated:
             if request.user in obj.upvotes.all():
@@ -62,6 +67,9 @@ class CommentSerializer(serializers.ModelSerializer):
 
     @extend_schema_field(OpenApiTypes.BOOL)
     def get_is_saved(self, obj):
+        if hasattr(obj, 'is_saved_bool'):
+            return obj.is_saved_bool
+            
         request = self.context.get('request')
         if request and request.user.is_authenticated:
             return request.user in obj.saved_by.all()

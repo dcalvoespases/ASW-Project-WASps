@@ -210,12 +210,37 @@ class CommunityPostListView(generics.ListAPIView):
         return super().get(request, *args, **kwargs)
 
     def get_queryset(self):
+        from django.db.models import Count, Exists, OuterRef, Value, Case, When, IntegerField, BooleanField
+        
         slug = self.kwargs['slug']
         community = get_object_or_404(Community, slug=slug)
-        queryset = Post.objects.filter(community=community).annotate(
+        
+        queryset = Post.objects.filter(community=community).select_related('user', 'community').annotate(
             comment_count_annotated=Count('comments', distinct=True),
-            score_annotated=Count('upvotes', distinct=True) - Count('downvotes', distinct=True)
+            upvotes_count_annotated=Count('upvotes', distinct=True),
+            downvotes_count_annotated=Count('downvotes', distinct=True),
+            total_votes_annotated=Count('upvotes', distinct=True) - Count('downvotes', distinct=True)
         )
+        
+        user = self.request.user
+        if user.is_authenticated:
+            queryset = queryset.annotate(
+                is_upvoted=Exists(Post.upvotes.through.objects.filter(post_id=OuterRef('pk'), customuser_id=user.id)),
+                is_downvoted=Exists(Post.downvotes.through.objects.filter(post_id=OuterRef('pk'), customuser_id=user.id)),
+                is_saved_bool=Exists(Post.saved_by.through.objects.filter(post_id=OuterRef('pk'), customuser_id=user.id)),
+            ).annotate(
+                user_vote_val=Case(
+                    When(is_upvoted=True, then=Value(1)),
+                    When(is_downvoted=True, then=Value(-1)),
+                    default=Value(0),
+                    output_field=IntegerField()
+                )
+            )
+        else:
+            queryset = queryset.annotate(
+                user_vote_val=Value(0, output_field=IntegerField()),
+                is_saved_bool=Value(False, output_field=BooleanField())
+            )
         
         sort = self.request.query_params.get('sort', 'newest')
         if sort == 'oldest':
@@ -223,7 +248,7 @@ class CommunityPostListView(generics.ListAPIView):
         elif sort == 'most_comments':
             queryset = queryset.order_by('-comment_count_annotated', '-created_at')
         elif sort == 'best':
-            queryset = queryset.order_by('-score_annotated', '-created_at')
+            queryset = queryset.order_by('-total_votes_annotated', '-created_at')
         else:  # newest (default)
             queryset = queryset.order_by('-created_at')
         
@@ -255,9 +280,39 @@ class CommunityCommentListView(generics.ListAPIView):
         return super().get(request, *args, **kwargs)
 
     def get_queryset(self):
+        from django.db.models import Count, Exists, OuterRef, Value, Case, When, IntegerField, BooleanField
+        
         slug = self.kwargs['slug']
         community = get_object_or_404(Community, slug=slug)
-        return Comment.objects.filter(post__community=community).order_by('-created_at')
+        
+        queryset = Comment.objects.filter(post__community=community).select_related('user', 'post', 'post__community')
+        
+        queryset = queryset.annotate(
+            upvotes_count_annotated=Count('upvotes', distinct=True),
+            downvotes_count_annotated=Count('downvotes', distinct=True)
+        )
+        
+        user = self.request.user
+        if user.is_authenticated:
+            queryset = queryset.annotate(
+                is_upvoted=Exists(Comment.upvotes.through.objects.filter(comment_id=OuterRef('pk'), customuser_id=user.id)),
+                is_downvoted=Exists(Comment.downvotes.through.objects.filter(comment_id=OuterRef('pk'), customuser_id=user.id)),
+                is_saved_bool=Exists(Comment.saved_by.through.objects.filter(comment_id=OuterRef('pk'), customuser_id=user.id)),
+            ).annotate(
+                user_vote_val=Case(
+                    When(is_upvoted=True, then=Value(1)),
+                    When(is_downvoted=True, then=Value(-1)),
+                    default=Value(0),
+                    output_field=IntegerField()
+                )
+            )
+        else:
+            queryset = queryset.annotate(
+                user_vote_val=Value(0, output_field=IntegerField()),
+                is_saved_bool=Value(False, output_field=BooleanField())
+            )
+            
+        return queryset.order_by('-created_at')
 
 
 class CommunitySubscribeView(APIView):
