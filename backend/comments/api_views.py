@@ -58,8 +58,7 @@ class CommentListCreateView(generics.ListCreateAPIView):
             # Get all comments for this post to compute descendant counts
             all_post_comments = Comment.objects.filter(post_id=post_id)
             counts = compute_descendant_counts(all_post_comments)
-            
-            # Sort the root comments based on their total descendant counts
+              # Sort the root comments based on their total descendant counts
             root_comments = list(queryset)
             sorted_comments = sorted(
                 root_comments,
@@ -70,11 +69,24 @@ class CommentListCreateView(generics.ListCreateAPIView):
             queryset = queryset.order_by('-created_at')
             
         return queryset
-
+    
     def perform_create(self, serializer):
         post_id = self.kwargs.get('post_id')
         post = get_object_or_404(Post, pk=post_id)
-        serializer.save(post=post, user=self.request.user)    @extend_schema(
+        serializer.save(post=post, user=self.request.user)
+    
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        self.perform_create(serializer)
+        
+        # Return full comment data using CommentSerializer
+        comment = serializer.instance
+        response_serializer = CommentSerializer(comment, context={'request': request})
+        headers = self.get_success_headers(response_serializer.data)
+        return Response(response_serializer.data, status=status.HTTP_201_CREATED, headers=headers)
+
+    @extend_schema(
         summary="List comments for a post",
         description="Get top-level comments for a specific post. Replies are nested within each comment.",
         parameters=[
