@@ -179,18 +179,16 @@ export const FeedPage: React.FC = () => {
 
         try {
             // Llamar a la API para guardar/desguardar
-            await postsService.savePost(postId);
+            const response = await postsService.savePost(postId);
+            const isSaved = response.is_saved;
             
-            // Refetchar el post para obtener el estado correcto
-            const updatedPost = await postsService.getPost(postId);
-            
-            // Update the post's saved status
+            // Update the post's saved status immediately using the response
             setPosts(currentPosts =>
                 currentPosts.map(post => {
                     if (post.id === postId) {
                         return {
                             ...post,
-                            is_saved: updatedPost.is_saved
+                            is_saved: isSaved
                         };
                     }
                     return post;

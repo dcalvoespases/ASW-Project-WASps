@@ -37,6 +37,45 @@ export const PostsTab = ({ posts, isLoading, onPostClick, onPostsUpdate, onPostS
   }
 
   const handleVote = async (postId: number, direction: 'up' | 'down') => {
+    // Optimistic update
+    const previousPosts = [...localPosts]
+    const updatedPostsOptimistic = localPosts.map(p => {
+      if (p.id === postId) {
+        const isUp = direction === 'up';
+        const currentVote = p.user_vote || 0;
+        let newScore = p.vote_score || 0;
+        let newVote = 0;
+
+        if (isUp) {
+          if (currentVote === 1) {
+            newScore -= 1;
+            newVote = 0;
+          } else if (currentVote === -1) {
+            newScore += 2;
+            newVote = 1;
+          } else {
+            newScore += 1;
+            newVote = 1;
+          }
+        } else {
+          if (currentVote === -1) {
+            newScore += 1;
+            newVote = 0;
+          } else if (currentVote === 1) {
+            newScore -= 2;
+            newVote = -1;
+          } else {
+            newScore -= 1;
+            newVote = -1;
+          }
+        }
+        return { ...p, vote_score: newScore, user_vote: newVote };
+      }
+      return p;
+    });
+
+    setLocalPosts(updatedPostsOptimistic);
+
     try {
       const action = direction === 'up' ? 'upvote' : 'downvote'
       await postsService.votePost(postId, action)
@@ -54,6 +93,7 @@ export const PostsTab = ({ posts, isLoading, onPostClick, onPostsUpdate, onPostS
       updateSavedItemsIfExists(updatedPost as UserPost)
     } catch (error) {
       console.error('Error voting on post:', error)
+      setLocalPosts(previousPosts)
     }
   }
 
@@ -77,34 +117,49 @@ export const PostsTab = ({ posts, isLoading, onPostClick, onPostsUpdate, onPostS
     const scrollPos = window.scrollY
     try {
       // El endpoint /save/ es un toggle que acepta POST
-      await postsService.savePost(postId)
+      const response = await postsService.savePost(postId)
+      const isSaved = response.is_saved
       
-      // Refetch para actualizar is_saved
-      const updatedPost = await postsService.getPost(postId)
+      // Actualizar localmente de forma inmediata usando la respuesta del toggle
       const updatedPosts = localPosts.map(p => 
-        p.id === postId ? (updatedPost as unknown as UserPost) : p
+        p.id === postId ? { ...p, is_saved: isSaved } : p
       )
       
       setLocalPosts(updatedPosts)
       onPostsUpdate?.(updatedPosts)
       
+      // Refetch para asegurar que otros datos estén sincronizados (votos, etc)
+      const updatedPost = await postsService.getPost(postId)
+      const finalPosts = updatedPosts.map(p => 
+        p.id === postId ? { ...(updatedPost as unknown as UserPost), is_saved: isSaved } : p
+      )
+      
+      setLocalPosts(finalPosts)
+      onPostsUpdate?.(finalPosts)
+      
       // Sincronizar con saved items
-      if (updatedPost.is_saved) {
+      if (isSaved) {
         // Si se guardó, verificar si ya existe en saved
-        const exists = savedItems.some(item => item.post.id === postId)
+        const exists = savedItems.some(item => item.type === 'post' && item.post?.id === postId)
         if (!exists) {
           const newSavedItem = {
-            id: `saved_${postId}`,
-            post: updatedPost,
+            id: `post-${postId}`,
+            type: 'post' as const,
+            post: { ...(updatedPost as unknown as UserPost), is_saved: isSaved },
             saved_at: new Date().toISOString()
           }
-          onSavedUpdate?.([...savedItems, newSavedItem])
+          onSavedUpdate?.([newSavedItem, ...savedItems])
         }
       } else {
-        // Si se desgurdó, remover de saved items
-        const filteredSaved = savedItems.filter(item => item.post.id !== postId)
+        // Si se desguardó, remover de saved items
+        const filteredSaved = savedItems.filter(item => !(item.type === 'post' && item.post?.id === postId))
         onSavedUpdate?.(filteredSaved)
       }
+
+      // Notificar que se ha guardado un post para actualizar la lista de guardados
+      // y refrescar los datos del perfil manteniendo el scroll
+      onPostSaved?.()
+      onRefresh?.()
 
       requestAnimationFrame(() => {
         window.scrollTo(0, scrollPos)

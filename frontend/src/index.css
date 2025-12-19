@@ -48,6 +48,10 @@
   box-sizing: border-box;
 }
 
+html, body, #root, * {
+  cursor: url('./shared/assets/images/Bee%20-%20Normal%20select_page_01.png'), auto;
+}
+
 html {
   font-size: 16px;
   scroll-padding-top: 62px;
@@ -55,7 +59,7 @@ html {
   background-color: #0a0a0a;
   background-image:
     linear-gradient(rgba(10, 10, 10, 0.85), rgba(10, 10, 10, 0.85)),
-    url('/src/shared/assets/images/honeycomb_pattern.png');
+    url('./shared/assets/images/honeycomb_pattern.png');
   background-size: 100% 100%, 500px 500px;
   background-repeat: repeat-y, repeat;
   background-attachment: fixed;
@@ -95,10 +99,72 @@ a {
 }
 
 button {
-  cursor: pointer;
   border: none;
   font-family: inherit;
   transition: all 0.2s ease;
+}
+
+a, 
+button, 
+select,
+select *,
+option,
+label, 
+input[type="submit"], 
+input[type="button"], 
+input[type="reset"],
+[role="button"],
+.pointer,
+.btn,
+.link {
+  cursor: url('./shared/assets/images/Bee%20-%20Link%20select_page_03.png'), pointer !important;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="email"],
+input[type="number"],
+input[type="search"],
+input[type="tel"],
+input[type="url"] {
+  cursor: url('./shared/assets/images/Bee%20-%20Text%20select_page_01.png'), text !important;
+}
+
+textarea {
+  cursor: url('./shared/assets/images/Bee%20-%20Text%20select_page_01.png'), text;
+  resize: vertical;
+}
+
+textarea::-webkit-resizer {
+  cursor: url('./shared/assets/images/Bee%20-%20Vertical%20resize_page_01.png'), ns-resize !important;
+}
+
+/* Resize cursors */
+[style*="cursor: ew-resize"], [style*="cursor: col-resize"], .cursor-col-resize {
+  cursor: url('./shared/assets/images/Bee%20-%20Horizontal%20resize_page_01.png'), ew-resize !important;
+}
+
+[style*="cursor: ns-resize"], [style*="cursor: row-resize"], .cursor-row-resize {
+  cursor: url('./shared/assets/images/Bee%20-%20Vertical%20resize_page_01.png'), ns-resize !important;
+}
+
+/* Forzar el cursor vertical en elementos que explícitamente lo pidan por atributo de estilo */
+[style*="ns-resize"], [style*="row-resize"] {
+  cursor: url('./shared/assets/images/Bee%20-%20Vertical%20resize_page_01.png'), ns-resize !important;
+}
+
+[style*="cursor: nwse-resize"] {
+  cursor: url('./shared/assets/images/Bee%20-%20Diagonal%20resize%201_page_01.png'), nwse-resize !important;
+}
+
+[style*="cursor: nesw-resize"] {
+  cursor: url('./shared/assets/images/Bee%20-%20Diagonal%20resize%202_page_01.png'), nesw-resize !important;
+}
+
+.loading, 
+.spinner,
+[aria-busy="true"] {
+  cursor: url('./shared/assets/images/Bee%20-%20Working%20in%20background_page_01.png'), wait !important;
 }
 
 /* Typography */
