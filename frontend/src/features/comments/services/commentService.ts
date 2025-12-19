@@ -1,5 +1,6 @@
 import api from '@/shared/services/api';
 import { Comment } from '../types/index';
+import { buildMediaUrl } from '@/features/accounts/utils/urlHelpers';
 
 /**
  * CommentService: Gestiona todas las operaciones de comentarios con el backend
@@ -28,6 +29,34 @@ interface VoteResponse {
   message?: string;
 }
 
+/**
+ * Transforma un comentario asegurando que todos los URLs de imágenes sean completos
+ */
+const transformComment = (comment: Comment): Comment => {
+  const transformed = {
+    ...comment,
+    user: {
+      ...comment.user,
+      avatar_url: comment.user?.avatar_url ? buildMediaUrl(comment.user.avatar_url) : undefined
+    },
+    community_avatar_url: comment.community_avatar_url ? buildMediaUrl(comment.community_avatar_url) : undefined,
+  };
+
+  // Aplicar transformación recursivamente a replies si existen
+  if (transformed.replies && Array.isArray(transformed.replies)) {
+    transformed.replies = transformed.replies.map(transformComment);
+  }
+
+  return transformed;
+};
+
+/**
+ * Transforma un array de comentarios
+ */
+const transformComments = (comments: Comment[]): Comment[] => {
+  return comments.map(transformComment);
+};
+
 export const commentService = {
   /**
    * Obtiene todos los comentarios de un post (solo raíz, sin replies)
@@ -39,17 +68,19 @@ export const commentService = {
         params: { sort }
       });
       
+      let comments: Comment[] = [];
+      
       // Si la respuesta tiene structure paginada con results
       if (response.data.results) {
-        return response.data.results;
+        comments = response.data.results;
       }
-      
       // Si es un array directo
-      if (Array.isArray(response.data)) {
-        return response.data as Comment[];
+      else if (Array.isArray(response.data)) {
+        comments = response.data as Comment[];
       }
       
-      return [];
+      // Transformar URLs de imágenes
+      return transformComments(comments);
     } catch (error) {
       console.error(`Error fetching comments for post ${postId}:`, error);
       throw error;
@@ -70,12 +101,13 @@ export const commentService = {
     try {
       const response = await api.get<CommentResponse>('/comments/', { params });
       const data = response.data as any;
+      
       if (data.results) {
-        return { count: data.count || 0, results: data.results };
+        return { count: data.count || 0, results: transformComments(data.results) };
       }
       // fallback if backend returns array
       if (Array.isArray(data)) {
-        return { count: data.length, results: data };
+        return { count: data.length, results: transformComments(data) };
       }
       return { count: 0, results: [] };
     } catch (error) {
@@ -92,7 +124,7 @@ export const commentService = {
       const response = await api.post<Comment>(`/posts/${payload.post}/comments/`, {
         content: payload.content,
       });
-      return response.data;
+      return transformComment(response.data);
     } catch (error) {
       console.error('Error creating comment:', error);
       throw error;
@@ -108,7 +140,7 @@ export const commentService = {
         { content: content },
         { params: { parent: parentCommentId } }
       );
-      return response.data;
+      return transformComment(response.data);
     } catch (error) {
       console.error('Error creating reply:', error);
       throw error;
@@ -172,7 +204,7 @@ export const commentService = {
   updateComment: async (commentId: number, content: string): Promise<Comment> => {
     try {
       const response = await api.put<Comment>(`/comments/${commentId}/`, { content });
-      return response.data;
+      return transformComment(response.data);
     } catch (error) {
       console.error(`Error updating comment ${commentId}:`, error);
       throw error;

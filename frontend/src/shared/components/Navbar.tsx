@@ -26,11 +26,34 @@ export const Navbar = () => {
     setIsMenuOpen(false)
   }
 
+  // Determinar la URL a ir al hacer clic en el logo
+  const getLogoLinkPath = () => {
+    // Si estamos en una página con query params, ir a la misma página pero en página 1
+    const currentPath = location.pathname
+    const searchParams = new URLSearchParams(location.search)
+    const hasPageParam = searchParams.has('page')
+    
+    // Rutas donde queremos mantener la sección pero resetear a página 1
+    const pathsWithPagination = ['/', '/posts', '/communities', '/comments']
+    const isPathWithPagination = pathsWithPagination.some(path => currentPath === path || currentPath.includes(path))
+    
+    if (isPathWithPagination && hasPageParam) {
+      return `${currentPath}?page=1`
+    }
+    
+    // Si estamos en / (inicio) pero con query params (como view=comments), ir a / sin params
+    if (currentPath === '/' && location.search) {
+      return '/'
+    }
+    
+    return '/'
+  }
+
   return (
     <header className={styles.header}>
       <div className={styles.headerContent}>
         {/* Logo y Título */}
-        <Link to="/" className={styles.logoLink} onClick={closeMenu}>
+        <Link to={getLogoLinkPath()} className={styles.logoLink} onClick={closeMenu}>
           <img
             src={waspsLogo}
             alt={t('navbar.logo_alt')}
@@ -40,7 +63,7 @@ export const Navbar = () => {
         </Link>        {/* Acciones principales (Desktop) */}
         <nav className={styles.headerActions}>
           <Link
-            to="/"
+            to={getLogoLinkPath()}
             className={`${styles.btn} ${styles.btnSecondary} ${location.pathname === '/' ? styles.btnActive : ''}`}
             aria-label={t('navbar.home')}
           >

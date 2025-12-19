@@ -15,9 +15,11 @@
 }
 
 .pageHeader h1 {
-  font-size: 24px;
+  font-size: 1.75rem;
+  font-weight: bold;
   margin: 0 0 8px 0;
-  color: var(--color-text-primary);
+  color: #F5B800;
+  text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.7);
 }
 
 .pageHeader p {

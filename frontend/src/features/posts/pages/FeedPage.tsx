@@ -13,16 +13,32 @@ import '../styles/FeedPage.css';
 export const FeedPage: React.FC = () => {
     const [posts, setPosts] = useState<Post[]>([]);
     const [loading, setLoading] = useState(true);
-    const [page, setPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
     const [limit, setLimit] = useState(10);
     const [searchParams, setSearchParams] = useSearchParams();
-    const [viewType, setViewType] = useState<'posts' | 'comments'>('posts');
     const { user } = useAuthStore();
     const { t } = useTranslation();    // Get params from URL or defaults
     const sort = searchParams.get('sort') || 'newest';
     const subscribed = searchParams.get('subscribed') === 'true';
     const search = searchParams.get('search') || '';
+    const page = parseInt(searchParams.get('page') || '1', 10);
+    const viewType = (searchParams.get('view') || 'posts') as 'posts' | 'comments';
+    
+    const setPage = (newPage: number) => {
+        setSearchParams(prev => {
+            const params = new URLSearchParams(prev);
+            params.set('page', String(newPage));
+            return params;
+        });
+    };
+    
+    const setViewType = (type: 'posts' | 'comments') => {
+        setSearchParams(prev => {
+            const params = new URLSearchParams(prev);
+            params.set('view', type);
+            return params;
+        });
+    };
 
     useEffect(() => {
         const fetchPosts = async () => {

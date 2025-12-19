@@ -99,18 +99,18 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onVote, onDelete, onSa
                     <div className="post-header">
                         {isPreview ? (
                             <div className="post-avatar-link disabled">
-                                {post.user.avatar_url ? (
+                                {post.user?.avatar_url ? (
                                     <img src={post.user.avatar_url} alt={post.user.username} className="post-avatar" />
                                 ) : (
-                                    <div className="post-avatar-placeholder">{post.user.username.charAt(0).toUpperCase()}</div>
+                                    <div className="post-avatar-placeholder">{post.user?.username?.charAt(0).toUpperCase() || '?'}</div>
                                 )}
                             </div>
                         ) : (
-                            <Link to={`/users/${post.user.username}`} className="post-avatar-link">
-                                {post.user.avatar_url ? (
+                            <Link to={`/users/${post.user?.username || ''}`} className="post-avatar-link">
+                                {post.user?.avatar_url ? (
                                     <img src={post.user.avatar_url} alt={post.user.username} className="post-avatar" />
                                 ) : (
-                                    <div className="post-avatar-placeholder">{post.user.username.charAt(0).toUpperCase()}</div>
+                                    <div className="post-avatar-placeholder">{post.user?.username?.charAt(0).toUpperCase() || '?'}</div>
                                 )}
                             </Link>
                         )}
@@ -130,7 +130,7 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onVote, onDelete, onSa
                                 {post.community_avatar_url ? (
                                     <img src={post.community_avatar_url} alt={post.community_name} className="post-community-avatar" />
                                 ) : (
-                                    <div className="post-community-avatar-placeholder">{post.community_name.charAt(0).toUpperCase()}</div>
+                                    <div className="post-community-avatar-placeholder">{post.community_name?.charAt(0).toUpperCase() || '?'}</div>
                                 )}
                                 {post.community_name}
                             </span>
@@ -139,7 +139,7 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onVote, onDelete, onSa
                                 {post.community_avatar_url ? (
                                     <img src={post.community_avatar_url} alt={post.community_name} className="post-community-avatar" />
                                 ) : (
-                                    <div className="post-community-avatar-placeholder">{post.community_name.charAt(0).toUpperCase()}</div>
+                                    <div className="post-community-avatar-placeholder">{post.community_name?.charAt(0).toUpperCase() || '?'}</div>
                                 )}
                                 {post.community_name}
                             </Link>
