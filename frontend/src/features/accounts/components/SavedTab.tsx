@@ -52,11 +52,53 @@ export const SavedTab = ({
   }, [allComments])
 
   const handleVote = async (postId: number, direction: 'up' | 'down') => {
+    // Optimistic update
+    const previousItems = [...localSavedItems]
+    const previousPosts = [...localPosts]
+    
+    const updatedItemsOptimistic = localSavedItems.map(item => {
+      if (item.type === 'post' && item.post?.id === postId) {
+        const p = item.post;
+        const isUp = direction === 'up';
+        const currentVote = p.user_vote;
+        let newScore = p.vote_score;
+        let newVote = 0;
+
+        if (isUp) {
+          if (currentVote === 1) {
+            newScore -= 1;
+            newVote = 0;
+          } else if (currentVote === -1) {
+            newScore += 2;
+            newVote = 1;
+          } else {
+            newScore += 1;
+            newVote = 1;
+          }
+        } else {
+          if (currentVote === -1) {
+            newScore += 1;
+            newVote = 0;
+          } else if (currentVote === 1) {
+            newScore -= 2;
+            newVote = -1;
+          } else {
+            newScore -= 1;
+            newVote = -1;
+          }
+        }
+        return { ...item, post: { ...p, vote_score: newScore, user_vote: newVote } };
+      }
+      return item;
+    });
+
+    setLocalSavedItems(updatedItemsOptimistic);
+
     try {
       const action = direction === 'up' ? 'upvote' : 'downvote'
       await postsService.votePost(postId, action)
       
-      // Refetch del post para obtener datos actualizados
+      // Refetch del post para obtener datos actualizados reales
       const updatedPost = await postsService.getPost(postId)
       const updatedItems = localSavedItems.map(item =>
         (item.type === 'post' && item.post?.id === postId) 
@@ -75,6 +117,8 @@ export const SavedTab = ({
       onPostsUpdate?.(updatedPostsList)
     } catch (error) {
       console.error('Error voting on post:', error)
+      setLocalSavedItems(previousItems)
+      setLocalPosts(previousPosts)
     }
   }
 
@@ -101,14 +145,24 @@ export const SavedTab = ({
     const scrollPos = window.scrollY
     try {
       // El endpoint /save/ es un toggle que acepta POST (desguarda)
-      await postsService.savePost(postId)
+      const response = await postsService.savePost(postId)
+      const isSaved = response.is_saved
       
-      // Remover de guardados localmente para feedback inmediato
-      const updatedItems = localSavedItems.filter(item => !(item.type === 'post' && item.post?.id === postId))
-      setLocalSavedItems(updatedItems)
-      onSavedUpdate?.(updatedItems)
+      // Remover de guardados localmente para feedback inmediato si se ha desguardado
+      if (!isSaved) {
+        const updatedItems = localSavedItems.filter(item => !(item.type === 'post' && item.post?.id === postId))
+        setLocalSavedItems(updatedItems)
+        onSavedUpdate?.(updatedItems)
+      }
 
-      // El usuario pidió que se vuelvan a cargar
+      // Sincronizar el estado is_saved en la lista global de posts para que se vea en la otra pestaña
+      const updatedPostsList = localPosts.map(p =>
+        p.id === postId ? { ...p, is_saved: isSaved } : p
+      )
+      setLocalPosts(updatedPostsList)
+      onPostsUpdate?.(updatedPostsList)
+
+      // El usuario pidió que se vuelvan a cargar los datos del perfil
       onRefresh?.()
       
       // Restaurar posición de scroll en el siguiente frame

@@ -224,7 +224,15 @@ export const ProfilePage = () => {
     navigate(`/posts/${postId}`)
   }
 
-  const handleCommentSaved = (comment: Comment, isSaved: boolean) => {
+  const handlePostSaved = () => {
+    // El estado local ya se actualiza en PostsTab mediante onSavedUpdate
+    // pero refrescamos desde el backend tras un delay para asegurar consistencia
+    setTimeout(() => {
+      fetchSavedItems();
+    }, 1000);
+  };
+
+  const handleCommentSaved = (comment: UserComment, isSaved: boolean) => {
     if (isSaved) {
       // Add to savedItems optimistically
       const newItem: SavedItem = {
@@ -337,7 +345,7 @@ export const ProfilePage = () => {
             isLoading={postsLoading} 
             onPostClick={handlePostClick}
             onPostsUpdate={setPosts}
-            onPostSaved={() => fetchSavedItems()}
+            onPostSaved={handlePostSaved}
             savedItems={savedItems}
             onSavedUpdate={setSavedItems}
             onRefresh={() => fetchProfile(true)}
