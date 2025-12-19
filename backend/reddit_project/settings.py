@@ -402,6 +402,7 @@ CORS_ALLOWED_ORIGINS = [
     f'https://{RAILWAY_URL}',
     'https://wasps.up.railway.app',
     'https://wasps-s.up.railway.app'
+    'https://wasps-staging-8ab7.up.railway.app'
 ]
 # Permitir envío de credenciales desde el frontend (cookies, Authorization header)
 CORS_ALLOW_CREDENTIALS = True
