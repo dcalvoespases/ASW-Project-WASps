@@ -2,8 +2,12 @@
 FROM node:18-alpine as build
 WORKDIR /app
 
-# Copy all files from root context (respecting .dockerignore)
-COPY . .
+# Copy necessary directories from root
+COPY scripts /app/scripts
+COPY dev /app/dev
+
+# Copy frontend source code
+COPY frontend /app/frontend
 
 # Setup frontend
 WORKDIR /app/frontend
