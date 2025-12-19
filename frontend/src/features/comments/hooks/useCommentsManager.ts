@@ -12,6 +12,7 @@ interface UseCommentsManagerOptions {
   initialFilter?: FilterOption
   communitySlug?: string
   search?: string
+  enabled?: boolean
 }
 
 export const useCommentsManager = ({
@@ -21,6 +22,7 @@ export const useCommentsManager = ({
   initialFilter = 'global',
   communitySlug,
   search,
+  enabled = true,
 }: UseCommentsManagerOptions = {}) => {
   const [comments, setComments] = useState<Comment[]>([])
   const [loading, setLoading] = useState(false)
@@ -33,6 +35,8 @@ export const useCommentsManager = ({
   const [sort, setSort] = useState<SortOption>(initialSort)
   const [filter, setFilter] = useState<FilterOption>(initialFilter)
   const fetchPage = useCallback(async (silent = false) => {
+    if (!enabled) return
+
     if (silent) {
       setIsRefreshing(true)
     } else {
@@ -62,11 +66,13 @@ export const useCommentsManager = ({
       setLoading(false)
       setIsRefreshing(false)
     }
-  }, [page, limit, sort, filter, communitySlug, search])
+  }, [page, limit, sort, filter, communitySlug, search, enabled])
 
   useEffect(() => {
-    fetchPage()
-  }, [fetchPage])
+    if (enabled) {
+      fetchPage()
+    }
+  }, [fetchPage, enabled])
 
   const addComment = useCallback((newComment: Comment) => {
     setComments(prev => {

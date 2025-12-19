@@ -10,11 +10,11 @@ class PostSerializer(serializers.ModelSerializer):
     community_slug = serializers.CharField(source='community.slug', read_only=True)
     community_avatar_url = serializers.ImageField(source='community.avatar_url', read_only=True, allow_null=True)
     is_owner = serializers.SerializerMethodField()
-    vote_score = serializers.IntegerField(source='total_votes', read_only=True)
+    vote_score = serializers.SerializerMethodField()
     upvotes_count = serializers.SerializerMethodField()
     user_vote = serializers.SerializerMethodField()
     is_saved = serializers.SerializerMethodField()
-    comment_count = serializers.IntegerField(source='comments.count', read_only=True)
+    comment_count = serializers.SerializerMethodField()
 
     class Meta:
         model = Post
@@ -29,7 +29,21 @@ class PostSerializer(serializers.ModelSerializer):
         }
 
     @extend_schema_field(OpenApiTypes.INT)
+    def get_vote_score(self, obj):
+        if hasattr(obj, 'total_votes_annotated'):
+            return obj.total_votes_annotated
+        return obj.total_votes()
+
+    @extend_schema_field(OpenApiTypes.INT)
+    def get_comment_count(self, obj):
+        if hasattr(obj, 'comment_count_annotated'):
+            return obj.comment_count_annotated
+        return obj.comments.count()
+
+    @extend_schema_field(OpenApiTypes.INT)
     def get_upvotes_count(self, obj):
+        if hasattr(obj, 'upvotes_count_annotated'):
+            return obj.upvotes_count_annotated
         return obj.upvotes.count()
 
     @extend_schema_field(OpenApiTypes.BOOL)
@@ -41,6 +55,9 @@ class PostSerializer(serializers.ModelSerializer):
 
     @extend_schema_field(OpenApiTypes.INT)
     def get_user_vote(self, obj):
+        if hasattr(obj, 'user_vote_val'):
+            return obj.user_vote_val
+            
         request = self.context.get('request')
         if request and request.user.is_authenticated:
             if request.user in obj.upvotes.all():
@@ -51,6 +68,9 @@ class PostSerializer(serializers.ModelSerializer):
 
     @extend_schema_field(OpenApiTypes.BOOL)
     def get_is_saved(self, obj):
+        if hasattr(obj, 'is_saved_bool'):
+            return obj.is_saved_bool
+            
         request = self.context.get('request')
         if request and request.user.is_authenticated:
             return request.user in obj.saved_by.all()

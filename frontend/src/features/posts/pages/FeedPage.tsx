@@ -59,7 +59,8 @@ export const FeedPage: React.FC = () => {
         initialLimit: 10, 
         initialSort: sortParam, 
         initialFilter: filterParam,
-        search: search || undefined
+        search: search || undefined,
+        enabled: viewType === 'comments'
     })
 
     // Sync comments manager with URL search params
