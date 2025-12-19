@@ -17,7 +17,8 @@ from dotenv import load_dotenv
 from django.contrib.messages import constants as messages
 load_dotenv()
 
-RAILWAY_URL = os.environ.get('RAILWAY_DOMAIN', 'localhost')
+# Railway provides RAILWAY_PUBLIC_DOMAIN
+RAILWAY_URL = os.environ.get('RAILWAY_PUBLIC_DOMAIN') or os.environ.get('RAILWAY_DOMAIN', 'localhost')
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -32,7 +33,13 @@ SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get('DEBUG', 'False') == 'True'
 
-ALLOWED_HOSTS = [RAILWAY_URL, 'localhost', '127.0.0.1']
+ALLOWED_HOSTS = [
+    RAILWAY_URL, 
+    'localhost', 
+    '127.0.0.1', 
+    '.railway.app', # Allow all railway subdomains
+    'wasps-back.up.railway.app' # Explicitly allow backend domain
+]
 
 PORT = os.environ.get('PORT', 8000)
 
