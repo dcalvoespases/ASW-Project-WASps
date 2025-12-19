@@ -115,47 +115,44 @@ export const PostsTab = ({ posts, isLoading, onPostClick, onPostsUpdate, onPostS
 
   const handleSave = async (postId: number) => {
     const scrollPos = window.scrollY
+    
+    // Optimistic update
+    const previousPosts = [...localPosts]
+    const updatedPosts = localPosts.map(p => 
+      p.id === postId ? { ...p, is_saved: !p.is_saved } : p
+    )
+    
+    setLocalPosts(updatedPosts)
+    onPostsUpdate?.(updatedPosts)
+
+    // Check if we need to update saved items optimistically
+    const post = localPosts.find(p => p.id === postId)
+    if (post) {
+        const isNowSaved = !post.is_saved
+        if (isNowSaved) {
+             // Add to saved items if not exists
+             const exists = savedItems.some(item => item.type === 'post' && item.post?.id === postId)
+             if (!exists) {
+                 const newSavedItem = {
+                    id: `post-${postId}`,
+                    type: 'post' as const,
+                    post: { ...post, is_saved: true },
+                    saved_at: new Date().toISOString()
+                 }
+                 // We can't easily update savedItems prop, but we can call onSavedUpdate
+                 onSavedUpdate?.([newSavedItem, ...savedItems])
+             }
+        } else {
+            // Remove from saved items
+            const filteredSaved = savedItems.filter(item => !(item.type === 'post' && item.post?.id === postId))
+            onSavedUpdate?.(filteredSaved)
+        }
+    }
+
     try {
       // El endpoint /save/ es un toggle que acepta POST
-      const response = await postsService.savePost(postId)
-      const isSaved = response.is_saved
+      await postsService.savePost(postId)
       
-      // Actualizar localmente de forma inmediata usando la respuesta del toggle
-      const updatedPosts = localPosts.map(p => 
-        p.id === postId ? { ...p, is_saved: isSaved } : p
-      )
-      
-      setLocalPosts(updatedPosts)
-      onPostsUpdate?.(updatedPosts)
-      
-      // Refetch para asegurar que otros datos estén sincronizados (votos, etc)
-      const updatedPost = await postsService.getPost(postId)
-      const finalPosts = updatedPosts.map(p => 
-        p.id === postId ? { ...(updatedPost as unknown as UserPost), is_saved: isSaved } : p
-      )
-      
-      setLocalPosts(finalPosts)
-      onPostsUpdate?.(finalPosts)
-      
-      // Sincronizar con saved items
-      if (isSaved) {
-        // Si se guardó, verificar si ya existe en saved
-        const exists = savedItems.some(item => item.type === 'post' && item.post?.id === postId)
-        if (!exists) {
-          const newSavedItem = {
-            id: `post-${postId}`,
-            type: 'post' as const,
-            post: { ...(updatedPost as unknown as UserPost), is_saved: isSaved },
-            saved_at: new Date().toISOString()
-          }
-          onSavedUpdate?.([newSavedItem, ...savedItems])
-        }
-      } else {
-        // Si se desguardó, remover de saved items
-        const filteredSaved = savedItems.filter(item => !(item.type === 'post' && item.post?.id === postId))
-        onSavedUpdate?.(filteredSaved)
-      }
-
       // Notificar que se ha guardado un post para actualizar la lista de guardados
       // y refrescar los datos del perfil manteniendo el scroll
       onPostSaved?.()
@@ -166,6 +163,10 @@ export const PostsTab = ({ posts, isLoading, onPostClick, onPostsUpdate, onPostS
       })
     } catch (error) {
       console.error('Error saving post:', error)
+      // Revert
+      setLocalPosts(previousPosts)
+      onPostsUpdate?.(previousPosts)
+      onSavedUpdate?.(savedItems) // Revert saved items too
     }
   }
   if (isLoading && (!localPosts || localPosts.length === 0)) {

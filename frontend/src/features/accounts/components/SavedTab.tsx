@@ -143,25 +143,28 @@ export const SavedTab = ({
 
   const handleSave = async (postId: number) => {
     const scrollPos = window.scrollY
+    
+    // Optimistic update
+    const previousItems = [...localSavedItems]
+    const previousPosts = [...localPosts]
+
+    // In SavedTab, clicking save usually means unsaving (removing from list)
+    // Remove from local saved items immediately
+    const updatedItems = localSavedItems.filter(item => !(item.type === 'post' && item.post?.id === postId))
+    setLocalSavedItems(updatedItems)
+    onSavedUpdate?.(updatedItems)
+
+    // Update global posts list state
+    const updatedPostsList = localPosts.map(p =>
+      p.id === postId ? { ...p, is_saved: false } : p
+    )
+    setLocalPosts(updatedPostsList)
+    onPostsUpdate?.(updatedPostsList)
+
     try {
       // El endpoint /save/ es un toggle que acepta POST (desguarda)
-      const response = await postsService.savePost(postId)
-      const isSaved = response.is_saved
+      await postsService.savePost(postId)
       
-      // Remover de guardados localmente para feedback inmediato si se ha desguardado
-      if (!isSaved) {
-        const updatedItems = localSavedItems.filter(item => !(item.type === 'post' && item.post?.id === postId))
-        setLocalSavedItems(updatedItems)
-        onSavedUpdate?.(updatedItems)
-      }
-
-      // Sincronizar el estado is_saved en la lista global de posts para que se vea en la otra pestaña
-      const updatedPostsList = localPosts.map(p =>
-        p.id === postId ? { ...p, is_saved: isSaved } : p
-      )
-      setLocalPosts(updatedPostsList)
-      onPostsUpdate?.(updatedPostsList)
-
       // El usuario pidió que se vuelvan a cargar los datos del perfil
       onRefresh?.()
       
@@ -171,6 +174,11 @@ export const SavedTab = ({
       })
     } catch (error) {
       console.error('Error unsaving post:', error)
+      // Revert
+      setLocalSavedItems(previousItems)
+      onSavedUpdate?.(previousItems)
+      setLocalPosts(previousPosts)
+      onPostsUpdate?.(previousPosts)
     }
   }
 

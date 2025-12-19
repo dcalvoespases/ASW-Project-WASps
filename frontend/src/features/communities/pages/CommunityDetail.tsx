@@ -127,14 +127,20 @@ export const CommunityDetail = () => {
 
   const handlePostSave = async (postId: number) => {
       if (!user) return;
+      
+      // Optimistic update
+      setPosts(currentPosts =>
+          currentPosts.map(post => post.id === postId ? { ...post, is_saved: !post.is_saved } as Post : post)
+      );
+
       try {
           await postsService.savePost(postId);
-          const updatedPost = await postsService.getPost(postId);
-          setPosts(currentPosts =>
-              currentPosts.map(post => post.id === postId ? { ...post, is_saved: updatedPost.is_saved } : post)
-          );
       } catch (error) {
           console.error('Failed to save post:', error);
+          // Revert on error
+          setPosts(currentPosts =>
+              currentPosts.map(post => post.id === postId ? { ...post, is_saved: !post.is_saved } as Post : post)
+          );
       }
   };
 
