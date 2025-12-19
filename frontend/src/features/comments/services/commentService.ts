@@ -72,11 +72,11 @@ export const commentService = {
       
       // Si la respuesta tiene structure paginada con results
       if (response.data.results) {
-        comments = response.data.results;
+        return response.data.results;
       }
       // Si es un array directo
-      else if (Array.isArray(response.data)) {
-        comments = response.data as Comment[];
+      if (Array.isArray(response.data)) {
+        return response.data as Comment[];
       }
       
       // Transformar URLs de imágenes
@@ -103,11 +103,14 @@ export const commentService = {
       const data = response.data as any;
       
       if (data.results) {
-        return { count: data.count || 0, results: transformComments(data.results) };
+        return { 
+          count: data.count || 0, 
+          results: (data.results as Comment[]).map(transformComment) 
+        };
       }
       // fallback if backend returns array
       if (Array.isArray(data)) {
-        return { count: data.length, results: transformComments(data) };
+        return { count: data.length, results: data };
       }
       return { count: 0, results: [] };
     } catch (error) {
