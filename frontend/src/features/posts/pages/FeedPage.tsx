@@ -8,6 +8,7 @@ import { CommentsGlobalList } from '@/features/comments/pages/CommentsGlobalList
 import { useCommentsManager } from '@/features/comments/hooks/useCommentsManager';
 import { Comment } from '@/features/comments/types';
 import { useAuthStore } from '@/app/store';
+import { useCacheStore } from '@/app/cacheStore';
 import '../styles/FeedPage.css';
 
 export const FeedPage: React.FC = () => {
@@ -19,14 +20,26 @@ export const FeedPage: React.FC = () => {
     const [searchParams, setSearchParams] = useSearchParams();
     const [viewType, setViewType] = useState<'posts' | 'comments'>('posts');
     const { user } = useAuthStore();
+    const { getCache, setCache } = useCacheStore();
     const { t } = useTranslation();    // Get params from URL or defaults
     const sort = searchParams.get('sort') || 'newest';
     const subscribed = searchParams.get('subscribed') === 'true';
     const search = searchParams.get('search') || '';
 
     useEffect(() => {
+        let mounted = true;
         const fetchPosts = async () => {
-            setLoading(true);
+            const cacheKey = `feed_${sort}_${subscribed}_${user?.username || 'anon'}_${page}_${limit}_${search}`;
+            const cachedData = getCache(cacheKey);
+
+            if (cachedData) {
+                setPosts(cachedData.posts);
+                setTotalPages(Math.ceil(cachedData.count / limit));
+                setLoading(false);
+            } else {
+                setLoading(true);
+            }
+
             try {
                 const data = await postsService.getPosts({
                     sort,
@@ -35,21 +48,28 @@ export const FeedPage: React.FC = () => {
                     page,
                     limit
                 });
+                
+                if (!mounted) return;
+
                 console.log('Posts fetched:', data);
                 setPosts(data.posts);
                 setTotalPages(Math.ceil(data.count / limit));
+                setCache(cacheKey, data);
             } catch (error: unknown) {
+                if (!mounted) return;
                 console.error("Failed to fetch posts", error);
                 if (error instanceof Error && 'response' in error) {
                     // eslint-disable-next-line @typescript-eslint/no-explicit-any
                     console.error("Error response:", (error as any).response?.data);
                 }
             } finally {
-                setLoading(false);
+                if (mounted) setLoading(false);
             }        };
 
         fetchPosts();
-    }, [sort, subscribed, user, page, limit, search]);// Comments manager for global / subscribed comments listing
+        
+        return () => { mounted = false; };
+    }, [sort, subscribed, user, page, limit, search, getCache, setCache]);// Comments manager for global / subscribed comments listing
     const sortParamStr = searchParams.get('sort') || 'newest'
     const sortParam = ['newest', 'oldest', 'best', 'most_comments'].includes(sortParamStr) 
         ? (sortParamStr as 'newest' | 'oldest' | 'best' | 'most_comments')

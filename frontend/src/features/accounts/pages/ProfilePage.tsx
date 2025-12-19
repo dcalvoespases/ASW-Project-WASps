@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuthStore } from '@/app/store'
+import { useCacheStore } from '@/app/cacheStore'
 import styles from '../styles/ProfilePage.module.css'
 import { UserProfile, UserPost, UserComment, SavedItem } from '../types'
 import { accountsService } from '../services/accountsService'
@@ -93,6 +94,7 @@ export const ProfilePage = () => {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const currentUser = useAuthStore(state => state.user)
+  const { getCache, setCache } = useCacheStore()
   const { t } = useTranslation()
 
   const [profile, setProfile] = useState<UserProfile | null>(null)
@@ -115,10 +117,20 @@ export const ProfilePage = () => {
   const fetchProfile = async (isSilent = false) => {
     if (!username) return
 
+    const cacheKey = `profile_info_${username}`;
+    const cachedData = getCache(cacheKey);
+    
+    if (cachedData) {
+        setProfile(cachedData);
+        if (!isSilent) setLoading(false);
+    } else {
+        if (!isSilent && !profile) setLoading(true);
+    }
+
     try {
-      if (!isSilent && !profile) setLoading(true)
       const profileData = await accountsService.getUserProfile(username)
       setProfile(profileData)
+      setCache(cacheKey, profileData);
     } catch (err: any) {
       if (!isSilent) setError(err.message || t('profile.error_load_profile'))
     } finally {
@@ -133,11 +145,22 @@ export const ProfilePage = () => {
   const fetchUserPosts = async (sort?: SortType) => {
     if (!username) return
 
+    const cacheKey = `profile_posts_${username}`;
+    const cachedData = getCache(cacheKey);
+    
+    if (cachedData) {
+        const sortedPosts = sortPosts(cachedData, sort || sortBy)
+        setPosts(sortedPosts)
+        setPostsLoading(false);
+    } else {
+        if (posts.length === 0) setPostsLoading(true)
+    }
+
     try {
-      if (posts.length === 0) setPostsLoading(true)
       const postsData = await accountsService.getUserPosts(username)
       const sortedPosts = sortPosts(postsData, sort || sortBy)
       setPosts(sortedPosts)
+      setCache(cacheKey, postsData);
     } catch (err: any) {
       console.error('Failed to fetch posts:', err)
     } finally {
@@ -158,11 +181,22 @@ export const ProfilePage = () => {
   const fetchUserComments = async (sort?: SortType) => {
     if (!username) return
 
+    const cacheKey = `profile_comments_${username}`;
+    const cachedData = getCache(cacheKey);
+    
+    if (cachedData) {
+        const sortedComments = sortComments(cachedData, sort || sortBy)
+        setComments(sortedComments)
+        setCommentsLoading(false);
+    } else {
+        if (comments.length === 0) setCommentsLoading(true)
+    }
+
     try {
-      if (comments.length === 0) setCommentsLoading(true)
       const commentsData = await accountsService.getUserComments(username)
       const sortedComments = sortComments(commentsData, sort || sortBy)
       setComments(sortedComments)
+      setCache(cacheKey, commentsData);
     } catch (err: any) {
       console.error('Failed to fetch comments:', err)
     } finally {
@@ -183,11 +217,22 @@ export const ProfilePage = () => {
   const fetchSavedItems = async (sort?: SortType) => {
     if (!username || !isOwnProfile) return
 
+    const cacheKey = `profile_saved_${username}`;
+    const cachedData = getCache(cacheKey);
+    
+    if (cachedData) {
+        const sortedItems = sortSavedItems(cachedData, sort || sortBy)
+        setSavedItems(sortedItems)
+        setSavedLoading(false);
+    } else {
+        if (savedItems.length === 0) setSavedLoading(true)
+    }
+
     try {
-      if (savedItems.length === 0) setSavedLoading(true)
       const savedData = await accountsService.getUserSavedItems(username)
       const sortedItems = sortSavedItems(savedData, sort || sortBy)
       setSavedItems(sortedItems)
+      setCache(cacheKey, savedData);
     } catch (err: any) {
       console.error('Failed to fetch saved items:', err)
     } finally {

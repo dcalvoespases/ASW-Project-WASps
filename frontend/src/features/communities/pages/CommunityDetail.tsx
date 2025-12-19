@@ -15,6 +15,7 @@ import { CommentsGlobalList } from '@/features/comments/pages/CommentsGlobalList
 import { Community } from '../types/types';
 import { Post } from '@/features/posts/types';
 import { useAuthStore } from '@/app/store';
+import { useCacheStore } from '@/app/cacheStore';
 import { useCommentsManager } from '@/features/comments/hooks/useCommentsManager';
 
 // Estilos y Assets
@@ -35,6 +36,7 @@ export const CommunityDetail = () => {
   const [subscribing, setSubscribing] = useState(false);
   
   const user = useAuthStore((state) => state.user);
+  const { getCache, setCache } = useCacheStore();
 
   // Gestor de comentarios
   const commentsManager = useCommentsManager({
@@ -56,16 +58,36 @@ export const CommunityDetail = () => {
 
   const fetchCommunityData = async () => {
     if (!slug) return;
-    if (!community) setLoading(true);
+    
+    const cacheKey = `community_${slug}_${view}_${sort}_${user?.username || 'anon'}`;
+    const cachedData = getCache(cacheKey);
+
+    if (cachedData) {
+        setCommunity(cachedData.community);
+        if (view === 'posts') {
+            setPosts(cachedData.posts);
+        }
+        setLoading(false);
+    } else {
+        if (!community) setLoading(true);
+    }
     
     try {
       const communityData = await communityService.getBySlug(slug);
       setCommunity(communityData);
 
+      let currentPosts = posts;
       if (view === 'posts') {
         const postsData = await communityService.getPosts(slug, { sort });
         setPosts(postsData.results);
+        currentPosts = postsData.results;
       }
+      
+      setCache(cacheKey, {
+          community: communityData,
+          posts: currentPosts
+      });
+
     } catch (error) {
       console.error('❌ Error cargando datos:', error);
     } finally {
